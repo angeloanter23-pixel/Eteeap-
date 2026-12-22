@@ -505,20 +505,20 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
 
   if (!currentItem) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <div className="bg-white border border-slate-200 rounded-2xl p-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Your Q&amp;A deck is empty</h2>
-          <p className="text-slate-600 mb-6 max-w-md mx-auto">
-            Add your interview questions and answers to start practicing with scrambled word tiles.
-          </p>
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Add Your First Q&amp;A
-          </button>
-        </div>
+      <div className="max-w-xl mx-auto px-4 py-24 text-center">
+        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight mb-2">
+          Your deck is empty
+        </h2>
+        <p className="text-sm text-slate-500 mb-6">
+          Add your interview questions and target answers to start arranging scrambled words.
+        </p>
+        <button
+          type="button"
+          onClick={onOpenAddModal}
+          className="px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors"
+        >
+          Add First Q&amp;A
+        </button>
       </div>
     );
   }
@@ -531,20 +531,20 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
   const progressPercent = items.length > 0 ? Math.round(((currentIndex + 1) / items.length) * 100) : 0;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      {/* Session Progress & Compact Telemetry Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3 flex-1 min-w-[220px]">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-10">
+      {/* Slim Progress Strip */}
+      <div className="flex items-center justify-between gap-4 mb-10">
+        <div className="flex items-center gap-2.5 flex-1 max-w-sm">
           <button
             type="button"
             onClick={handlePrevQuestion}
             aria-label="Previous question"
-            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div className="flex-1 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
             <div
               className="h-full bg-blue-600 rounded-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
@@ -555,341 +555,273 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
             type="button"
             onClick={handleNextQuestion}
             aria-label="Next question"
-            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <span className="text-xs font-mono tabular-nums text-slate-600 whitespace-nowrap">
-            {currentIndex + 1} / {items.length}
+          <span className="text-xs font-mono tabular-nums text-slate-500 pl-1 whitespace-nowrap">
+            {currentIndex + 1}/{items.length}
           </span>
         </div>
 
-        {/* Unboxed clean metrics + Sound toggle */}
-        <div className="flex items-center gap-4 text-xs text-slate-600">
-          <span className="font-mono tabular-nums">
-            Streak: <strong className="text-slate-900">{sessionStats.currentStreak}</strong>
+        <div className="flex items-center gap-3 text-xs text-slate-500">
+          <span className="hidden sm:inline font-mono tabular-nums">
+            Streak {sessionStats.currentStreak}
           </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="font-mono tabular-nums">
-            Solved: <strong className="text-slate-900">{sessionStats.completedInSession}</strong>
+          <span aria-hidden="true" className="hidden sm:inline text-slate-300">·</span>
+          <span className="hidden sm:inline font-mono tabular-nums">
+            Solved {sessionStats.completedInSession}
           </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
+          <span aria-hidden="true" className="hidden sm:inline text-slate-300">·</span>
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
             aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
-            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
+            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+            title={muted ? 'Sound off' : 'Sound on'}
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            <span>{muted ? 'Muted' : 'Sound'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Practice Stage Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs">
-        {/* Question Header & Controls */}
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 pb-6 border-b border-slate-100">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="font-medium text-slate-700">{currentItem.category}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">{targetTokens.length} tiles</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Mastered {currentItem.masteryCount}x</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug text-balance">
-              {currentItem.question}
-            </h1>
-            {currentItem.notes && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowNotes((s) => !s)}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
-                >
-                  {showNotes ? 'Hide talking-point cue' : 'Show talking-point cue'}
-                </button>
-                {showNotes && (
-                  <p className="mt-1.5 text-sm text-slate-600">{currentItem.notes}</p>
-                )}
-              </div>
-            )}
+      {/* Question Block */}
+      <section className="mb-8">
+        <div className="flex items-center justify-between gap-4 mb-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span className="font-medium text-slate-700">{currentItem.category}</span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="font-mono tabular-nums">{targetTokens.length} tiles</span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="font-mono tabular-nums">Mastered {currentItem.masteryCount}x</span>
           </div>
 
-          {/* Mode & Helper Toolbar */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-              <button
-                type="button"
-                onClick={() => setChunkMode('word')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  chunkMode === 'word'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Words
-              </button>
-              <button
-                type="button"
-                onClick={() => setChunkMode('phrase')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  chunkMode === 'phrase'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Phrases
-              </button>
-            </div>
-
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => setHardMode((h) => !h)}
-              title="Strip capitals and punctuation clues"
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
-                hardMode
-                  ? 'border-blue-600 bg-blue-50 text-blue-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
+              onClick={handleSpeakAnswer}
+              aria-label={isSpeaking ? 'Stop audio' : 'Listen to answer'}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                isSpeaking
+                  ? 'text-blue-600 bg-blue-50'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
-              No Case Clues
+              <Volume2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{isSpeaking ? 'Stop' : 'Listen'}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setIncludeDistractors((d) => !d)}
-              disabled={chunkMode === 'phrase'}
-              title="Add 2 extra distractor words to the scrambled bank"
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap disabled:opacity-40 ${
-                includeDistractors && chunkMode === 'word'
-                  ? 'border-blue-600 bg-blue-50 text-blue-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              +2 Decoys
-            </button>
-
             <button
               type="button"
               onClick={() => onEditItem(currentItem)}
               aria-label="Edit this Q&A"
-              className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+              className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+              title="Edit Q&A"
             >
-              <Pencil className="w-4 h-4" />
+              <Pencil className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Zone 1: Ruled Answer Construction Tray (Drop Target) */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs font-medium text-slate-500">
-              Drag or tap words below to arrange your answer
-            </span>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleSpeakAnswer}
-                className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  isSpeaking ? 'text-blue-600' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Volume2 className="w-3.5 h-3.5" />
-                <span>{isSpeaking ? 'Stop audio' : 'Listen'}</span>
-              </button>
-              {placedTiles.length > 0 && status !== 'correct' && status !== 'revealed' && (
-                <button
-                  type="button"
-                  onClick={handleClearTray}
-                  className="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap"
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
-          </div>
+        <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-slate-900 leading-[1.3] text-balance">
+          {currentItem.question}
+        </h1>
 
-          <div
-            ref={trayRef}
-            aria-label="Answer assembly tray"
-            className={`relative min-h-[144px] rounded-xl border-2 border-dashed p-4 transition-colors select-none ${
-              dragState?.isDragging && dragState.dropZone === 'tray'
-                ? 'border-blue-500 bg-blue-50/40'
-                : status === 'correct'
-                ? 'border-emerald-300 bg-emerald-50/30'
-                : status === 'incorrect'
-                ? 'border-rose-300 bg-rose-50/20'
-                : 'border-slate-200 bg-slate-50/60'
-            }`}
-          >
-            {visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === 'tray') ? (
-              <div className="h-[108px] flex items-center justify-center text-sm text-slate-400 pointer-events-none">
-                Drop or tap scrambled word tiles here in order...
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2.5 min-h-[108px] content-start">
-                {visibleTrayTiles.map((tile, idx) => {
-                  const showInsertBefore =
-                    dragState?.isDragging &&
-                    dragState.dropZone === 'tray' &&
-                    dragState.insertIndex === idx;
-
-                  const diffEntry = status === 'incorrect' ? diffs[idx] : undefined;
-                  const isBeingDragged =
-                    dragState?.isDragging && dragState.source === 'tray' && dragState.tile.id === tile.id;
-
-                  let tileClasses =
-                    'bg-white text-slate-900 border-slate-300 hover:border-blue-400';
-
-                  if (status === 'correct') {
-                    tileClasses = 'bg-emerald-50 text-emerald-900 border-emerald-400';
-                  } else if (status === 'incorrect' && diffEntry) {
-                    tileClasses = diffEntry.isMatch
-                      ? 'bg-emerald-50 text-emerald-900 border-emerald-400'
-                      : 'bg-rose-50 text-rose-900 border-rose-400';
-                  } else if (tile.isHintLocked) {
-                    tileClasses = 'bg-blue-50 text-blue-900 border-blue-400';
-                  }
-
-                  return (
-                    <React.Fragment key={tile.id}>
-                      {showInsertBefore && (
-                        <span
-                          aria-hidden="true"
-                          className="w-1 h-9 bg-blue-600 rounded-full shrink-0 transition-transform"
-                        />
-                      )}
-                      <button
-                        ref={(el) => {
-                          if (el) trayTileRefs.current.set(tile.id, el);
-                          else trayTileRefs.current.delete(tile.id);
-                        }}
-                        type="button"
-                        onPointerDown={(e) => handleTilePointerDown(e, tile, 'tray', idx)}
-                        className={`touch-none cursor-grab active:cursor-grabbing px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl border border-b-[3px] transition-transform duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${tileClasses} ${
-                          isBeingDragged ? 'opacity-25' : 'opacity-100'
-                        }`}
-                      >
-                        {tile.displayText}
-                      </button>
-                    </React.Fragment>
-                  );
-                })}
-
-                {dragState?.isDragging &&
-                  dragState.dropZone === 'tray' &&
-                  dragState.insertIndex >= visibleTrayTiles.length && (
-                    <span
-                      aria-hidden="true"
-                      className="w-1 h-9 bg-blue-600 rounded-full shrink-0"
-                    />
-                  )}
-              </div>
+        {currentItem.notes && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setShowNotes((s) => !s)}
+              className="text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-4 decoration-slate-300 hover:decoration-slate-500 transition-colors"
+            >
+              {showNotes ? 'Hide cue' : 'Show cue'}
+            </button>
+            {showNotes && (
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
+                {currentItem.notes}
+              </p>
             )}
           </div>
+        )}
+      </section>
+
+      {/* Answer Construction Tray */}
+      <section className="mb-8">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs text-slate-400">Your answer</span>
+          {placedTiles.length > 0 && status !== 'correct' && status !== 'revealed' && (
+            <button
+              type="button"
+              onClick={handleClearTray}
+              className="text-xs font-medium text-slate-400 hover:text-slate-900 transition-colors"
+            >
+              Clear
+            </button>
+          )}
         </div>
 
-        {/* Zone 2: Scrambled Word Bank */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-slate-500">
-              Scrambled word bank
-            </span>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleHintNextWord}
-                disabled={status === 'correct' || status === 'revealed'}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-blue-600 disabled:opacity-40 transition-colors whitespace-nowrap"
-              >
-                <Lightbulb className="w-3.5 h-3.5" />
-                <span>Hint next</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleReshuffle}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                <span>Shuffle</span>
-              </button>
+        <div
+          ref={trayRef}
+          aria-label="Answer assembly tray"
+          className={`relative min-h-[140px] rounded-2xl p-5 transition-all select-none border ${
+            dragState?.isDragging && dragState.dropZone === 'tray'
+              ? 'border-blue-400 bg-blue-50/40 ring-2 ring-blue-500/15'
+              : status === 'correct'
+              ? 'border-emerald-200 bg-emerald-50/40'
+              : status === 'incorrect'
+              ? 'border-rose-200 bg-rose-50/30'
+              : 'border-slate-200/80 bg-white'
+          }`}
+        >
+          {visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === 'tray') ? (
+            <div className="h-[98px] flex items-center justify-center text-sm text-slate-400 pointer-events-none">
+              Tap or drag words here in order
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 min-h-[98px] content-start">
+              {visibleTrayTiles.map((tile, idx) => {
+                const showInsertBefore =
+                  dragState?.isDragging &&
+                  dragState.dropZone === 'tray' &&
+                  dragState.insertIndex === idx;
 
-          <div
-            ref={bankRef}
-            aria-label="Scrambled word bank"
-            className={`p-4 rounded-xl border transition-colors select-none ${
-              dragState?.isDragging && dragState.dropZone === 'bank' && dragState.source === 'tray'
-                ? 'border-blue-400 bg-blue-50/30'
-                : 'border-slate-100 bg-slate-50/40'
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              {bankTiles.map((tile, idx) => {
-                const isUsed = placedIds.has(tile.id);
+                const diffEntry = status === 'incorrect' ? diffs[idx] : undefined;
                 const isBeingDragged =
-                  dragState?.isDragging && dragState.source === 'bank' && dragState.tile.id === tile.id;
+                  dragState?.isDragging && dragState.source === 'tray' && dragState.tile.id === tile.id;
 
-                if (isUsed) {
-                  return (
-                    <span
-                      key={tile.id}
-                      aria-hidden="true"
-                      className="px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl border border-slate-200/80 bg-slate-200/60 text-transparent select-none"
-                    >
-                      {tile.displayText}
-                    </span>
-                  );
+                let tileClasses =
+                  'bg-white text-slate-900 border-slate-200 hover:border-slate-400';
+
+                if (status === 'correct') {
+                  tileClasses = 'bg-emerald-50 text-emerald-900 border-emerald-300';
+                } else if (status === 'incorrect' && diffEntry) {
+                  tileClasses = diffEntry.isMatch
+                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                    : 'bg-rose-50 text-rose-900 border-rose-300';
+                } else if (tile.isHintLocked) {
+                  tileClasses = 'bg-blue-50 text-blue-900 border-blue-300';
                 }
 
                 return (
-                  <button
-                    key={tile.id}
-                    type="button"
-                    onPointerDown={(e) => handleTilePointerDown(e, tile, 'bank', idx)}
-                    className={`touch-none cursor-grab active:cursor-grabbing px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl bg-white text-slate-800 border border-slate-300 border-b-[3px] hover:border-blue-500 hover:bg-blue-50/40 active:translate-y-0.5 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                      isBeingDragged ? 'opacity-25' : 'opacity-100'
-                    }`}
-                  >
-                    {tile.displayText}
-                  </button>
+                  <React.Fragment key={tile.id}>
+                    {showInsertBefore && (
+                      <span
+                        aria-hidden="true"
+                        className="w-0.5 h-8 bg-blue-600 rounded-full shrink-0"
+                      />
+                    )}
+                    <button
+                      ref={(el) => {
+                        if (el) trayTileRefs.current.set(tile.id, el);
+                        else trayTileRefs.current.delete(tile.id);
+                      }}
+                      type="button"
+                      onPointerDown={(e) => handleTilePointerDown(e, tile, 'tray', idx)}
+                      className={`touch-none cursor-grab active:cursor-grabbing min-h-[40px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl border word-tile-shadow transition-all duration-150 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${tileClasses} ${
+                        isBeingDragged ? 'opacity-20' : 'opacity-100'
+                      }`}
+                    >
+                      {tile.displayText}
+                    </button>
+                  </React.Fragment>
                 );
               })}
-            </div>
-          </div>
-        </div>
 
-        {/* Zone 3: Verification & Feedback Footer */}
+              {dragState?.isDragging &&
+                dragState.dropZone === 'tray' &&
+                dragState.insertIndex >= visibleTrayTiles.length && (
+                  <span
+                    aria-hidden="true"
+                    className="w-0.5 h-8 bg-blue-600 rounded-full shrink-0"
+                  />
+                )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Scrambled Word Bank (Open Canvas — no nested box) */}
+      <section className="mb-10">
         <div
-          className={`mt-6 pt-5 border-t transition-colors ${
-            status === 'correct'
-              ? 'border-emerald-200'
-              : status === 'incorrect'
-              ? 'border-rose-200'
-              : 'border-slate-100'
+          ref={bankRef}
+          aria-label="Scrambled word bank"
+          className={`rounded-2xl py-2 transition-colors select-none ${
+            dragState?.isDragging && dragState.dropZone === 'bank' && dragState.source === 'tray'
+              ? 'bg-slate-200/40'
+              : ''
           }`}
         >
-          {status === 'idle' && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {bankTiles.map((tile, idx) => {
+              const isUsed = placedIds.has(tile.id);
+              const isBeingDragged =
+                dragState?.isDragging && dragState.source === 'bank' && dragState.tile.id === tile.id;
+
+              if (isUsed) {
+                return (
+                  <span
+                    key={tile.id}
+                    aria-hidden="true"
+                    className="min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-slate-200/60 text-transparent select-none"
+                  >
+                    {tile.displayText}
+                  </span>
+                );
+              }
+
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  onPointerDown={(e) => handleTilePointerDown(e, tile, 'bank', idx)}
+                  className={`touch-none cursor-grab active:cursor-grabbing min-h-[40px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-white text-slate-800 border border-slate-200 word-tile-shadow hover:border-slate-400 active:translate-y-px transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                    isBeingDragged ? 'opacity-20' : 'opacity-100'
+                  }`}
+                >
+                  {tile.displayText}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Quiet Mode Toolbar & Utility Links */}
+      <div className="pt-5 border-t border-slate-200/80 space-y-5">
+        {status === 'idle' && (
+          <>
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+                <button
+                  type="button"
+                  onClick={handleHintNextWord}
+                  className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap"
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  <span>Hint</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReshuffle}
+                  className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>Shuffle</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleRevealAnswer}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap"
                 >
-                  <Eye className="w-4 h-4" />
-                  <span>Reveal Answer</span>
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Reveal</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => initQuestion(currentItem, chunkMode, hardMode, includeDistractors)}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
                 </button>
               </div>
@@ -898,108 +830,167 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 type="button"
                 onClick={handleCheck}
                 disabled={placedTiles.length === 0}
-                className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl border-b-[3px] border-blue-800 hover:bg-blue-700 active:translate-y-px disabled:bg-slate-200 disabled:text-slate-400 disabled:border-slate-300 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 active:translate-y-px disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all whitespace-nowrap"
               >
                 Check Answer
               </button>
             </div>
-          )}
 
-          {status === 'correct' && (
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
-                <div>
-                  <p className="text-sm font-bold text-emerald-900">Spot on — answer locked in</p>
-                  <p className="text-xs text-emerald-800 mt-0.5">
-                    Press Enter or Continue to advance to your next interview prompt.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleNextQuestion}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 rounded-xl border-b-[3px] border-emerald-800 hover:bg-emerald-700 transition-all whitespace-nowrap"
-              >
-                <span>Continue</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {status === 'incorrect' && (
-            <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="w-6 h-6 text-rose-600 shrink-0" />
-                  <div>
-                    <p className="text-sm font-bold text-rose-900">
-                      Not quite in order ({diffs.filter((d) => d.isMatch).length} of {targetTokens.length} positions matched)
-                    </p>
-                    <p className="text-xs text-rose-800 mt-0.5">
-                      Green tiles are in the right spot. Drag red tiles to reorder or tap Hint next.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleRevealAnswer}
-                    className="px-4 py-2 text-xs font-semibold text-rose-800 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/60 transition-colors whitespace-nowrap"
-                  >
-                    Show Answer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCheck}
-                    className="px-5 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg border-b-2 border-rose-800 hover:bg-rose-700 transition-colors whitespace-nowrap"
-                  >
-                    Re-check
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {status === 'revealed' && (
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-100 border border-slate-200 rounded-xl p-4">
-              <div>
-                <p className="text-sm font-bold text-slate-900">Reference answer shown</p>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Scramble again to test your recall from memory, or continue to the next question.
-                </p>
-              </div>
+            {/* Subtle difficulty controls */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 pt-1">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => initQuestion(currentItem, chunkMode, hardMode, includeDistractors)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+                  onClick={() => setChunkMode('word')}
+                  className={`transition-colors whitespace-nowrap ${
+                    chunkMode === 'word'
+                      ? 'text-slate-900 font-semibold'
+                      : 'text-slate-400 hover:text-slate-700'
+                  }`}
                 >
-                  Practice Again
+                  Words
                 </button>
+                <span aria-hidden="true">/</span>
                 <button
                   type="button"
-                  onClick={handleNextQuestion}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+                  onClick={() => setChunkMode('phrase')}
+                  className={`transition-colors whitespace-nowrap ${
+                    chunkMode === 'phrase'
+                      ? 'text-slate-900 font-semibold'
+                      : 'text-slate-400 hover:text-slate-700'
+                  }`}
                 >
-                  <span>Next Question</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  Phrases
                 </button>
               </div>
+
+              <span aria-hidden="true" className="text-slate-300">·</span>
+
+              <button
+                type="button"
+                onClick={() => setHardMode((h) => !h)}
+                className={`transition-colors whitespace-nowrap ${
+                  hardMode
+                    ? 'text-blue-600 font-semibold'
+                    : 'text-slate-400 hover:text-slate-700'
+                }`}
+              >
+                {hardMode ? 'Case clues off' : 'Hide case clues'}
+              </button>
+
+              <span aria-hidden="true" className="text-slate-300">·</span>
+
+              <button
+                type="button"
+                onClick={() => setIncludeDistractors((d) => !d)}
+                disabled={chunkMode === 'phrase'}
+                className={`transition-colors whitespace-nowrap disabled:opacity-40 ${
+                  includeDistractors && chunkMode === 'word'
+                    ? 'text-blue-600 font-semibold'
+                    : 'text-slate-400 hover:text-slate-700'
+                }`}
+              >
+                {includeDistractors && chunkMode === 'word' ? '2 decoys on' : '+2 decoys'}
+              </button>
             </div>
-          )}
-        </div>
+          </>
+        )}
+
+        {status === 'correct' && (
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-4">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-emerald-950">Correct order</p>
+                <p className="text-xs text-emerald-800/80">Press Enter to continue.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleNextQuestion}
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-colors whitespace-nowrap"
+            >
+              <span>Continue</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {status === 'incorrect' && (
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-4">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-rose-950">
+                  {diffs.filter((d) => d.isMatch).length} of {targetTokens.length} in position
+                </p>
+                <p className="text-xs text-rose-800/80">
+                  Adjust red tiles or use Hint.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleHintNextWord}
+                className="px-3.5 py-2 text-xs font-medium text-rose-900 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/50 transition-colors whitespace-nowrap"
+              >
+                Hint
+              </button>
+              <button
+                type="button"
+                onClick={handleRevealAnswer}
+                className="px-3.5 py-2 text-xs font-medium text-rose-900 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/50 transition-colors whitespace-nowrap"
+              >
+                Reveal
+              </button>
+              <button
+                type="button"
+                onClick={handleCheck}
+                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors whitespace-nowrap"
+              >
+                Re-check
+              </button>
+            </div>
+          </div>
+        )}
+
+        {status === 'revealed' && (
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">Reference answer shown</p>
+              <p className="text-xs text-slate-500">Try again from memory or move on.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => initQuestion(currentItem, chunkMode, hardMode, includeDistractors)}
+                className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={handleNextQuestion}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap"
+              >
+                <span>Next</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Floating Drag Ghost Tile */}
       {dragState?.isDragging && (
         <div
           aria-hidden="true"
-          className="fixed top-0 left-0 z-50 pointer-events-none px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl bg-white text-blue-700 border-2 border-blue-500 shadow-lg"
+          className="fixed top-0 left-0 z-50 pointer-events-none min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-white text-blue-700 border border-blue-500 shadow-lg"
           style={{
             transform: `translate3d(${dragState.currentX - dragState.offsetX}px, ${
               dragState.currentY - dragState.offsetY
-            }px, 0) scale(1.04)`,
+            }px, 0) scale(1.03)`,
           }}
         >
           {dragState.tile.displayText}

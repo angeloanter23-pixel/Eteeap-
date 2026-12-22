@@ -11719,47 +11719,44 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 })))();
 var TopBar = ({ activeView, onNavigate, onOpenBulkPaste, onOpenAddModal }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("header", {
-		className: "sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200",
+		className: "sticky top-0 z-30 bg-[#fafafa]/90 backdrop-blur-md border-b border-slate-200/70",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8",
+			className: "max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: () => onNavigate("practice"),
-					className: "text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 rounded",
+					className: "text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 rounded",
 					children: "CueTile"
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("nav", {
-					className: "flex items-center gap-6 text-sm font-medium",
+					className: "flex items-center gap-6 text-sm",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => onNavigate("practice"),
-							className: `py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 ${activeView === "practice" ? "border-blue-600 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`,
+							className: `py-1 border-b transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${activeView === "practice" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-500 hover:text-slate-900 font-medium"}`,
 							children: "Practice"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => onNavigate("deck"),
-							className: `py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 ${activeView === "deck" ? "border-blue-600 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`,
-							children: "Q&A Deck"
+							className: `py-1 border-b transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${activeView === "deck" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-500 hover:text-slate-900 font-medium"}`,
+							children: "Deck"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: onOpenBulkPaste,
-							className: "hidden sm:inline-block py-1 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600",
+							className: "hidden sm:inline-block py-1 border-b border-transparent text-slate-500 hover:text-slate-900 font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900",
 							children: "Bulk Paste"
 						})
 					]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "flex items-center shrink-0",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: onOpenAddModal,
-						className: "px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:translate-y-px transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
-						children: "Add Q&A"
-					})
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onOpenAddModal,
+					className: "px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 active:translate-y-px transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900",
+					children: "Add Q&A"
 				})
 			]
 		})
@@ -12749,47 +12746,44 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		removeFromTray,
 		status
 	]);
-	if (!currentItem) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "max-w-3xl mx-auto px-4 py-20 text-center",
-		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "bg-white border border-slate-200 rounded-2xl p-10",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-					className: "text-2xl font-bold text-slate-900 mb-3",
-					children: "Your Q&A deck is empty"
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-slate-600 mb-6 max-w-md mx-auto",
-					children: "Add your interview questions and answers to start practicing with scrambled word tiles."
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: onOpenAddModal,
-					className: "px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors",
-					children: "Add Your First Q&A"
-				})
-			]
-		})
+	if (!currentItem) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "max-w-xl mx-auto px-4 py-24 text-center",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+				className: "text-2xl font-semibold text-slate-900 tracking-tight mb-2",
+				children: "Your deck is empty"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-sm text-slate-500 mb-6",
+				children: "Add your interview questions and target answers to start arranging scrambled words."
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				type: "button",
+				onClick: onOpenAddModal,
+				className: "px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors",
+				children: "Add First Q&A"
+			})
+		]
 	});
 	const visibleTrayTiles = dragState?.isDragging && dragState.source === "tray" && dragState.dropZone === "tray" ? placedTiles.filter((t) => t.id !== dragState.tile.id) : placedTiles;
 	const progressPercent = items.length > 0 ? Math.round((currentIndex + 1) / items.length * 100) : 0;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8",
+		className: "max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-10",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-wrap items-center justify-between gap-4 mb-6",
+				className: "flex items-center justify-between gap-4 mb-10",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-3 flex-1 min-w-[220px]",
+					className: "flex items-center gap-2.5 flex-1 max-w-sm",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: handlePrevQuestion,
 							"aria-label": "Previous question",
-							className: "p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors",
+							className: "p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" })
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden",
+							className: "flex-1 h-1.5 bg-slate-200/80 rounded-full overflow-hidden",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "h-full bg-blue-600 rounded-full transition-all duration-300",
 								style: { width: `${progressPercent}%` }
@@ -12799,362 +12793,376 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 							type: "button",
 							onClick: handleNextQuestion,
 							"aria-label": "Next question",
-							className: "p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors",
+							className: "p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-xs font-mono tabular-nums text-slate-600 whitespace-nowrap",
+							className: "text-xs font-mono tabular-nums text-slate-500 pl-1 whitespace-nowrap",
 							children: [
 								currentIndex + 1,
-								" / ",
+								"/",
 								items.length
 							]
 						})
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-4 text-xs text-slate-600",
+					className: "flex items-center gap-3 text-xs text-slate-500",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "font-mono tabular-nums",
-							children: ["Streak: ", /* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-								className: "text-slate-900",
-								children: sessionStats.currentStreak
-							})]
+							className: "hidden sm:inline font-mono tabular-nums",
+							children: ["Streak ", sessionStats.currentStreak]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
-							className: "text-slate-300",
+							className: "hidden sm:inline text-slate-300",
 							children: "·"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "font-mono tabular-nums",
-							children: ["Solved: ", /* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-								className: "text-slate-900",
-								children: sessionStats.completedInSession
-							})]
+							className: "hidden sm:inline font-mono tabular-nums",
+							children: ["Solved ", sessionStats.completedInSession]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
-							className: "text-slate-300",
+							className: "hidden sm:inline text-slate-300",
 							children: "·"
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setMuted((m) => !m),
 							"aria-label": muted ? "Unmute sound effects" : "Mute sound effects",
-							className: "inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap",
-							children: [muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: muted ? "Muted" : "Sound" })]
+							className: "p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
+							title: muted ? "Sound off" : "Sound on",
+							children: muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
 						})
 					]
 				})]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs",
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "mb-8",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col md:flex-row md:items-start md:justify-between gap-4 pb-6 border-b border-slate-100",
+						className: "flex items-center justify-between gap-4 mb-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-2 max-w-2xl",
+							className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "font-medium text-slate-700",
+									children: currentItem.category
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									"aria-hidden": "true",
+									className: "text-slate-300",
+									children: "·"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono tabular-nums",
+									children: [targetTokens.length, " tiles"]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									"aria-hidden": "true",
+									className: "text-slate-300",
+									children: "·"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono tabular-nums",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "font-medium text-slate-700",
-											children: currentItem.category
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "font-mono tabular-nums",
-											children: [targetTokens.length, " tiles"]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "font-mono tabular-nums",
-											children: [
-												"Mastered ",
-												currentItem.masteryCount,
-												"x"
-											]
-										})
+										"Mastered ",
+										currentItem.masteryCount,
+										"x"
 									]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-									className: "text-xl sm:text-2xl font-bold text-slate-900 leading-snug text-balance",
-									children: currentItem.question
-								}),
-								currentItem.notes && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setShowNotes((s) => !s),
-									className: "text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors",
-									children: showNotes ? "Hide talking-point cue" : "Show talking-point cue"
-								}), showNotes && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "mt-1.5 text-sm text-slate-600",
-									children: currentItem.notes
-								})] })
+								})
 							]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-wrap items-center gap-2 shrink-0",
+							className: "flex items-center gap-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleSpeakAnswer,
+								"aria-label": isSpeaking ? "Stop audio" : "Listen to answer",
+								className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${isSpeaking ? "text-blue-600 bg-blue-50" : "text-slate-500 hover:text-slate-900 hover:bg-slate-200/60"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "hidden sm:inline",
+									children: isSpeaking ? "Stop" : "Listen"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onEditItem(currentItem),
+								"aria-label": "Edit this Q&A",
+								className: "p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
+								title: "Edit Q&A",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+						className: "text-2xl sm:text-[28px] font-semibold tracking-tight text-slate-900 leading-[1.3] text-balance",
+						children: currentItem.question
+					}),
+					currentItem.notes && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setShowNotes((s) => !s),
+							className: "text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-4 decoration-slate-300 hover:decoration-slate-500 transition-colors",
+							children: showNotes ? "Hide cue" : "Show cue"
+						}), showNotes && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl",
+							children: currentItem.notes
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "mb-8",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between mb-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-slate-400",
+						children: "Your answer"
+					}), placedTiles.length > 0 && status !== "correct" && status !== "revealed" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: handleClearTray,
+						className: "text-xs font-medium text-slate-400 hover:text-slate-900 transition-colors",
+						children: "Clear"
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					ref: trayRef,
+					"aria-label": "Answer assembly tray",
+					className: `relative min-h-[140px] rounded-2xl p-5 transition-all select-none border ${dragState?.isDragging && dragState.dropZone === "tray" ? "border-blue-400 bg-blue-50/40 ring-2 ring-blue-500/15" : status === "correct" ? "border-emerald-200 bg-emerald-50/40" : status === "incorrect" ? "border-rose-200 bg-rose-50/30" : "border-slate-200/80 bg-white"}`,
+					children: visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === "tray") ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-[98px] flex items-center justify-center text-sm text-slate-400 pointer-events-none",
+						children: "Tap or drag words here in order"
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-2 min-h-[98px] content-start",
+						children: [visibleTrayTiles.map((tile, idx) => {
+							const showInsertBefore = dragState?.isDragging && dragState.dropZone === "tray" && dragState.insertIndex === idx;
+							const diffEntry = status === "incorrect" ? diffs[idx] : void 0;
+							const isBeingDragged = dragState?.isDragging && dragState.source === "tray" && dragState.tile.id === tile.id;
+							let tileClasses = "bg-white text-slate-900 border-slate-200 hover:border-slate-400";
+							if (status === "correct") tileClasses = "bg-emerald-50 text-emerald-900 border-emerald-300";
+							else if (status === "incorrect" && diffEntry) tileClasses = diffEntry.isMatch ? "bg-emerald-50 text-emerald-900 border-emerald-300" : "bg-rose-50 text-rose-900 border-rose-300";
+							else if (tile.isHintLocked) tileClasses = "bg-blue-50 text-blue-900 border-blue-300";
+							return /* @__PURE__ */ import_jsx_runtime.jsxs(import_react$1.Fragment, { children: [showInsertBefore && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								"aria-hidden": "true",
+								className: "w-0.5 h-8 bg-blue-600 rounded-full shrink-0"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								ref: (el) => {
+									if (el) trayTileRefs.current.set(tile.id, el);
+									else trayTileRefs.current.delete(tile.id);
+								},
+								type: "button",
+								onPointerDown: (e) => handleTilePointerDown(e, tile, "tray", idx),
+								className: `touch-none cursor-grab active:cursor-grabbing min-h-[40px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl border word-tile-shadow transition-all duration-150 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${tileClasses} ${isBeingDragged ? "opacity-20" : "opacity-100"}`,
+								children: tile.displayText
+							})] }, tile.id);
+						}), dragState?.isDragging && dragState.dropZone === "tray" && dragState.insertIndex >= visibleTrayTiles.length && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: "w-0.5 h-8 bg-blue-600 rounded-full shrink-0"
+						})]
+					})
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
+				className: "mb-10",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					ref: bankRef,
+					"aria-label": "Scrambled word bank",
+					className: `rounded-2xl py-2 transition-colors select-none ${dragState?.isDragging && dragState.dropZone === "bank" && dragState.source === "tray" ? "bg-slate-200/40" : ""}`,
+					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex flex-wrap items-center justify-center gap-2",
+						children: bankTiles.map((tile, idx) => {
+							const isUsed = placedIds.has(tile.id);
+							const isBeingDragged = dragState?.isDragging && dragState.source === "bank" && dragState.tile.id === tile.id;
+							if (isUsed) return /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								"aria-hidden": "true",
+								className: "min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-slate-200/60 text-transparent select-none",
+								children: tile.displayText
+							}, tile.id);
+							return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onPointerDown: (e) => handleTilePointerDown(e, tile, "bank", idx),
+								className: `touch-none cursor-grab active:cursor-grabbing min-h-[40px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-white text-slate-800 border border-slate-200 word-tile-shadow hover:border-slate-400 active:translate-y-px transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${isBeingDragged ? "opacity-20" : "opacity-100"}`,
+								children: tile.displayText
+							}, tile.id);
+						})
+					})
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "pt-5 border-t border-slate-200/80 space-y-5",
+				children: [
+					status === "idle" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-1 p-1 bg-slate-100 rounded-lg",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleHintNextWord,
+									className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lightbulb, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Hint" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleReshuffle,
+									className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shuffle, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Shuffle" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleRevealAnswer,
+									className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reveal" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => initQuestion(currentItem, chunkMode, hardMode, includeDistractors),
+									className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset" })]
+								})
+							]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: handleCheck,
+							disabled: placedTiles.length === 0,
+							className: "px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 active:translate-y-px disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all whitespace-nowrap",
+							children: "Check Answer"
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 pt-1",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => setChunkMode("word"),
-										className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${chunkMode === "word" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+										className: `transition-colors whitespace-nowrap ${chunkMode === "word" ? "text-slate-900 font-semibold" : "text-slate-400 hover:text-slate-700"}`,
 										children: "Words"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										"aria-hidden": "true",
+										children: "/"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => setChunkMode("phrase"),
-										className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${chunkMode === "phrase" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+										className: `transition-colors whitespace-nowrap ${chunkMode === "phrase" ? "text-slate-900 font-semibold" : "text-slate-400 hover:text-slate-700"}`,
 										children: "Phrases"
-									})]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								"aria-hidden": "true",
+								className: "text-slate-300",
+								children: "·"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setHardMode((h) => !h),
+								className: `transition-colors whitespace-nowrap ${hardMode ? "text-blue-600 font-semibold" : "text-slate-400 hover:text-slate-700"}`,
+								children: hardMode ? "Case clues off" : "Hide case clues"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								"aria-hidden": "true",
+								className: "text-slate-300",
+								children: "·"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setIncludeDistractors((d) => !d),
+								disabled: chunkMode === "phrase",
+								className: `transition-colors whitespace-nowrap disabled:opacity-40 ${includeDistractors && chunkMode === "word" ? "text-blue-600 font-semibold" : "text-slate-400 hover:text-slate-700"}`,
+								children: includeDistractors && chunkMode === "word" ? "2 decoys on" : "+2 decoys"
+							})
+						]
+					})] }),
+					status === "correct" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm font-semibold text-emerald-950",
+								children: "Correct order"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-emerald-800/80",
+								children: "Press Enter to continue."
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: handleNextQuestion,
+							className: "inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-colors whitespace-nowrap",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Continue" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" })]
+						})]
+					}),
+					status === "incorrect" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-5 h-5 text-rose-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-sm font-semibold text-rose-950",
+								children: [
+									diffs.filter((d) => d.isMatch).length,
+									" of ",
+									targetTokens.length,
+									" in position"
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-rose-800/80",
+								children: "Adjust red tiles or use Hint."
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: handleHintNextWord,
+									className: "px-3.5 py-2 text-xs font-medium text-rose-900 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/50 transition-colors whitespace-nowrap",
+									children: "Hint"
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
-									onClick: () => setHardMode((h) => !h),
-									title: "Strip capitals and punctuation clues",
-									className: `px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${hardMode ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600 hover:text-slate-900"}`,
-									children: "No Case Clues"
+									onClick: handleRevealAnswer,
+									className: "px-3.5 py-2 text-xs font-medium text-rose-900 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/50 transition-colors whitespace-nowrap",
+									children: "Reveal"
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
-									onClick: () => setIncludeDistractors((d) => !d),
-									disabled: chunkMode === "phrase",
-									title: "Add 2 extra distractor words to the scrambled bank",
-									className: `px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap disabled:opacity-40 ${includeDistractors && chunkMode === "word" ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600 hover:text-slate-900"}`,
-									children: "+2 Decoys"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => onEditItem(currentItem),
-									"aria-label": "Edit this Q&A",
-									className: "p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-4 h-4" })
+									onClick: handleCheck,
+									className: "px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors whitespace-nowrap",
+									children: "Re-check"
 								})
 							]
 						})]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-6",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between mb-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-xs font-medium text-slate-500",
-								children: "Drag or tap words below to arrange your answer"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: handleSpeakAnswer,
-									className: `inline-flex items-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap ${isSpeaking ? "text-blue-600" : "text-slate-600 hover:text-slate-900"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isSpeaking ? "Stop audio" : "Listen" })]
-								}), placedTiles.length > 0 && status !== "correct" && status !== "revealed" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: handleClearTray,
-									className: "text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap",
-									children: "Clear all"
-								})]
+					status === "revealed" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-semibold text-slate-900",
+							children: "Reference answer shown"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-slate-500",
+							children: "Try again from memory or move on."
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => initQuestion(currentItem, chunkMode, hardMode, includeDistractors),
+								className: "px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap",
+								children: "Retry"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleNextQuestion,
+								className: "inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Next" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-3.5 h-3.5" })]
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							ref: trayRef,
-							"aria-label": "Answer assembly tray",
-							className: `relative min-h-[144px] rounded-xl border-2 border-dashed p-4 transition-colors select-none ${dragState?.isDragging && dragState.dropZone === "tray" ? "border-blue-500 bg-blue-50/40" : status === "correct" ? "border-emerald-300 bg-emerald-50/30" : status === "incorrect" ? "border-rose-300 bg-rose-50/20" : "border-slate-200 bg-slate-50/60"}`,
-							children: visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === "tray") ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "h-[108px] flex items-center justify-center text-sm text-slate-400 pointer-events-none",
-								children: "Drop or tap scrambled word tiles here in order..."
-							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center gap-2.5 min-h-[108px] content-start",
-								children: [visibleTrayTiles.map((tile, idx) => {
-									const showInsertBefore = dragState?.isDragging && dragState.dropZone === "tray" && dragState.insertIndex === idx;
-									const diffEntry = status === "incorrect" ? diffs[idx] : void 0;
-									const isBeingDragged = dragState?.isDragging && dragState.source === "tray" && dragState.tile.id === tile.id;
-									let tileClasses = "bg-white text-slate-900 border-slate-300 hover:border-blue-400";
-									if (status === "correct") tileClasses = "bg-emerald-50 text-emerald-900 border-emerald-400";
-									else if (status === "incorrect" && diffEntry) tileClasses = diffEntry.isMatch ? "bg-emerald-50 text-emerald-900 border-emerald-400" : "bg-rose-50 text-rose-900 border-rose-400";
-									else if (tile.isHintLocked) tileClasses = "bg-blue-50 text-blue-900 border-blue-400";
-									return /* @__PURE__ */ import_jsx_runtime.jsxs(import_react$1.Fragment, { children: [showInsertBefore && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										"aria-hidden": "true",
-										className: "w-1 h-9 bg-blue-600 rounded-full shrink-0 transition-transform"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										ref: (el) => {
-											if (el) trayTileRefs.current.set(tile.id, el);
-											else trayTileRefs.current.delete(tile.id);
-										},
-										type: "button",
-										onPointerDown: (e) => handleTilePointerDown(e, tile, "tray", idx),
-										className: `touch-none cursor-grab active:cursor-grabbing px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl border border-b-[3px] transition-transform duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${tileClasses} ${isBeingDragged ? "opacity-25" : "opacity-100"}`,
-										children: tile.displayText
-									})] }, tile.id);
-								}), dragState?.isDragging && dragState.dropZone === "tray" && dragState.insertIndex >= visibleTrayTiles.length && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									"aria-hidden": "true",
-									className: "w-1 h-9 bg-blue-600 rounded-full shrink-0"
-								})]
-							})
 						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-6",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between mb-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-xs font-medium text-slate-500",
-								children: "Scrambled word bank"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: handleHintNextWord,
-									disabled: status === "correct" || status === "revealed",
-									className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-blue-600 disabled:opacity-40 transition-colors whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lightbulb, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Hint next" })]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: handleReshuffle,
-									className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shuffle, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Shuffle" })]
-								})]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							ref: bankRef,
-							"aria-label": "Scrambled word bank",
-							className: `p-4 rounded-xl border transition-colors select-none ${dragState?.isDragging && dragState.dropZone === "bank" && dragState.source === "tray" ? "border-blue-400 bg-blue-50/30" : "border-slate-100 bg-slate-50/40"}`,
-							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex flex-wrap items-center justify-center gap-2.5",
-								children: bankTiles.map((tile, idx) => {
-									const isUsed = placedIds.has(tile.id);
-									const isBeingDragged = dragState?.isDragging && dragState.source === "bank" && dragState.tile.id === tile.id;
-									if (isUsed) return /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										"aria-hidden": "true",
-										className: "px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl border border-slate-200/80 bg-slate-200/60 text-transparent select-none",
-										children: tile.displayText
-									}, tile.id);
-									return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onPointerDown: (e) => handleTilePointerDown(e, tile, "bank", idx),
-										className: `touch-none cursor-grab active:cursor-grabbing px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl bg-white text-slate-800 border border-slate-300 border-b-[3px] hover:border-blue-500 hover:bg-blue-50/40 active:translate-y-0.5 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${isBeingDragged ? "opacity-25" : "opacity-100"}`,
-										children: tile.displayText
-									}, tile.id);
-								})
-							})
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: `mt-6 pt-5 border-t transition-colors ${status === "correct" ? "border-emerald-200" : status === "incorrect" ? "border-rose-200" : "border-slate-100"}`,
-						children: [
-							status === "idle" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-4",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-4",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: handleRevealAnswer,
-										className: "inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reveal Answer" })]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => initQuestion(currentItem, chunkMode, hardMode, includeDistractors),
-										className: "inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset" })]
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: handleCheck,
-									disabled: placedTiles.length === 0,
-									className: "px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl border-b-[3px] border-blue-800 hover:bg-blue-700 active:translate-y-px disabled:bg-slate-200 disabled:text-slate-400 disabled:border-slate-300 disabled:cursor-not-allowed transition-all whitespace-nowrap",
-									children: "Check Answer"
-								})]
-							}),
-							status === "correct" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-3",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-6 h-6 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-sm font-bold text-emerald-900",
-										children: "Spot on — answer locked in"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-emerald-800 mt-0.5",
-										children: "Press Enter or Continue to advance to your next interview prompt."
-									})] })]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: handleNextQuestion,
-									className: "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 rounded-xl border-b-[3px] border-emerald-800 hover:bg-emerald-700 transition-all whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Continue" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" })]
-								})]
-							}),
-							status === "incorrect" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "bg-rose-50 border border-rose-200 rounded-xl p-4 space-y-3",
-								children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center justify-between gap-4",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-6 h-6 text-rose-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-											className: "text-sm font-bold text-rose-900",
-											children: [
-												"Not quite in order (",
-												diffs.filter((d) => d.isMatch).length,
-												" of ",
-												targetTokens.length,
-												" positions matched)"
-											]
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-xs text-rose-800 mt-0.5",
-											children: "Green tiles are in the right spot. Drag red tiles to reorder or tap Hint next."
-										})] })]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: handleRevealAnswer,
-											className: "px-4 py-2 text-xs font-semibold text-rose-800 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/60 transition-colors whitespace-nowrap",
-											children: "Show Answer"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: handleCheck,
-											className: "px-5 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg border-b-2 border-rose-800 hover:bg-rose-700 transition-colors whitespace-nowrap",
-											children: "Re-check"
-										})]
-									})]
-								})
-							}),
-							status === "revealed" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-4 bg-slate-100 border border-slate-200 rounded-xl p-4",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm font-bold text-slate-900",
-									children: "Reference answer shown"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-slate-600 mt-0.5",
-									children: "Scramble again to test your recall from memory, or continue to the next question."
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onClick: () => initQuestion(currentItem, chunkMode, hardMode, includeDistractors),
-										className: "px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap",
-										children: "Practice Again"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: handleNextQuestion,
-										className: "inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Next Question" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-3.5 h-3.5" })]
-									})]
-								})]
-							})
-						]
 					})
 				]
 			}),
 			dragState?.isDragging && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				"aria-hidden": "true",
-				className: "fixed top-0 left-0 z-50 pointer-events-none px-3.5 py-2 text-sm sm:text-base font-medium rounded-xl bg-white text-blue-700 border-2 border-blue-500 shadow-lg",
-				style: { transform: `translate3d(${dragState.currentX - dragState.offsetX}px, ${dragState.currentY - dragState.offsetY}px, 0) scale(1.04)` },
+				className: "fixed top-0 left-0 z-50 pointer-events-none min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-white text-blue-700 border border-blue-500 shadow-lg",
+				style: { transform: `translate3d(${dragState.currentX - dragState.offsetX}px, ${dragState.currentY - dragState.offsetY}px, 0) scale(1.03)` },
 				children: dragState.tile.displayText
 			})
 		]
@@ -13229,49 +13237,54 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 		e.target.value = "";
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-5xl mx-auto px-4 sm:px-6 py-8",
+		className: "max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6",
+				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "text-2xl sm:text-3xl font-bold text-slate-900",
-					children: "Your Interview Q&A Deck"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm text-slate-600 mt-1",
-					children: "Plug in questions and target answers, then scramble them in Practice mode."
+					className: "text-2xl font-semibold tracking-tight text-slate-900",
+					children: "Q&A Deck"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "text-sm text-slate-500 mt-1",
+					children: [
+						items.length,
+						" saved ",
+						items.length === 1 ? "card" : "cards",
+						" stored locally offline."
+					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center gap-2",
+					className: "flex items-center gap-2",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: onOpenBulkModal,
-						className: "px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap",
-						children: "Bulk Paste Q&A"
+						className: "px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300 transition-colors whitespace-nowrap",
+						children: "Bulk Paste"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onOpenAddModal,
-						className: "inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New Q&A" })]
+						className: "inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New Q&A" })]
 					})]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200",
+				className: "flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-3",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto",
+					className: "flex items-center gap-5 overflow-x-auto",
 					children: CATEGORIES.map((category) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => setSelectedCategory(category),
-						className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${selectedCategory === category ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+						className: `pb-2 -mb-[13px] border-b-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${selectedCategory === category ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`,
 						children: category
 					}, category))
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "relative w-full lg:w-72",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+					className: "relative w-full md:w-60",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						type: "text",
 						value: searchQuery,
 						onChange: (e) => setSearchQuery(e.target.value),
-						placeholder: "Search questions or answers...",
-						className: "w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+						placeholder: "Search deck...",
+						className: "w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
 					})]
 				})]
 			}),
@@ -13280,30 +13293,30 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 				children: importError
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "mt-6 space-y-3",
+				className: "mt-2 divide-y divide-slate-200/70",
 				children: filteredItems.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "bg-white border border-slate-200 rounded-xl p-10 text-center",
+					className: "py-16 text-center",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-sm text-slate-600 mb-4",
-						children: items.length === 0 ? "No interview questions saved yet." : "No questions match your current filter."
+						className: "text-sm text-slate-500 mb-4",
+						children: items.length === 0 ? "No interview questions saved yet." : "No cards match your filter."
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: onOpenAddModal,
-						className: "px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors",
+						className: "px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors",
 						children: "Add Q&A"
 					})]
 				}) : filteredItems.map((item) => {
 					const wordCount = tokenizeAnswer(item.answer, "word").length;
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors",
+						className: "py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-1.5 min-w-0 flex-1",
+							className: "space-y-1 min-w-0 flex-1",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
+									className: "flex flex-wrap items-center gap-2 text-xs text-slate-400",
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "font-medium text-slate-700",
+											className: "font-medium text-slate-600",
 											children: item.category
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -13325,47 +13338,40 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 												item.masteryCount,
 												"x"
 											]
-										}),
-										item.attempts > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "font-mono tabular-nums",
-											children: [item.attempts, " attempts"]
-										})] })
+										})
 									]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "text-base font-semibold text-slate-900 leading-snug",
+									className: "text-[15px] font-semibold text-slate-900 leading-snug",
 									children: item.question
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm text-slate-600 line-clamp-2",
+									className: "text-sm text-slate-500 line-clamp-1",
 									children: item.answer
 								})
 							]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2 shrink-0",
+							className: "flex items-center gap-1.5 shrink-0",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => onPracticeItem(item.id),
-									className: "inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice" })]
+									className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice" })]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => onEditItem(item),
 									"aria-label": "Edit question",
-									className: "p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-4 h-4" })
+									className: "p-2 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => onDeleteItem(item.id),
 									"aria-label": "Delete question",
-									className: "p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 transition-colors",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
+									className: "p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
 								})
 							]
 						})]
@@ -13373,44 +13379,35 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-					className: "font-mono tabular-nums",
-					children: ["Total cards in deck: ", /* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-						className: "text-slate-900",
-						children: items.length
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center gap-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: handleExportJson,
-							disabled: items.length === 0,
-							className: "inline-flex items-center gap-1.5 hover:text-slate-900 disabled:opacity-40 transition-colors",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Export JSON" })]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer transition-colors",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Import JSON" }),
-								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "file",
-									accept: ".json,application/json",
-									onChange: handleFileImport,
-									className: "hidden"
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: onResetStarterDeck,
-							className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Restore Starter Cards" })]
-						})
-					]
-				})]
+				className: "mt-8 pt-6 border-t border-slate-200/80 flex flex-wrap items-center gap-5 text-xs text-slate-500",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleExportJson,
+						disabled: items.length === 0,
+						className: "inline-flex items-center gap-1.5 hover:text-slate-900 disabled:opacity-40 transition-colors",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Export JSON" })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+						className: "inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer transition-colors",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Import JSON" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "file",
+								accept: ".json,application/json",
+								onChange: handleFileImport,
+								className: "hidden"
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onResetStarterDeck,
+						className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Restore Starter Cards" })]
+					})
+				]
 			})
 		]
 	});
@@ -13469,11 +13466,11 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 		const q = question.trim();
 		const a = answer.trim();
 		if (!q || !a) {
-			setError("Please enter both an interview question and the answer you want to practice.");
+			setError("Please enter both a question and an answer.");
 			return;
 		}
 		if (tokenizeAnswer(a, "word").length < 2) {
-			setError("Please enter at least 2 words in your answer so it can be scrambled into tiles.");
+			setError("Please enter at least 2 words in your answer.");
 			return;
 		}
 		onSaveSingle({
@@ -13488,45 +13485,45 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 	const handleSubmitBulk = (e) => {
 		e.preventDefault();
 		if (parsedBulkPreview.length === 0) {
-			setError("No Q&A pairs detected. Format with \"Q: ...\" and \"A: ...\" on separate lines.");
+			setError("No Q&A pairs found. Use \"Q: ...\" and \"A: ...\" on separate lines.");
 			return;
 		}
 		onSaveBulk(parsedBulkPreview);
 		onClose();
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]",
+		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-[2px]",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "qa-modal-title",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden",
+			className: "bg-white border border-slate-200/80 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4",
+					className: "px-6 pt-5 pb-3 border-b border-slate-100 flex items-center justify-between gap-4",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-4",
+						className: "flex items-center gap-5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							id: "qa-modal-title",
-							className: "text-lg font-bold text-slate-900",
-							children: editingItem ? "Edit Q&A Card" : "Add Interview Q&A"
+							className: "text-base font-semibold text-slate-900",
+							children: editingItem ? "Edit Card" : "Add Q&A"
 						}), !editingItem && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-1 p-1 bg-slate-100 rounded-lg",
+							className: "flex items-center gap-4 text-xs",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => {
 									setTab("single");
 									setError(null);
 								},
-								className: `px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${tab === "single" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
-								children: "Single Q&A"
+								className: `pb-0.5 border-b transition-colors ${tab === "single" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
+								children: "Single"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => {
 									setTab("bulk");
 									setError(null);
 								},
-								className: `px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${tab === "bulk" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
+								className: `pb-0.5 border-b transition-colors ${tab === "bulk" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
 								children: "Bulk Paste"
 							})]
 						})]
@@ -13534,14 +13531,14 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 						type: "button",
 						onClick: onClose,
 						"aria-label": "Close modal",
-						className: "p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-5 h-5" })
+						className: "p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "p-6 overflow-y-auto",
 					children: [error && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800",
+						className: "mb-4 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800",
 						children: error
 					}), tab === "single" ? /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 						id: "single-qa-form",
@@ -13550,13 +13547,13 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "qa-category",
-								className: "block text-xs font-semibold text-slate-700 mb-1.5",
+								className: "block text-xs font-medium text-slate-500 mb-1.5",
 								children: "Category"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 								id: "qa-category",
 								value: category,
 								onChange: (e) => setCategory(e.target.value),
-								className: "w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500",
+								className: "w-full sm:w-48 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400",
 								children: CATEGORY_OPTIONS.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 									value: cat,
 									children: cat
@@ -13564,24 +13561,24 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "qa-question",
-								className: "block text-xs font-semibold text-slate-700 mb-1.5",
-								children: "Interview Question"
+								className: "block text-xs font-medium text-slate-500 mb-1.5",
+								children: "Question"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								id: "qa-question",
 								type: "text",
 								value: question,
 								onChange: (e) => setQuestion(e.target.value),
-								placeholder: "e.g., Tell me about a challenging project you delivered.",
-								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+								placeholder: "Tell me about a challenging project you delivered.",
+								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-between mb-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 									htmlFor: "qa-answer",
-									className: "block text-xs font-semibold text-slate-700",
-									children: "Target Answer (gets scrambled into word tiles)"
+									className: "block text-xs font-medium text-slate-500",
+									children: "Answer"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-xs font-mono tabular-nums text-slate-500",
+									className: "text-[11px] font-mono tabular-nums text-slate-400",
 									children: [
 										wordTileCount,
 										" words · ",
@@ -13594,20 +13591,20 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								rows: 4,
 								value: answer,
 								onChange: (e) => setAnswer(e.target.value),
-								placeholder: "Type or paste the exact answer you want to memorize and rearrange...",
-								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 leading-relaxed"
+								placeholder: "Type or paste the exact answer to scramble into tiles...",
+								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 leading-relaxed"
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "qa-notes",
-								className: "block text-xs font-semibold text-slate-700 mb-1.5",
-								children: "Talking-Point Cue (optional)"
+								className: "block text-xs font-medium text-slate-500 mb-1.5",
+								children: "Cue (optional)"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								id: "qa-notes",
 								type: "text",
 								value: notes,
 								onChange: (e) => setNotes(e.target.value),
-								placeholder: "e.g., Mention the 35% latency drop and rollout plan",
-								className: "w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+								placeholder: "Mention the key metric or outcome",
+								className: "w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
 							})] })
 						]
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
@@ -13618,26 +13615,26 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap items-center justify-between gap-3",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs text-slate-600",
+									className: "text-xs text-slate-500",
 									children: [
-										"Paste multiple pairs using ",
+										"Use ",
 										/* @__PURE__ */ import_jsx_runtime.jsx("code", {
-											className: "font-mono text-slate-800",
+											className: "font-mono text-slate-700",
 											children: "Q:"
 										}),
 										" and",
 										" ",
 										/* @__PURE__ */ import_jsx_runtime.jsx("code", {
-											className: "font-mono text-slate-800",
+											className: "font-mono text-slate-700",
 											children: "A:"
 										}),
-										" markers, or blank-line separated blocks."
+										" lines or blank-line blocks."
 									]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 									"aria-label": "Default category for bulk import",
 									value: bulkCategory,
 									onChange: (e) => setBulkCategory(e.target.value),
-									className: "px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500",
+									className: "px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400",
 									children: CATEGORY_OPTIONS.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 										value: cat,
 										children: cat
@@ -13649,58 +13646,48 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								value: bulkText,
 								onChange: (e) => setBulkText(e.target.value),
 								placeholder: BULK_PLACEHOLDER,
-								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 font-sans leading-relaxed"
+								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 leading-relaxed"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "bg-slate-50 border border-slate-200 rounded-xl p-3.5",
+								className: "pt-2 border-t border-slate-100",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs font-semibold text-slate-700 mb-2",
-									children: ["Detected Q&A pairs: ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "font-mono tabular-nums",
+									className: "text-xs text-slate-500 mb-2",
+									children: ["Detected: ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-mono tabular-nums font-medium text-slate-900",
 										children: parsedBulkPreview.length
 									})]
-								}), parsedBulkPreview.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
-									className: "space-y-2 max-h-36 overflow-y-auto text-xs text-slate-600",
-									children: parsedBulkPreview.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
-										className: "pb-2 border-b border-slate-200 last:border-b-0 last:pb-0",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "font-semibold text-slate-900 truncate",
+								}), parsedBulkPreview.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+									className: "space-y-1.5 max-h-32 overflow-y-auto text-xs text-slate-500",
+									children: parsedBulkPreview.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("li", {
+										className: "truncate",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "font-medium text-slate-800",
 											children: item.question
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "truncate",
-											children: item.answer
-										})]
+										})
 									}, idx))
-								}) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-slate-500",
-									children: "Paste your notes above to preview extracted questions before importing."
 								})]
 							})
 						]
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3",
+					className: "px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2.5",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: onClose,
-						className: "px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors",
+						className: "px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors",
 						children: "Cancel"
 					}), tab === "single" ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "submit",
 						form: "single-qa-form",
-						className: "px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors",
+						className: "px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors",
 						children: editingItem ? "Save Changes" : "Save & Practice"
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "submit",
 						form: "bulk-qa-form",
 						disabled: parsedBulkPreview.length === 0,
-						className: "px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors",
-						children: [
-							"Import ",
-							parsedBulkPreview.length,
-							" Q&As"
-						]
+						className: "px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors",
+						children: ["Import ", parsedBulkPreview.length]
 					})]
 				})
 			]
@@ -13972,7 +13959,7 @@ function App() {
 		});
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "min-h-screen flex flex-col bg-slate-50 text-slate-900",
+		className: "min-h-screen flex flex-col bg-[#fafafa] text-slate-900",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsx(TopBar, {
 				activeView,

@@ -80,11 +80,11 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
     const q = question.trim();
     const a = answer.trim();
     if (!q || !a) {
-      setError('Please enter both an interview question and the answer you want to practice.');
+      setError('Please enter both a question and an answer.');
       return;
     }
     if (tokenizeAnswer(a, 'word').length < 2) {
-      setError('Please enter at least 2 words in your answer so it can be scrambled into tiles.');
+      setError('Please enter at least 2 words in your answer.');
       return;
     }
     onSaveSingle({
@@ -100,7 +100,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
   const handleSubmitBulk = (e: React.FormEvent) => {
     e.preventDefault();
     if (parsedBulkPreview.length === 0) {
-      setError('No Q&A pairs detected. Format with "Q: ..." and "A: ..." on separate lines.');
+      setError('No Q&A pairs found. Use "Q: ..." and "A: ..." on separate lines.');
       return;
     }
     onSaveBulk(parsedBulkPreview);
@@ -109,34 +109,34 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qa-modal-title"
     >
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <h2 id="qa-modal-title" className="text-lg font-bold text-slate-900">
-              {editingItem ? 'Edit Q&A Card' : 'Add Interview Q&A'}
+      <div className="bg-white border border-slate-200/80 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+        {/* Header */}
+        <div className="px-6 pt-5 pb-3 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-5">
+            <h2 id="qa-modal-title" className="text-base font-semibold text-slate-900">
+              {editingItem ? 'Edit Card' : 'Add Q&A'}
             </h2>
 
             {!editingItem && (
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+              <div className="flex items-center gap-4 text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setTab('single');
                     setError(null);
                   }}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`pb-0.5 border-b transition-colors ${
                     tab === 'single'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'border-slate-900 text-slate-900 font-semibold'
+                      : 'border-transparent text-slate-400 hover:text-slate-700'
                   }`}
                 >
-                  Single Q&amp;A
+                  Single
                 </button>
                 <button
                   type="button"
@@ -144,10 +144,10 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                     setTab('bulk');
                     setError(null);
                   }}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`pb-0.5 border-b transition-colors ${
                     tab === 'bulk'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'border-slate-900 text-slate-900 font-semibold'
+                      : 'border-transparent text-slate-400 hover:text-slate-700'
                   }`}
                 >
                   Bulk Paste
@@ -160,16 +160,16 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
+        {/* Body */}
         <div className="p-6 overflow-y-auto">
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+            <div className="mb-4 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
               {error}
             </div>
           )}
@@ -177,14 +177,14 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
           {tab === 'single' ? (
             <form id="single-qa-form" onSubmit={handleSubmitSingle} className="space-y-4">
               <div>
-                <label htmlFor="qa-category" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="qa-category" className="block text-xs font-medium text-slate-500 mb-1.5">
                   Category
                 </label>
                 <select
                   id="qa-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as QACategory)}
-                  className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                  className="w-full sm:w-48 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
                 >
                   {CATEGORY_OPTIONS.map((cat) => (
                     <option key={cat} value={cat}>
@@ -195,25 +195,25 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
               </div>
 
               <div>
-                <label htmlFor="qa-question" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Interview Question
+                <label htmlFor="qa-question" className="block text-xs font-medium text-slate-500 mb-1.5">
+                  Question
                 </label>
                 <input
                   id="qa-question"
                   type="text"
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="e.g., Tell me about a challenging project you delivered."
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                  placeholder="Tell me about a challenging project you delivered."
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="qa-answer" className="block text-xs font-semibold text-slate-700">
-                    Target Answer (gets scrambled into word tiles)
+                  <label htmlFor="qa-answer" className="block text-xs font-medium text-slate-500">
+                    Answer
                   </label>
-                  <span className="text-xs font-mono tabular-nums text-slate-500">
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400">
                     {wordTileCount} words · {phraseTileCount} phrases
                   </span>
                 </div>
@@ -222,37 +222,37 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                   rows={4}
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Type or paste the exact answer you want to memorize and rearrange..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 leading-relaxed"
+                  placeholder="Type or paste the exact answer to scramble into tiles..."
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 leading-relaxed"
                 />
               </div>
 
               <div>
-                <label htmlFor="qa-notes" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Talking-Point Cue (optional)
+                <label htmlFor="qa-notes" className="block text-xs font-medium text-slate-500 mb-1.5">
+                  Cue (optional)
                 </label>
                 <input
                   id="qa-notes"
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g., Mention the 35% latency drop and rollout plan"
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                  placeholder="Mention the key metric or outcome"
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
                 />
               </div>
             </form>
           ) : (
             <form id="bulk-qa-form" onSubmit={handleSubmitBulk} className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-slate-600">
-                  Paste multiple pairs using <code className="font-mono text-slate-800">Q:</code> and{' '}
-                  <code className="font-mono text-slate-800">A:</code> markers, or blank-line separated blocks.
+                <p className="text-xs text-slate-500">
+                  Use <code className="font-mono text-slate-700">Q:</code> and{' '}
+                  <code className="font-mono text-slate-700">A:</code> lines or blank-line blocks.
                 </p>
                 <select
                   aria-label="Default category for bulk import"
                   value={bulkCategory}
                   onChange={(e) => setBulkCategory(e.target.value as QACategory)}
-                  className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                  className="px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
                 >
                   {CATEGORY_OPTIONS.map((cat) => (
                     <option key={cat} value={cat}>
@@ -267,38 +267,33 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
                 placeholder={BULK_PLACEHOLDER}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 font-sans leading-relaxed"
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 leading-relaxed"
               />
 
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-                <p className="text-xs font-semibold text-slate-700 mb-2">
-                  Detected Q&amp;A pairs: <span className="font-mono tabular-nums">{parsedBulkPreview.length}</span>
+              <div className="pt-2 border-t border-slate-100">
+                <p className="text-xs text-slate-500 mb-2">
+                  Detected: <span className="font-mono tabular-nums font-medium text-slate-900">{parsedBulkPreview.length}</span>
                 </p>
-                {parsedBulkPreview.length > 0 ? (
-                  <ul className="space-y-2 max-h-36 overflow-y-auto text-xs text-slate-600">
+                {parsedBulkPreview.length > 0 && (
+                  <ul className="space-y-1.5 max-h-32 overflow-y-auto text-xs text-slate-500">
                     {parsedBulkPreview.map((item, idx) => (
-                      <li key={idx} className="pb-2 border-b border-slate-200 last:border-b-0 last:pb-0">
-                        <p className="font-semibold text-slate-900 truncate">{item.question}</p>
-                        <p className="truncate">{item.answer}</p>
+                      <li key={idx} className="truncate">
+                        <span className="font-medium text-slate-800">{item.question}</span>
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="text-xs text-slate-500">
-                    Paste your notes above to preview extracted questions before importing.
-                  </p>
                 )}
               </div>
             </form>
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        {/* Footer */}
+        <div className="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
+            className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
           >
             Cancel
           </button>
@@ -306,7 +301,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
             <button
               type="submit"
               form="single-qa-form"
-              className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors"
             >
               {editingItem ? 'Save Changes' : 'Save & Practice'}
             </button>
@@ -315,9 +310,9 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
               type="submit"
               form="bulk-qa-form"
               disabled={parsedBulkPreview.length === 0}
-              className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
             >
-              Import {parsedBulkPreview.length} Q&amp;As
+              Import {parsedBulkPreview.length}
             </button>
           )}
         </div>

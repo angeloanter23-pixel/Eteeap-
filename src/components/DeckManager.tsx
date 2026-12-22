@@ -100,47 +100,47 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Your Interview Q&amp;A Deck</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Plug in questions and target answers, then scramble them in Practice mode.
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Q&amp;A Deck</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            {items.length} saved {items.length === 1 ? 'card' : 'cards'} stored locally offline.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onOpenBulkModal}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+            className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300 transition-colors whitespace-nowrap"
           >
-            Bulk Paste Q&amp;A
+            Bulk Paste
           </button>
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>New Q&amp;A</span>
           </button>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+      {/* Underline Filter Tabs & Quiet Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-3">
+        <div className="flex items-center gap-5 overflow-x-auto">
           {CATEGORIES.map((category) => (
             <button
               key={category}
               type="button"
               onClick={() => setSelectedCategory(category)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`pb-2 -mb-[13px] border-b-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 selectedCategory === category
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'border-slate-900 text-slate-900'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               {category}
@@ -148,14 +148,14 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           ))}
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full md:w-60">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search questions or answers..."
-            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+            placeholder="Search deck..."
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
           />
         </div>
       </div>
@@ -166,19 +166,19 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
         </div>
       )}
 
-      {/* Q&A List */}
-      <div className="mt-6 space-y-3">
+      {/* Clean Hairline-Divided Editorial List */}
+      <div className="mt-2 divide-y divide-slate-200/70">
         {filteredItems.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
-            <p className="text-sm text-slate-600 mb-4">
+          <div className="py-16 text-center">
+            <p className="text-sm text-slate-500 mb-4">
               {items.length === 0
                 ? 'No interview questions saved yet.'
-                : 'No questions match your current filter.'}
+                : 'No cards match your filter.'}
             </p>
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors"
             >
               Add Q&amp;A
             </button>
@@ -189,52 +189,46 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
             return (
               <div
                 key={item.id}
-                className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors"
+                className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
               >
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="font-medium text-slate-700">{item.category}</span>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <span className="font-medium text-slate-600">{item.category}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">{wordCount} words</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">Mastered {item.masteryCount}x</span>
-                    {item.attempts > 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">{item.attempts} attempts</span>
-                      </>
-                    )}
                   </div>
-                  <h2 className="text-base font-semibold text-slate-900 leading-snug">
+                  <h2 className="text-[15px] font-semibold text-slate-900 leading-snug">
                     {item.question}
                   </h2>
-                  <p className="text-sm text-slate-600 line-clamp-2">{item.answer}</p>
+                  <p className="text-sm text-slate-500 line-clamp-1">{item.answer}</p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => onPracticeItem(item.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition-colors whitespace-nowrap"
                   >
-                    <Play className="w-3.5 h-3.5" />
+                    <Play className="w-3 h-3" />
                     <span>Practice</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onEditItem(item)}
                     aria-label="Edit question"
-                    className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
+                    className="p-2 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
                   >
-                    <Pencil className="w-4 h-4" />
+                    <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteItem(item.id)}
                     aria-label="Delete question"
-                    className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                    className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -243,38 +237,32 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
         )}
       </div>
 
-      {/* Footer Deck Utilities */}
-      <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
-        <span className="font-mono tabular-nums">
-          Total cards in deck: <strong className="text-slate-900">{items.length}</strong>
-        </span>
+      {/* Quiet Footer Utilities */}
+      <div className="mt-8 pt-6 border-t border-slate-200/80 flex flex-wrap items-center gap-5 text-xs text-slate-500">
+        <button
+          type="button"
+          onClick={handleExportJson}
+          disabled={items.length === 0}
+          className="inline-flex items-center gap-1.5 hover:text-slate-900 disabled:opacity-40 transition-colors"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Export JSON</span>
+        </button>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={handleExportJson}
-            disabled={items.length === 0}
-            className="inline-flex items-center gap-1.5 hover:text-slate-900 disabled:opacity-40 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export JSON</span>
-          </button>
+        <label className="inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer transition-colors">
+          <Upload className="w-3.5 h-3.5" />
+          <span>Import JSON</span>
+          <input type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" />
+        </label>
 
-          <label className="inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer transition-colors">
-            <Upload className="w-3.5 h-3.5" />
-            <span>Import JSON</span>
-            <input type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" />
-          </label>
-
-          <button
-            type="button"
-            onClick={onResetStarterDeck}
-            className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Restore Starter Cards</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onResetStarterDeck}
+          className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Restore Starter Cards</span>
+        </button>
       </div>
     </div>
   );

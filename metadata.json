@@ -1,0 +1,6 @@
+{
+  "name": "CueTile",
+  "description": "Interview answer trainer with Duolingo-style drag-and-drop scrambled word rearrangement for your custom Q&A deck.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -8,7 +8,6 @@ import {
   ExternalLink,
   RefreshCw,
   RotateCcw,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { QAItem } from '../types/interview';
@@ -39,7 +38,7 @@ interface UpdatesPanelProps {
 
 function renderChangelogLines(markdown: string): React.ReactNode {
   if (!markdown.trim()) {
-    return <p className="text-sm text-slate-500 italic">No changelog notes included for this release.</p>;
+    return null;
   }
 
   const lines = markdown.split(/\r?\n/);
@@ -186,33 +185,19 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         setDiagnostics(diag);
         const latestRun = diag?.recentRuns[0];
         if (latestRun && (latestRun.status === 'in_progress' || latestRun.status === 'queued')) {
-          setStatusMessage(
-            `GitHub build #${latestRun.runNumber} is currently ${latestRun.status.replace('_', ' ')} on ${latestRun.branch || diag?.defaultBranch}.`
-          );
+          setStatusMessage(`Build #${latestRun.runNumber} running`);
         } else if (latestRun && latestRun.conclusion === 'failure') {
-          setStatusMessage(
-            `Latest GitHub Actions run #${latestRun.runNumber} failed. Open the run log to check the build error.`
-          );
-        } else if (latestRun && latestRun.conclusion === 'success') {
-          setStatusMessage(
-            `Connected to ${slug}, and workflow #${latestRun.runNumber} finished, but no GitHub Release was published by that run yet.`
-          );
+          setStatusMessage(`Build #${latestRun.runNumber} failed`);
         } else {
-          setStatusMessage(
-            `Connected to ${slug}, but no published releases were found yet.`
-          );
+          setStatusMessage('No releases yet');
         }
       } else {
         const latest = list[0];
         const cmp = compareVersions(latest.version, APP_VERSION);
         if (cmp > 0) {
-          if (isAndroid && latest.otaBundleAsset) {
-            setStatusMessage(`New version ${latest.tagName} is ready to update inside CueTile—no APK download needed.`);
-          } else {
-            setStatusMessage(`New version ${latest.tagName} is available.`);
-          }
+          setStatusMessage(`${latest.tagName} available`);
         } else {
-          setStatusMessage(`You are on the latest version (v${APP_VERSION}).`);
+          setStatusMessage(`Up to date (v${APP_VERSION})`);
         }
       }
     } catch (err) {
@@ -263,25 +248,23 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Updates &amp; Changelog
+            Updates
           </h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
             <span className="font-mono tabular-nums font-medium text-slate-800">
-              Installed: v{APP_VERSION}
+              v{APP_VERSION}
             </span>
             {nativeStatus?.otaActive && (
               <>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-emerald-700 font-medium">
-                  In-app updated{nativeStatus.nativeVersionName ? ` (base v${nativeStatus.nativeVersionName})` : ''}
-                </span>
+                <span className="text-emerald-700 font-medium">In-app</span>
               </>
             )}
             {lastChecked && (
               <>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>
-                  Checked {new Date(lastChecked).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                  {new Date(lastChecked).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
                 </span>
               </>
             )}
@@ -296,7 +279,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
               className="btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Built-In</span>
+              <span>Reset</span>
             </button>
           )}
           <button
@@ -306,51 +289,36 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
             className="btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Backup Q&amp;A JSON</span>
+            <span>Backup</span>
           </button>
         </div>
       </div>
 
-      {/* In-Place Update Safety Notice */}
-      <div className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200/80">
-        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-        <p className="text-sm text-slate-600 leading-relaxed">
-          <strong className="font-semibold text-slate-900">Update inside the app without losing data:</strong>{' '}
-          {isAndroid
-            ? 'Tap Update In-App on any release below to apply new features and UI updates directly inside CueTile—no APK download or reinstall needed. Your Q&A cards stay intact offline.'
-            : 'Inside the Android app, tap Update In-App on a release to apply updates automatically without downloading a new APK. Your Q&A cards and progress stay intact offline.'}
-        </p>
-      </div>
-
-      {/* GitHub Repository Config Form */}
+      {/* GitHub Repository Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           handleCheckUpdates();
         }}
-        className="space-y-2.5"
+        className="flex flex-col sm:flex-row gap-2.5"
       >
-        <label htmlFor="gh-repo-input" className="block text-xs font-medium text-slate-500">
-          GitHub Repository (owner/repo or URL)
-        </label>
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <input
-            id="gh-repo-input"
-            type="text"
-            value={repoInput}
-            onChange={(e) => setRepoInput(e.target.value)}
-            placeholder="username/cuetile"
-            className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
-          />
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="btn-3d-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>{isLoading ? 'Checking...' : 'Check Updates'}</span>
-          </button>
-        </div>
+        <input
+          id="gh-repo-input"
+          aria-label="GitHub Repository"
+          type="text"
+          value={repoInput}
+          onChange={(e) => setRepoInput(e.target.value)}
+          placeholder="owner/repo"
+          className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
+        />
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="btn-3d-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap"
+        >
+          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          <span>{isLoading ? 'Checking' : 'Check'}</span>
+        </button>
       </form>
 
       {error && (
@@ -396,62 +364,42 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
       {/* Release History & Changelog List */}
       <section className="space-y-3">
         <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-          <h2 className="text-sm font-semibold text-slate-900">GitHub Releases</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Releases</h2>
           <span className="text-xs font-mono tabular-nums text-slate-400">
-            {releases.length} {releases.length === 1 ? 'release' : 'releases'}
+            {releases.length}
           </span>
         </div>
 
         {releases.length === 0 ? (() => {
           const slug = normalizeRepoSlug(repoInput);
           const latestRun = diagnostics?.recentRuns[0];
-          const nonStandardBranch =
-            diagnostics &&
-            diagnostics.defaultBranch !== 'main' &&
-            diagnostics.defaultBranch !== 'master';
 
           return (
-            <div className="py-8 px-5 bg-white border border-slate-200/70 rounded-2xl space-y-5">
-              <div className="text-center space-y-2">
+            <div className="py-8 px-5 bg-white border border-slate-200/70 rounded-2xl space-y-4">
+              <div className="text-center space-y-1.5">
                 <p className="text-sm font-semibold text-slate-900">
-                  {slug ? 'No published releases found yet' : 'Connect your GitHub repository'}
+                  {slug ? 'No releases yet' : 'Enter a GitHub repository'}
                 </p>
-                <p className="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">
-                  {!slug
-                    ? 'Enter your GitHub repository above and click Check Updates to load APKs and changelogs.'
-                    : latestRun && (latestRun.status === 'in_progress' || latestRun.status === 'queued')
-                      ? `GitHub Actions run #${latestRun.runNumber} is building your APK right now. Click Check Updates again once it finishes.`
+                {slug && (
+                  <p className="text-xs text-slate-500">
+                    {latestRun && (latestRun.status === 'in_progress' || latestRun.status === 'queued')
+                      ? `Build #${latestRun.runNumber} in progress.`
                       : latestRun && latestRun.conclusion === 'failure'
-                        ? `Your latest GitHub Actions run (#${latestRun.runNumber}) failed, so no release was published. Open the run below to inspect the error.`
-                        : latestRun && latestRun.conclusion === 'success'
-                          ? 'Your repository has workflow runs, but none published a GitHub Release yet. Make sure you pushed the latest changes (including .github/workflows/build-apk.yml) to GitHub and ran Build Offline Android APK.'
-                          : `Push this project from AI Studio to GitHub (${diagnostics?.defaultBranch || 'main'} branch) so GitHub Actions builds the APK and publishes your first Release.`}
-                </p>
-                {nonStandardBranch && (
-                  <p className="text-xs text-amber-700 max-w-lg mx-auto">
-                    Default branch is <span className="font-mono font-semibold">{diagnostics.defaultBranch}</span>. Open Actions and click Run workflow on this branch to publish a release.
+                        ? `Build #${latestRun.runNumber} failed.`
+                        : `Push to ${diagnostics?.defaultBranch || 'main'} or run Actions to publish.`}
                   </p>
                 )}
               </div>
 
               {slug && (
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <a
                     href={`https://github.com/${slug}/actions/workflows/build-apk.yml`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl"
                   >
-                    <span>Build Workflow</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={`https://github.com/${slug}/actions`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl"
-                  >
-                    <span>All Actions</span>
+                    <span>Actions</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <a
@@ -460,59 +408,47 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                     rel="noopener noreferrer"
                     className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl"
                   >
-                    <span>Releases Page</span>
+                    <span>Releases</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
               )}
 
               {diagnostics && diagnostics.recentRuns.length > 0 && (
-                <div className="pt-4 border-t border-slate-100 space-y-2">
-                  <p className="text-xs font-medium text-slate-500">Recent GitHub Actions Builds</p>
-                  <div className="divide-y divide-slate-100">
-                    {diagnostics.recentRuns.slice(0, 3).map((run) => {
-                      const stateLabel =
-                        run.status === 'completed'
-                          ? run.conclusion || 'completed'
-                          : run.status.replace('_', ' ');
-                      const stateColor =
-                        run.conclusion === 'success'
-                          ? 'text-emerald-700'
-                          : run.conclusion === 'failure'
-                            ? 'text-rose-700'
-                            : 'text-blue-700';
+                <div className="pt-3 border-t border-slate-100 divide-y divide-slate-100">
+                  {diagnostics.recentRuns.slice(0, 3).map((run) => {
+                    const stateLabel =
+                      run.status === 'completed'
+                        ? run.conclusion || 'done'
+                        : run.status.replace('_', ' ');
+                    const stateColor =
+                      run.conclusion === 'success'
+                        ? 'text-emerald-700'
+                        : run.conclusion === 'failure'
+                          ? 'text-rose-700'
+                          : 'text-blue-700';
 
-                      return (
-                        <div key={run.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                          <div className="min-w-0">
-                            <p className="font-medium text-slate-800 truncate">
-                              #{run.runNumber} {run.name}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-1.5 text-slate-500 mt-0.5">
-                              <span className={`font-medium capitalize ${stateColor}`}>{stateLabel}</span>
-                              <span aria-hidden="true" className="text-slate-300">·</span>
-                              <span className="font-mono">{run.branch || 'main'}</span>
-                              {run.createdAt && (
-                                <>
-                                  <span aria-hidden="true" className="text-slate-300">·</span>
-                                  <span>{formatDate(run.createdAt)}</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                          <a
-                            href={run.htmlUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium shrink-0"
-                          >
-                            <span>View Run</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
+                    return (
+                      <div key={run.id} className="py-2 flex items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-500">
+                          <span className="font-mono font-medium text-slate-800">#{run.runNumber}</span>
+                          <span aria-hidden="true" className="text-slate-300">·</span>
+                          <span className={`font-medium capitalize ${stateColor}`}>{stateLabel}</span>
+                          <span aria-hidden="true" className="text-slate-300">·</span>
+                          <span className="font-mono">{run.branch || 'main'}</span>
                         </div>
-                      );
-                    })}
-                  </div>
+                        <a
+                          href={run.htmlUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium shrink-0"
+                        >
+                          <span>Log</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -582,10 +518,10 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                             {applyingReleaseId === release.id
                               ? 'Applying Update...'
                               : isInstalled
-                                ? 'Re-apply In-App'
-                                : 'Update In-App'}
+                                ? 'Re-apply'
+                                : 'Update'}
                             {release.otaBundleAsset.size > 0
-                              ? ` (${formatBytes(release.otaBundleAsset.size)})`
+                              ? ` · ${formatBytes(release.otaBundleAsset.size)}`
                               : ''}
                           </span>
                         </button>
@@ -599,8 +535,8 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                         >
                           <ArrowDownToLine className="w-3.5 h-3.5" />
                           <span>
-                            Download APK
-                            {releaseApk.size > 0 ? ` (${formatBytes(releaseApk.size)})` : ''}
+                            APK
+                            {releaseApk.size > 0 ? ` · ${formatBytes(releaseApk.size)}` : ''}
                           </span>
                         </a>
                       ) : (
@@ -610,7 +546,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                           rel="noopener noreferrer"
                           className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
                         >
-                          <span>View Release</span>
+                          <span>Release</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
@@ -629,15 +565,15 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                   </div>
 
                   {/* Release Changelog */}
-                  <div className="bg-white border border-slate-200/70 rounded-xl p-4">
-                    <p className="text-xs font-medium text-slate-400 mb-2">Changelog</p>
-                    {renderChangelogLines(release.body)}
-                  </div>
+                  {release.body.trim() && (
+                    <div className="pt-1">
+                      {renderChangelogLines(release.body)}
+                    </div>
+                  )}
 
-                  {/* Secondary APK assets (e.g. debug APK) if more than one */}
+                  {/* Secondary APK assets */}
                   {release.assets.length > 1 && (
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                      <span>Other files:</span>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
                       {release.assets
                         .filter((a) => a !== releaseApk)
                         .map((asset) => (

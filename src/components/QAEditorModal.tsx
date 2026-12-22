@@ -215,7 +215,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                   type="text"
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Tell me about a challenging project you delivered."
+                  placeholder="Interview question"
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
                 />
               </div>
@@ -226,7 +226,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                     Answer
                   </label>
                   <span className="text-[11px] font-mono tabular-nums text-slate-400">
-                    {wordTileCount} words · {phraseTileCount} phrases
+                    {wordTileCount}w · {phraseTileCount}p
                   </span>
                 </div>
                 <textarea
@@ -234,7 +234,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                   rows={4}
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Type or paste the exact answer to scramble into tiles..."
+                  placeholder="Answer to scramble into tiles"
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 leading-relaxed"
                 />
               </div>
@@ -248,7 +248,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Mention the key metric or outcome"
+                  placeholder="Hint or key takeaway"
                   className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
                 />
               </div>
@@ -257,8 +257,8 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
             <form id="bulk-qa-form" onSubmit={handleSubmitBulk} className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-slate-500">
-                  Use <code className="font-mono text-slate-700">Q:</code> and{' '}
-                  <code className="font-mono text-slate-700">A:</code> lines or blank-line blocks.
+                  Paste <code className="font-mono text-slate-700">Q:</code> /{' '}
+                  <code className="font-mono text-slate-700">A:</code> pairs
                 </p>
                 <select
                   aria-label="Default category for bulk import"
@@ -315,7 +315,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
               form="single-qa-form"
               className="btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl"
             >
-              {editingItem ? 'Save Changes' : 'Save & Practice'}
+              {editingItem ? 'Save' : 'Add Card'}
             </button>
           ) : (
             <button

@@ -566,14 +566,14 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         </div>
 
         <div className="flex items-center gap-3 text-xs text-slate-500">
-          <span className="hidden sm:inline font-mono tabular-nums">
-            Streak {sessionStats.currentStreak}
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline text-slate-300">·</span>
-          <span className="hidden sm:inline font-mono tabular-nums">
-            Solved {sessionStats.completedInSession}
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline text-slate-300">·</span>
+          {sessionStats.currentStreak > 0 && (
+            <>
+              <span className="font-mono tabular-nums">
+                {sessionStats.currentStreak} streak
+              </span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
@@ -591,10 +591,12 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         <div className="flex items-center justify-between gap-4 mb-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="font-medium text-slate-700">{currentItem.category}</span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="font-mono tabular-nums">{targetTokens.length} tiles</span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="font-mono tabular-nums">Mastered {currentItem.masteryCount}x</span>
+            {currentItem.masteryCount > 0 && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="font-mono tabular-nums">{currentItem.masteryCount}x</span>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-1">
@@ -602,21 +604,21 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
               type="button"
               onClick={handleSpeakAnswer}
               aria-label={isSpeaking ? 'Stop audio' : 'Listen to answer'}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`p-1.5 rounded-md transition-colors ${
                 isSpeaking
                   ? 'text-blue-600 bg-blue-50'
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-400 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
+              title={isSpeaking ? 'Stop' : 'Listen'}
             >
-              <Volume2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isSpeaking ? 'Stop' : 'Listen'}</span>
+              <Volume2 className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => onEditItem(currentItem)}
               aria-label="Edit this Q&A"
-              className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
-              title="Edit Q&A"
+              className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+              title="Edit"
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
@@ -647,23 +649,10 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
 
       {/* Answer Construction Tray */}
       <section className="mb-8">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-slate-400">Your answer</span>
-          {placedTiles.length > 0 && status !== 'correct' && status !== 'revealed' && (
-            <button
-              type="button"
-              onClick={handleClearTray}
-              className="text-xs font-medium text-slate-400 hover:text-slate-900 transition-colors"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
         <div
           ref={trayRef}
           aria-label="Answer assembly tray"
-          className={`relative min-h-[140px] rounded-2xl p-5 transition-all select-none border ${
+          className={`relative min-h-[136px] rounded-2xl p-5 transition-all select-none border ${
             dragState?.isDragging && dragState.dropZone === 'tray'
               ? 'border-blue-400 bg-blue-50/40 ring-2 ring-blue-500/15'
               : status === 'correct'
@@ -673,9 +662,18 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
               : 'border-slate-200/80 bg-white'
           }`}
         >
+          {placedTiles.length > 0 && status !== 'correct' && status !== 'revealed' && (
+            <button
+              type="button"
+              onClick={handleClearTray}
+              className="absolute top-3 right-3.5 text-[11px] font-medium text-slate-400 hover:text-slate-900 transition-colors"
+            >
+              Clear
+            </button>
+          )}
           {visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === 'tray') ? (
-            <div className="h-[98px] flex items-center justify-center text-sm text-slate-400 pointer-events-none">
-              Tap or drag words here in order
+            <div className="h-[94px] flex items-center justify-center text-sm text-slate-400 pointer-events-none">
+              Tap or drag words
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2 min-h-[98px] content-start">
@@ -832,7 +830,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 disabled={placedTiles.length === 0}
                 className="btn-3d-primary px-6 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap"
               >
-                Check Answer
+                Check
               </button>
             </div>
 
@@ -875,7 +873,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                     : 'text-slate-400 hover:text-slate-700'
                 }`}
               >
-                {hardMode ? 'Case clues off' : 'Hide case clues'}
+                Case clues
               </button>
 
               <span aria-hidden="true" className="text-slate-300">·</span>
@@ -890,20 +888,17 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                     : 'text-slate-400 hover:text-slate-700'
                 }`}
               >
-                {includeDistractors && chunkMode === 'word' ? '2 decoys on' : '+2 decoys'}
+                +2 decoys
               </button>
             </div>
           </>
         )}
 
         {status === 'correct' && (
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-4">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-3.5">
+            <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-emerald-950">Correct order</p>
-                <p className="text-xs text-emerald-800/80">Press Enter to continue.</p>
-              </div>
+              <p className="text-sm font-semibold text-emerald-950">Correct</p>
             </div>
             <button
               type="button"
@@ -917,17 +912,12 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         )}
 
         {status === 'incorrect' && (
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-4">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-3.5">
+            <div className="flex items-center gap-2.5">
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-rose-950">
-                  {diffs.filter((d) => d.isMatch).length} of {targetTokens.length} in position
-                </p>
-                <p className="text-xs text-rose-800/80">
-                  Adjust red tiles or use Hint.
-                </p>
-              </div>
+              <p className="text-sm font-semibold text-rose-950">
+                {diffs.filter((d) => d.isMatch).length}/{targetTokens.length} matched
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -956,11 +946,8 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         )}
 
         {status === 'revealed' && (
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-4">
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Reference answer shown</p>
-              <p className="text-xs text-slate-500">Try again from memory or move on.</p>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-3.5">
+            <p className="text-sm font-semibold text-slate-900">Answer shown</p>
             <div className="flex items-center gap-2">
               <button
                 type="button"

@@ -80,10 +80,9 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-7">
+        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
           {/* Primary Practice Link */}
           <div>
-            <p className="px-2 text-xs font-medium text-slate-400 mb-2">Workspace</p>
             <button
               type="button"
               onClick={() => goTo('practice')}
@@ -95,20 +94,13 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
             >
               <span className="inline-flex items-center gap-2.5">
                 <Play className="w-4 h-4" />
-                <span>Practice Stage</span>
+                <span>Practice</span>
               </span>
             </button>
           </div>
 
-          {/* Q&A Builder Section inside Drawer */}
-          <div className="space-y-2.5">
-            <div className="px-2 flex items-center justify-between">
-              <p className="text-xs font-medium text-slate-400">Q&amp;A Builder</p>
-              <span className="text-xs font-mono tabular-nums text-slate-400">
-                {itemCount} cards
-              </span>
-            </div>
-
+          {/* Q&A Builder */}
+          <div className="space-y-2.5 pt-2 border-t border-slate-200/70">
             <button
               type="button"
               onClick={() => {
@@ -118,7 +110,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
               className="btn-3d-primary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Single Q&amp;A</span>
+              <span>Add Q&amp;A</span>
             </button>
 
             <button
@@ -130,7 +122,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
               className="btn-3d-secondary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl"
             >
               <FileText className="w-4 h-4" />
-              <span>Bulk Paste Q&amp;A</span>
+              <span>Bulk Paste</span>
             </button>
 
             <button
@@ -144,14 +136,16 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
             >
               <span className="inline-flex items-center gap-2.5">
                 <Layers className="w-4 h-4" />
-                <span>Edit Question Pool</span>
+                <span>Question Pool</span>
+              </span>
+              <span className={`text-xs font-mono tabular-nums ${activeView === 'deck' ? 'text-slate-300' : 'text-slate-400'}`}>
+                {itemCount}
               </span>
             </button>
           </div>
 
-          {/* App Updates Section */}
-          <div>
-            <p className="px-2 text-xs font-medium text-slate-400 mb-2">System</p>
+          {/* Updates */}
+          <div className="pt-2 border-t border-slate-200/70">
             <button
               type="button"
               onClick={() => goTo('updates')}
@@ -163,7 +157,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
             >
               <span className="inline-flex items-center gap-2.5">
                 <ArrowDownToLine className="w-4 h-4" />
-                <span>Updates &amp; Changelog</span>
+                <span>Updates</span>
               </span>
               {hasUpdateAvailable && (
                 <span
@@ -179,8 +173,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
         </div>
 
         {/* Drawer Footer */}
-        <div className="px-5 py-4 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
-          <span>Offline Ready</span>
+        <div className="px-5 py-3.5 border-t border-slate-200/80 flex items-center justify-end text-xs text-slate-400">
           <span className="font-mono tabular-nums">v{APP_VERSION}</span>
         </div>
       </aside>

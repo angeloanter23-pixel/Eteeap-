@@ -92,7 +92,7 @@ export const OfflineIndicator: React.FC = () => {
       className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white shadow-lg"
     >
       <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-      <span>Offline Mode — All Q&amp;A cards saved locally</span>
+      <span>Offline</span>
     </div>
   );
 };
@@ -112,19 +112,19 @@ export const PWAInstallBanner: React.FC = () => {
           <button
             type="button"
             onClick={install}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-slate-800 transition-colors"
+            className="btn-3d-dark inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Install Offline App</span>
+            <span>Install</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setShowIOSGuide(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50 transition-colors"
+            className="btn-3d-secondary inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Install Offline</span>
+            <span>Install</span>
           </button>
         )}
       </div>

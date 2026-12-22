@@ -12110,19 +12110,6 @@ var Search = createLucideIcon("search", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var ShieldCheck = createLucideIcon("shield-check", [["path", {
-	d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-	key: "oel41y"
-}], ["path", {
-	d: "m9 12 2 2 4-4",
-	key: "dzmm74"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Shuffle = createLucideIcon("shuffle", [
 	["path", {
 		d: "m18 14 4 4-4 4",
@@ -13058,33 +13045,20 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex-1 overflow-y-auto px-4 py-5 space-y-7",
+					className: "flex-1 overflow-y-auto px-4 py-5 space-y-6",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "px-2 text-xs font-medium text-slate-400 mb-2",
-							children: "Workspace"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", { children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => goTo("practice"),
 							className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "practice" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
 							children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-2.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice Stage" })]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice" })]
 							})
-						})] }),
+						}) }),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-2.5",
+							className: "space-y-2.5 pt-2 border-t border-slate-200/70",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "px-2 flex items-center justify-between",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs font-medium text-slate-400",
-										children: "Q&A Builder"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "text-xs font-mono tabular-nums text-slate-400",
-										children: [itemCount, " cards"]
-									})]
-								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => {
@@ -13092,7 +13066,7 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 										onOpenAddSingle();
 									},
 									className: "btn-3d-primary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Add Single Q&A" })]
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Add Q&A" })]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
@@ -13101,42 +13075,45 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 										onOpenBulkPaste();
 									},
 									className: "btn-3d-secondary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Bulk Paste Q&A" })]
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Bulk Paste" })]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => goTo("deck"),
 									className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "deck" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
-									children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 										className: "inline-flex items-center gap-2.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Layers, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Edit Question Pool" })]
-									})
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Layers, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Question Pool" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: `text-xs font-mono tabular-nums ${activeView === "deck" ? "text-slate-300" : "text-slate-400"}`,
+										children: itemCount
+									})]
 								})
 							]
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "px-2 text-xs font-medium text-slate-400 mb-2",
-							children: "System"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => goTo("updates"),
-							className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "updates" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "inline-flex items-center gap-2.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Updates & Changelog" })]
-							}), hasUpdateAvailable && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: `text-xs font-mono tabular-nums ${activeView === "updates" ? "text-blue-200" : "text-blue-600 font-semibold"}`,
-								children: latestVersionTag || "New"
-							})]
-						})] })
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "pt-2 border-t border-slate-200/70",
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => goTo("updates"),
+								className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "updates" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Updates" })]
+								}), hasUpdateAvailable && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `text-xs font-mono tabular-nums ${activeView === "updates" ? "text-blue-200" : "text-blue-600 font-semibold"}`,
+									children: latestVersionTag || "New"
+								})]
+							})
+						})
 					]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "px-5 py-4 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Offline Ready" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "px-5 py-3.5 border-t border-slate-200/80 flex items-center justify-end text-xs text-slate-400",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "font-mono tabular-nums",
 						children: ["v", APP_VERSION]
-					})]
+					})
 				})
 			]
 		})]
@@ -13749,34 +13726,21 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-3 text-xs text-slate-500",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "hidden sm:inline font-mono tabular-nums",
-							children: ["Streak ", sessionStats.currentStreak]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							"aria-hidden": "true",
-							className: "hidden sm:inline text-slate-300",
-							children: "·"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "hidden sm:inline font-mono tabular-nums",
-							children: ["Solved ", sessionStats.completedInSession]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							"aria-hidden": "true",
-							className: "hidden sm:inline text-slate-300",
-							children: "·"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => setMuted((m) => !m),
-							"aria-label": muted ? "Unmute sound effects" : "Mute sound effects",
-							className: "p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
-							title: muted ? "Sound off" : "Sound on",
-							children: muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
-						})
-					]
+					children: [sessionStats.currentStreak > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "font-mono tabular-nums",
+						children: [sessionStats.currentStreak, " streak"]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						"aria-hidden": "true",
+						className: "text-slate-300",
+						children: "·"
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setMuted((m) => !m),
+						"aria-label": muted ? "Unmute sound effects" : "Mute sound effects",
+						className: "p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
+						title: muted ? "Sound off" : "Sound on",
+						children: muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
+					})]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
@@ -13786,51 +13750,32 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 						className: "flex items-center justify-between gap-4 mb-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "font-medium text-slate-700",
-									children: currentItem.category
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									"aria-hidden": "true",
-									className: "text-slate-300",
-									children: "·"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono tabular-nums",
-									children: [targetTokens.length, " tiles"]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									"aria-hidden": "true",
-									className: "text-slate-300",
-									children: "·"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono tabular-nums",
-									children: [
-										"Mastered ",
-										currentItem.masteryCount,
-										"x"
-									]
-								})
-							]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-medium text-slate-700",
+								children: currentItem.category
+							}), currentItem.masteryCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								"aria-hidden": "true",
+								className: "text-slate-300",
+								children: "·"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "font-mono tabular-nums",
+								children: [currentItem.masteryCount, "x"]
+							})] })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-1",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: handleSpeakAnswer,
 								"aria-label": isSpeaking ? "Stop audio" : "Listen to answer",
-								className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${isSpeaking ? "text-blue-600 bg-blue-50" : "text-slate-500 hover:text-slate-900 hover:bg-slate-200/60"}`,
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "hidden sm:inline",
-									children: isSpeaking ? "Stop" : "Listen"
-								})]
+								className: `p-1.5 rounded-md transition-colors ${isSpeaking ? "text-blue-600 bg-blue-50" : "text-slate-400 hover:text-slate-900 hover:bg-slate-200/60"}`,
+								title: isSpeaking ? "Stop" : "Listen",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => onEditItem(currentItem),
 								"aria-label": "Edit this Q&A",
-								className: "p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
-								title: "Edit Q&A",
+								className: "p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
+								title: "Edit",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
 							})]
 						})]
@@ -13853,26 +13798,20 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 					})
 				]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 				className: "mb-8",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between mb-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-xs text-slate-400",
-						children: "Your answer"
-					}), placedTiles.length > 0 && status !== "correct" && status !== "revealed" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: handleClearTray,
-						className: "text-xs font-medium text-slate-400 hover:text-slate-900 transition-colors",
-						children: "Clear"
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					ref: trayRef,
 					"aria-label": "Answer assembly tray",
-					className: `relative min-h-[140px] rounded-2xl p-5 transition-all select-none border ${dragState?.isDragging && dragState.dropZone === "tray" ? "border-blue-400 bg-blue-50/40 ring-2 ring-blue-500/15" : status === "correct" ? "border-emerald-200 bg-emerald-50/40" : status === "incorrect" ? "border-rose-200 bg-rose-50/30" : "border-slate-200/80 bg-white"}`,
-					children: visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === "tray") ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "h-[98px] flex items-center justify-center text-sm text-slate-400 pointer-events-none",
-						children: "Tap or drag words here in order"
+					className: `relative min-h-[136px] rounded-2xl p-5 transition-all select-none border ${dragState?.isDragging && dragState.dropZone === "tray" ? "border-blue-400 bg-blue-50/40 ring-2 ring-blue-500/15" : status === "correct" ? "border-emerald-200 bg-emerald-50/40" : status === "incorrect" ? "border-rose-200 bg-rose-50/30" : "border-slate-200/80 bg-white"}`,
+					children: [placedTiles.length > 0 && status !== "correct" && status !== "revealed" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: handleClearTray,
+						className: "absolute top-3 right-3.5 text-[11px] font-medium text-slate-400 hover:text-slate-900 transition-colors",
+						children: "Clear"
+					}), visibleTrayTiles.length === 0 && !(dragState?.isDragging && dragState.dropZone === "tray") ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-[94px] flex items-center justify-center text-sm text-slate-400 pointer-events-none",
+						children: "Tap or drag words"
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center gap-2 min-h-[98px] content-start",
 						children: [visibleTrayTiles.map((tile, idx) => {
@@ -13900,8 +13839,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 							"aria-hidden": "true",
 							className: "w-0.5 h-8 bg-blue-600 rounded-full shrink-0"
 						})]
-					})
-				})]
+					})]
+				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 				className: "mb-10",
@@ -13967,7 +13906,7 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 							onClick: handleCheck,
 							disabled: placedTiles.length === 0,
 							className: "btn-3d-primary px-6 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap",
-							children: "Check Answer"
+							children: "Check"
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 pt-1",
@@ -14002,7 +13941,7 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 								type: "button",
 								onClick: () => setHardMode((h) => !h),
 								className: `transition-colors whitespace-nowrap ${hardMode ? "text-blue-600 font-semibold" : "text-slate-400 hover:text-slate-700"}`,
-								children: hardMode ? "Case clues off" : "Hide case clues"
+								children: "Case clues"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								"aria-hidden": "true",
@@ -14014,21 +13953,18 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 								onClick: () => setIncludeDistractors((d) => !d),
 								disabled: chunkMode === "phrase",
 								className: `transition-colors whitespace-nowrap disabled:opacity-40 ${includeDistractors && chunkMode === "word" ? "text-blue-600 font-semibold" : "text-slate-400 hover:text-slate-700"}`,
-								children: includeDistractors && chunkMode === "word" ? "2 decoys on" : "+2 decoys"
+								children: "+2 decoys"
 							})
 						]
 					})] }),
 					status === "correct" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-4",
+						className: "flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-3.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-sm font-semibold text-emerald-950",
-								children: "Correct order"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-emerald-800/80",
-								children: "Press Enter to continue."
-							})] })]
+								children: "Correct"
+							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleNextQuestion,
@@ -14037,21 +13973,18 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 						})]
 					}),
 					status === "incorrect" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-4",
+						className: "flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-3.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-5 h-5 text-rose-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-5 h-5 text-rose-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "text-sm font-semibold text-rose-950",
 								children: [
 									diffs.filter((d) => d.isMatch).length,
-									" of ",
+									"/",
 									targetTokens.length,
-									" in position"
+									" matched"
 								]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-rose-800/80",
-								children: "Adjust red tiles or use Hint."
-							})] })]
+							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2",
 							children: [
@@ -14077,14 +14010,11 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 						})]
 					}),
 					status === "revealed" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-3.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-sm font-semibold text-slate-900",
-							children: "Reference answer shown"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-slate-500",
-							children: "Try again from memory or move on."
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							children: "Answer shown"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
@@ -14209,14 +14139,13 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-2xl font-semibold tracking-tight text-slate-900",
-					children: "Edit Question Pool"
+					children: "Question Pool"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-					className: "text-sm text-slate-500 mt-1",
+					className: "text-xs font-mono tabular-nums text-slate-400 mt-1",
 					children: [
 						items.length,
-						" saved ",
-						items.length === 1 ? "card" : "cards",
-						" stored locally offline."
+						" ",
+						items.length === 1 ? "card" : "cards"
 					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-2.5",
@@ -14229,7 +14158,7 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 						type: "button",
 						onClick: onOpenAddModal,
 						className: "btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New Q&A" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New" })]
 					})]
 				})]
 			}),
@@ -14310,20 +14239,15 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "font-mono tabular-nums",
-											children: [wordCount, " words"]
+											children: [wordCount, "w"]
 										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										item.masteryCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											"aria-hidden": "true",
 											children: "·"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "font-mono tabular-nums",
-											children: [
-												"Mastered ",
-												item.masteryCount,
-												"x"
-											]
-										})
+											children: [item.masteryCount, "x"]
+										})] })
 									]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
@@ -14344,12 +14268,13 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 									className: "btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice" })]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => onEditItem(item),
 									"aria-label": "Edit question",
-									className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Edit" })]
+									title: "Edit",
+									className: "btn-3d-secondary p-2 rounded-xl",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
 								}),
 								isConfirmingDelete ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center gap-1.5",
@@ -14384,13 +14309,13 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 						onClick: handleExportJson,
 						disabled: items.length === 0,
 						className: "inline-flex items-center gap-1.5 hover:text-slate-900 disabled:opacity-40 transition-colors",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Export JSON" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Export" })]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						className: "inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer transition-colors",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }),
-							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Import JSON" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Import" }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "file",
 								accept: ".json,application/json",
@@ -14405,11 +14330,11 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 							onResetStarterDeck();
 							setFeedback({
 								type: "success",
-								text: "Starter cards checked and restored."
+								text: "Starter cards restored."
 							});
 						},
 						className: "inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Restore Starter Cards" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Restore starters" })]
 					})
 				]
 			})
@@ -14583,7 +14508,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								type: "text",
 								value: question,
 								onChange: (e) => setQuestion(e.target.value),
-								placeholder: "Tell me about a challenging project you delivered.",
+								placeholder: "Interview question",
 								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14596,9 +14521,9 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 									className: "text-[11px] font-mono tabular-nums text-slate-400",
 									children: [
 										wordTileCount,
-										" words · ",
+										"w · ",
 										phraseTileCount,
-										" phrases"
+										"p"
 									]
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
@@ -14606,7 +14531,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								rows: 4,
 								value: answer,
 								onChange: (e) => setAnswer(e.target.value),
-								placeholder: "Type or paste the exact answer to scramble into tiles...",
+								placeholder: "Answer to scramble into tiles",
 								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 leading-relaxed"
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
@@ -14618,7 +14543,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								type: "text",
 								value: notes,
 								onChange: (e) => setNotes(e.target.value),
-								placeholder: "Mention the key metric or outcome",
+								placeholder: "Hint or key takeaway",
 								className: "w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
 							})] })
 						]
@@ -14632,18 +14557,18 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "text-xs text-slate-500",
 									children: [
-										"Use ",
+										"Paste ",
 										/* @__PURE__ */ import_jsx_runtime.jsx("code", {
 											className: "font-mono text-slate-700",
 											children: "Q:"
 										}),
-										" and",
+										" /",
 										" ",
 										/* @__PURE__ */ import_jsx_runtime.jsx("code", {
 											className: "font-mono text-slate-700",
 											children: "A:"
 										}),
-										" lines or blank-line blocks."
+										" pairs"
 									]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 									"aria-label": "Default category for bulk import",
@@ -14696,7 +14621,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 						type: "submit",
 						form: "single-qa-form",
 						className: "btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl",
-						children: editingItem ? "Save Changes" : "Save & Practice"
+						children: editingItem ? "Save" : "Add Card"
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "submit",
 						form: "bulk-qa-form",
@@ -14711,10 +14636,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 };
 // src/components/UpdatesPanel.tsx
 function renderChangelogLines(markdown) {
-	if (!markdown.trim()) return /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-		className: "text-sm text-slate-500 italic",
-		children: "No changelog notes included for this release."
-	});
+	if (!markdown.trim()) return null;
 	const lines = markdown.split(/\r?\n/);
 	const nodes = [];
 	let bulletBuffer = [];
@@ -14833,16 +14755,13 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				const diag = await fetchRepoDiagnostics(slug);
 				setDiagnostics(diag);
 				const latestRun = diag?.recentRuns[0];
-				if (latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued")) setStatusMessage(`GitHub build #${latestRun.runNumber} is currently ${latestRun.status.replace("_", " ")} on ${latestRun.branch || diag?.defaultBranch}.`);
-				else if (latestRun && latestRun.conclusion === "failure") setStatusMessage(`Latest GitHub Actions run #${latestRun.runNumber} failed. Open the run log to check the build error.`);
-				else if (latestRun && latestRun.conclusion === "success") setStatusMessage(`Connected to ${slug}, and workflow #${latestRun.runNumber} finished, but no GitHub Release was published by that run yet.`);
-				else setStatusMessage(`Connected to ${slug}, but no published releases were found yet.`);
+				if (latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued")) setStatusMessage(`Build #${latestRun.runNumber} running`);
+				else if (latestRun && latestRun.conclusion === "failure") setStatusMessage(`Build #${latestRun.runNumber} failed`);
+				else setStatusMessage("No releases yet");
 			} else {
 				const latest = list[0];
-				if (compareVersions(latest.version, "1.0.0") > 0) {
-					if (isAndroid && latest.otaBundleAsset) setStatusMessage(`New version ${latest.tagName} is ready to update inside CueTile—no APK download needed.`);
-					else setStatusMessage(`New version ${latest.tagName} is available.`);
-				} else setStatusMessage(`You are on the latest version (v${APP_VERSION}).`);
+				if (compareVersions(latest.version, "1.0.0") > 0) setStatusMessage(`${latest.tagName} available`);
+				else setStatusMessage(`Up to date (v${APP_VERSION})`);
 			}
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Unable to reach GitHub right now.";
@@ -14875,30 +14794,30 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-2xl font-semibold tracking-tight text-slate-900",
-					children: "Updates & Changelog"
+					children: "Updates"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1.5",
+					className: "flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "font-mono tabular-nums font-medium text-slate-800",
-							children: ["Installed: v", APP_VERSION]
+							children: ["v", APP_VERSION]
 						}),
 						nativeStatus?.otaActive && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "text-slate-300",
 							children: "·"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "text-emerald-700 font-medium",
-							children: ["In-app updated", nativeStatus.nativeVersionName ? ` (base v${nativeStatus.nativeVersionName})` : ""]
+							children: "In-app"
 						})] }),
 						lastChecked && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "text-slate-300",
 							children: "·"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Checked ", new Date(lastChecked).toLocaleString(void 0, {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: new Date(lastChecked).toLocaleString(void 0, {
 							dateStyle: "short",
 							timeStyle: "short"
-						})] })] })
+						}) })] })
 					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
@@ -14906,28 +14825,14 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 						type: "button",
 						onClick: handleResetBuiltIn,
 						className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset Built-In" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset" })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: handleBackupJson,
 						disabled: items.length === 0,
 						className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Backup Q&A JSON" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Backup" })]
 					})]
-				})]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200/80",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-5 h-5 text-emerald-600 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-					className: "text-sm text-slate-600 leading-relaxed",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-							className: "font-semibold text-slate-900",
-							children: "Update inside the app without losing data:"
-						}),
-						" ",
-						isAndroid ? "Tap Update In-App on any release below to apply new features and UI updates directly inside CueTile—no APK download or reinstall needed. Your Q&A cards stay intact offline." : "Inside the Android app, tap Update In-App on a release to apply updates automatically without downloading a new APK. Your Q&A cards and progress stay intact offline."
-					]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
@@ -14935,26 +14840,20 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 					e.preventDefault();
 					handleCheckUpdates();
 				},
-				className: "space-y-2.5",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-					htmlFor: "gh-repo-input",
-					className: "block text-xs font-medium text-slate-500",
-					children: "GitHub Repository (owner/repo or URL)"
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col sm:flex-row gap-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-						id: "gh-repo-input",
-						type: "text",
-						value: repoInput,
-						onChange: (e) => setRepoInput(e.target.value),
-						placeholder: "username/cuetile",
-						className: "flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "submit",
-						disabled: isLoading,
-						className: "btn-3d-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-4 h-4 ${isLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isLoading ? "Checking..." : "Check Updates" })]
-					})]
+				className: "flex flex-col sm:flex-row gap-2.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+					id: "gh-repo-input",
+					"aria-label": "GitHub Repository",
+					type: "text",
+					value: repoInput,
+					onChange: (e) => setRepoInput(e.target.value),
+					placeholder: "owner/repo",
+					className: "flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "submit",
+					disabled: isLoading,
+					className: "btn-3d-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-4 h-4 ${isLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isLoading ? "Checking" : "Check" })]
 				})]
 			}),
 			error && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -14977,127 +14876,85 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 					className: "flex items-center justify-between border-b border-slate-200/80 pb-2",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						className: "text-sm font-semibold text-slate-900",
-						children: "GitHub Releases"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						children: "Releases"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "text-xs font-mono tabular-nums text-slate-400",
-						children: [
-							releases.length,
-							" ",
-							releases.length === 1 ? "release" : "releases"
-						]
+						children: releases.length
 					})]
 				}), releases.length === 0 ? (() => {
 					const slug = normalizeRepoSlug(repoInput);
 					const latestRun = diagnostics?.recentRuns[0];
-					const nonStandardBranch = diagnostics && diagnostics.defaultBranch !== "main" && diagnostics.defaultBranch !== "master";
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "py-8 px-5 bg-white border border-slate-200/70 rounded-2xl space-y-5",
+						className: "py-8 px-5 bg-white border border-slate-200/70 rounded-2xl space-y-4",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-center space-y-2",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-sm font-semibold text-slate-900",
-										children: slug ? "No published releases found yet" : "Connect your GitHub repository"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-slate-500 max-w-lg mx-auto leading-relaxed",
-										children: !slug ? "Enter your GitHub repository above and click Check Updates to load APKs and changelogs." : latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued") ? `GitHub Actions run #${latestRun.runNumber} is building your APK right now. Click Check Updates again once it finishes.` : latestRun && latestRun.conclusion === "failure" ? `Your latest GitHub Actions run (#${latestRun.runNumber}) failed, so no release was published. Open the run below to inspect the error.` : latestRun && latestRun.conclusion === "success" ? "Your repository has workflow runs, but none published a GitHub Release yet. Make sure you pushed the latest changes (including .github/workflows/build-apk.yml) to GitHub and ran Build Offline Android APK." : `Push this project from AI Studio to GitHub (${diagnostics?.defaultBranch || "main"} branch) so GitHub Actions builds the APK and publishes your first Release.`
-									}),
-									nonStandardBranch && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-amber-700 max-w-lg mx-auto",
-										children: [
-											"Default branch is ",
-											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "font-mono font-semibold",
-												children: diagnostics.defaultBranch
-											}),
-											". Open Actions and click Run workflow on this branch to publish a release."
-										]
-									})
-								]
+								className: "text-center space-y-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm font-semibold text-slate-900",
+									children: slug ? "No releases yet" : "Enter a GitHub repository"
+								}), slug && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-slate-500",
+									children: latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued") ? `Build #${latestRun.runNumber} in progress.` : latestRun && latestRun.conclusion === "failure" ? `Build #${latestRun.runNumber} failed.` : `Push to ${diagnostics?.defaultBranch || "main"} or run Actions to publish.`
+								})]
 							}),
 							slug && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-center gap-2.5",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-										href: `https://github.com/${slug}/actions/workflows/build-apk.yml`,
-										target: "_blank",
-										rel: "noopener noreferrer",
-										className: "btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Build Workflow" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-										href: `https://github.com/${slug}/actions`,
-										target: "_blank",
-										rel: "noopener noreferrer",
-										className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "All Actions" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-										href: `https://github.com/${slug}/releases`,
-										target: "_blank",
-										rel: "noopener noreferrer",
-										className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Releases Page" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-									})
-								]
-							}),
-							diagnostics && diagnostics.recentRuns.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "pt-4 border-t border-slate-100 space-y-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs font-medium text-slate-500",
-									children: "Recent GitHub Actions Builds"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "divide-y divide-slate-100",
-									children: diagnostics.recentRuns.slice(0, 3).map((run) => {
-										const stateLabel = run.status === "completed" ? run.conclusion || "completed" : run.status.replace("_", " ");
-										const stateColor = run.conclusion === "success" ? "text-emerald-700" : run.conclusion === "failure" ? "text-rose-700" : "text-blue-700";
-										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "py-2.5 flex items-center justify-between gap-3 text-xs",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "min-w-0",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-													className: "font-medium text-slate-800 truncate",
-													children: [
-														"#",
-														run.runNumber,
-														" ",
-														run.name
-													]
-												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "flex flex-wrap items-center gap-1.5 text-slate-500 mt-0.5",
-													children: [
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: `font-medium capitalize ${stateColor}`,
-															children: stateLabel
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															"aria-hidden": "true",
-															className: "text-slate-300",
-															children: "·"
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "font-mono",
-															children: run.branch || "main"
-														}),
-														run.createdAt && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															"aria-hidden": "true",
-															className: "text-slate-300",
-															children: "·"
-														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatDate(run.createdAt) })] })
-													]
-												})]
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-												href: run.htmlUrl,
-												target: "_blank",
-												rel: "noopener noreferrer",
-												className: "inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium shrink-0",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "View Run" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" })]
-											})]
-										}, run.id);
-									})
+								className: "flex flex-wrap items-center justify-center gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: `https://github.com/${slug}/actions/workflows/build-apk.yml`,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Actions" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: `https://github.com/${slug}/releases`,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Releases" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
 								})]
+							}),
+							diagnostics && diagnostics.recentRuns.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "pt-3 border-t border-slate-100 divide-y divide-slate-100",
+								children: diagnostics.recentRuns.slice(0, 3).map((run) => {
+									const stateLabel = run.status === "completed" ? run.conclusion || "done" : run.status.replace("_", " ");
+									const stateColor = run.conclusion === "success" ? "text-emerald-700" : run.conclusion === "failure" ? "text-rose-700" : "text-blue-700";
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "py-2 flex items-center justify-between gap-3 text-xs",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-1.5 min-w-0 truncate text-slate-500",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+													className: "font-mono font-medium text-slate-800",
+													children: ["#", run.runNumber]
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													"aria-hidden": "true",
+													className: "text-slate-300",
+													children: "·"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `font-medium capitalize ${stateColor}`,
+													children: stateLabel
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													"aria-hidden": "true",
+													className: "text-slate-300",
+													children: "·"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "font-mono",
+													children: run.branch || "main"
+												})
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+											href: run.htmlUrl,
+											target: "_blank",
+											rel: "noopener noreferrer",
+											className: "inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium shrink-0",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Log" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" })]
+										})]
+									}, run.id);
+								})
 							})
 						]
 					});
@@ -15163,18 +15020,18 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 											onClick: () => handleApplyInAppUpdate(release),
 											disabled: applyingReleaseId !== null,
 											className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
-											children: [applyingReleaseId === release.id ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [applyingReleaseId === release.id ? "Applying Update..." : isInstalled ? "Re-apply In-App" : "Update In-App", release.otaBundleAsset.size > 0 ? ` (${formatBytes(release.otaBundleAsset.size)})` : ""] })]
+											children: [applyingReleaseId === release.id ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [applyingReleaseId === release.id ? "Applying Update..." : isInstalled ? "Re-apply" : "Update", release.otaBundleAsset.size > 0 ? ` · ${formatBytes(release.otaBundleAsset.size)}` : ""] })]
 										}) : releaseApk ? /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: releaseApk.downloadUrl,
 											download: releaseApk.name,
 											className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Download APK", releaseApk.size > 0 ? ` (${formatBytes(releaseApk.size)})` : ""] })]
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["APK", releaseApk.size > 0 ? ` · ${formatBytes(releaseApk.size)}` : ""] })]
 										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: release.htmlUrl,
 											target: "_blank",
 											rel: "noopener noreferrer",
 											className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "View Release" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Release" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
 										}), isAndroid && release.otaBundleAsset && releaseApk && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: releaseApk.downloadUrl,
 											download: releaseApk.name,
@@ -15183,21 +15040,18 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 										})]
 									})]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "bg-white border border-slate-200/70 rounded-xl p-4",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs font-medium text-slate-400 mb-2",
-										children: "Changelog"
-									}), renderChangelogLines(release.body)]
+								release.body.trim() && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "pt-1",
+									children: renderChangelogLines(release.body)
 								}),
-								release.assets.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center gap-3 text-xs text-slate-500",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Other files:" }), release.assets.filter((a) => a !== releaseApk).map((asset) => /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+								release.assets.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex flex-wrap items-center gap-3 text-xs text-slate-400",
+									children: release.assets.filter((a) => a !== releaseApk).map((asset) => /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 										href: asset.downloadUrl,
 										download: asset.name,
 										className: "inline-flex items-center gap-1 underline underline-offset-4 decoration-slate-300 hover:text-slate-900",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [asset.name, asset.size > 0 ? ` (${formatBytes(asset.size)})` : ""] })]
-									}, asset.downloadUrl))]
+									}, asset.downloadUrl))
 								})
 							]
 						}, release.id);
@@ -15271,7 +15125,7 @@ var OfflineIndicator = () => {
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		role: "status",
 		className: "fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white shadow-lg",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsx(WifiOff, { className: "w-3.5 h-3.5 text-amber-400 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Offline Mode — All Q&A cards saved locally" })]
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx(WifiOff, { className: "w-3.5 h-3.5 text-amber-400 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Offline" })]
 	});
 };
 var PWAInstallBanner = () => {
@@ -15283,13 +15137,13 @@ var PWAInstallBanner = () => {
 		children: isInstallable ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 			type: "button",
 			onClick: install,
-			className: "inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-slate-800 transition-colors",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Install Offline App" })]
+			className: "btn-3d-dark inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Install" })]
 		}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 			type: "button",
 			onClick: () => setShowIOSGuide(true),
-			className: "inline-flex items-center gap-2 rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50 transition-colors",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Install Offline" })]
+			className: "btn-3d-secondary inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Install" })]
 		})
 	}), showIOSGuide && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4",

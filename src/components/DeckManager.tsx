@@ -130,10 +130,10 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Edit Question Pool
+            Question Pool
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {items.length} saved {items.length === 1 ? 'card' : 'cards'} stored locally offline.
+          <p className="text-xs font-mono tabular-nums text-slate-400 mt-1">
+            {items.length} {items.length === 1 ? 'card' : 'cards'}
           </p>
         </div>
 
@@ -151,7 +151,7 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
             className="btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New Q&amp;A</span>
+            <span>New</span>
           </button>
         </div>
       </div>
@@ -256,9 +256,13 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                     <span className="font-medium text-slate-600">{item.category}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{wordCount} words</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">Mastered {item.masteryCount}x</span>
+                    <span className="font-mono tabular-nums">{wordCount}w</span>
+                    {item.masteryCount > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{item.masteryCount}x</span>
+                      </>
+                    )}
                   </div>
                   <h2 className="text-[15px] font-semibold text-slate-900 leading-snug">
                     {item.question}
@@ -279,10 +283,10 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
                     type="button"
                     onClick={() => onEditItem(item)}
                     aria-label="Edit question"
-                    className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+                    title="Edit"
+                    className="btn-3d-secondary p-2 rounded-xl"
                   >
                     <Pencil className="w-3.5 h-3.5" />
-                    <span>Edit</span>
                   </button>
                   {isConfirmingDelete ? (
                     <div className="flex items-center gap-1.5">
@@ -327,12 +331,12 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           className="inline-flex items-center gap-1.5 hover:text-slate-900 disabled:opacity-40 transition-colors"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>Export JSON</span>
+          <span>Export</span>
         </button>
 
         <label className="inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer transition-colors">
           <Upload className="w-3.5 h-3.5" />
-          <span>Import JSON</span>
+          <span>Import</span>
           <input type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" />
         </label>
 
@@ -340,12 +344,12 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           type="button"
           onClick={() => {
             onResetStarterDeck();
-            setFeedback({ type: 'success', text: 'Starter cards checked and restored.' });
+            setFeedback({ type: 'success', text: 'Starter cards restored.' });
           }}
           className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Restore Starter Cards</span>
+          <span>Restore starters</span>
         </button>
       </div>
     </div>

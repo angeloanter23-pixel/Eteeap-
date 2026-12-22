@@ -1,0 +1,193 @@
+export const APP_VERSION: string =
+  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.0';
+
+export const DEFAULT_GITHUB_REPO: string =
+  typeof __DEFAULT_GITHUB_REPO__ !== 'undefined' ? __DEFAULT_GITHUB_REPO__ : '';
+
+const REPO_STORAGE_KEY = 'cuetile.githubRepo.v1';
+const CACHE_STORAGE_KEY = 'cuetile.releasesCache.v1';
+
+export interface ReleaseAsset {
+  name: string;
+  size: number;
+  downloadUrl: string;
+}
+
+export interface GitHubRelease {
+  id: number;
+  tagName: string;
+  version: string;
+  name: string;
+  body: string;
+  publishedAt: string;
+  htmlUrl: string;
+  prerelease: boolean;
+  assets: ReleaseAsset[];
+}
+
+export interface CachedReleasesPayload {
+  repo: string;
+  fetchedAt: number;
+  releases: GitHubRelease[];
+}
+
+export function normalizeRepoSlug(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Accept full GitHub URLs or owner/repo shorthand
+  const urlMatch = trimmed.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+  if (urlMatch) {
+    const repoName = urlMatch[2].replace(/\.git$/i, '');
+    return `${urlMatch[1]}/${repoName}`;
+  }
+
+  const slugMatch = trimmed.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+  if (slugMatch) {
+    const repoName = slugMatch[2].replace(/\.git$/i, '');
+    return `${slugMatch[1]}/${repoName}`;
+  }
+
+  return null;
+}
+
+export function getSavedRepoSlug(): string {
+  if (typeof window === 'undefined') return DEFAULT_GITHUB_REPO;
+  try {
+    const saved = window.localStorage.getItem(REPO_STORAGE_KEY);
+    return saved || DEFAULT_GITHUB_REPO;
+  } catch {
+    return DEFAULT_GITHUB_REPO;
+  }
+}
+
+export function saveRepoSlug(slug: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(REPO_STORAGE_KEY, slug);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadCachedReleases(): CachedReleasesPayload | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedReleasesPayload;
+    if (parsed && Array.isArray(parsed.releases) && typeof parsed.repo === 'string') {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCachedReleases(payload: CachedReleasesPayload): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function parseVersionParts(version: string): number[] {
+  return version
+    .trim()
+    .replace(/^v/i, '')
+    .split(/[-+]/)[0]
+    .split('.')
+    .map((n) => {
+      const parsed = parseInt(n, 10);
+      return Number.isFinite(parsed) ? parsed : 0;
+    });
+}
+
+/**
+ * Returns 1 if a > b, -1 if a < b, 0 if equal.
+ */
+export function compareVersions(a: string, b: string): number {
+  const pa = parseVersionParts(a);
+  const pb = parseVersionParts(b);
+  const len = Math.max(pa.length, pb.length, 3);
+  for (let i = 0; i < len; i++) {
+    const va = pa[i] ?? 0;
+    const vb = pb[i] ?? 0;
+    if (va > vb) return 1;
+    if (va < vb) return -1;
+  }
+  return 0;
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export async function fetchGitHubReleases(repoSlug: string): Promise<GitHubRelease[]> {
+  const url = `https://api.github.com/repos/${repoSlug}/releases?per_page=20`;
+  const res = await fetch(url, {
+    headers: {
+      Accept: 'application/vnd.github+json',
+    },
+  });
+
+  if (res.status === 404) {
+    throw new Error('Repository not found or has no public releases.');
+  }
+  if (res.status === 403) {
+    throw new Error('GitHub API rate limit reached. Try again in a few minutes.');
+  }
+  if (!res.ok) {
+    throw new Error(`Could not fetch releases (HTTP ${res.status}).`);
+  }
+
+  const data = (await res.json()) as Array<{
+    id: number;
+    tag_name: string;
+    name?: string | null;
+    body?: string | null;
+    published_at?: string | null;
+    created_at?: string | null;
+    html_url: string;
+    draft?: boolean;
+    prerelease?: boolean;
+    assets?: Array<{
+      name: string;
+      size: number;
+      browser_download_url: string;
+    }>;
+  }>;
+
+  const releases: GitHubRelease[] = data
+    .filter((r) => !r.draft)
+    .map((r) => ({
+      id: r.id,
+      tagName: r.tag_name,
+      version: r.tag_name.replace(/^v/i, ''),
+      name: r.name?.trim() || r.tag_name,
+      body: (r.body || '').trim(),
+      publishedAt: r.published_at || r.created_at || '',
+      htmlUrl: r.html_url,
+      prerelease: Boolean(r.prerelease),
+      assets: (r.assets || [])
+        .filter((a) => a.name.toLowerCase().endsWith('.apk'))
+        .map((a) => ({
+          name: a.name,
+          size: a.size,
+          downloadUrl: a.browser_download_url,
+        })),
+    }));
+
+  saveCachedReleases({
+    repo: repoSlug,
+    fetchedAt: Date.now(),
+    releases,
+  });
+
+  return releases;
+}

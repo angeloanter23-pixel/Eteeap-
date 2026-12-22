@@ -2,10 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { STARTER_DECK } from './data/starterDeck';
 import { QACategory, QAItem, SessionStats } from './types/interview';
 import { ActiveView, TopBar } from './components/TopBar';
+import { AppDrawer } from './components/AppDrawer';
 import { PracticeStage } from './components/PracticeStage';
 import { DeckManager } from './components/DeckManager';
 import { QAEditorModal } from './components/QAEditorModal';
+import { UpdatesPanel } from './components/UpdatesPanel';
 import { OfflineIndicator, PWAInstallBanner } from './components/PWAControls';
+import {
+  APP_VERSION,
+  GitHubRelease,
+  compareVersions,
+  fetchGitHubReleases,
+  getSavedRepoSlug,
+  loadCachedReleases,
+} from './utils/updates';
 
 const STORAGE_KEY = 'cuetile.qaDeck.v1';
 
@@ -29,9 +39,14 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('practice');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalInitialTab, setModalInitialTab] = useState<'single' | 'bulk'>('single');
   const [editingItem, setEditingItem] = useState<QAItem | null>(null);
+
+  const [latestRelease, setLatestRelease] = useState<GitHubRelease | null>(
+    () => loadCachedReleases()?.releases[0] ?? null
+  );
 
   const [sessionStats, setSessionStats] = useState<SessionStats>({
     completedInSession: 0,
@@ -56,6 +71,26 @@ export default function App() {
       setCurrentIndex(items.length - 1);
     }
   }, [items.length, currentIndex]);
+
+  // Quiet background check for GitHub releases when online & repo configured
+  useEffect(() => {
+    const slug = getSavedRepoSlug();
+    if (!slug || !navigator.onLine) return;
+
+    fetchGitHubReleases(slug)
+      .then((list) => {
+        if (list.length > 0) {
+          setLatestRelease(list[0]);
+        }
+      })
+      .catch(() => {
+        // Silent background check; user can inspect errors inside Updates panel
+      });
+  }, []);
+
+  const hasUpdateAvailable = Boolean(
+    latestRelease && compareVersions(latestRelease.version, APP_VERSION) > 0
+  );
 
   const handleOpenAddSingle = () => {
     setEditingItem(null);
@@ -110,10 +145,7 @@ export default function App() {
       createdAt: Date.now(),
     };
 
-    setItems((prev) => {
-      const next = [newItem, ...prev];
-      return next;
-    });
+    setItems((prev) => [newItem, ...prev]);
     setCurrentIndex(0);
     setActiveView('practice');
   };
@@ -197,13 +229,26 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#fafafa] text-slate-900">
       <TopBar
         activeView={activeView}
+        hasUpdateAvailable={hasUpdateAvailable}
+        onOpenDrawer={() => setDrawerOpen(true)}
         onNavigate={setActiveView}
-        onOpenBulkPaste={handleOpenBulkPaste}
         onOpenAddModal={handleOpenAddSingle}
       />
 
+      <AppDrawer
+        isOpen={drawerOpen}
+        activeView={activeView}
+        itemCount={items.length}
+        hasUpdateAvailable={hasUpdateAvailable}
+        latestVersionTag={latestRelease?.tagName}
+        onClose={() => setDrawerOpen(false)}
+        onNavigate={setActiveView}
+        onOpenAddSingle={handleOpenAddSingle}
+        onOpenBulkPaste={handleOpenBulkPaste}
+      />
+
       <main className="flex-1">
-        {activeView === 'practice' ? (
+        {activeView === 'practice' && (
           <PracticeStage
             items={items}
             currentIndex={currentIndex}
@@ -213,7 +258,9 @@ export default function App() {
             onOpenAddModal={handleOpenAddSingle}
             sessionStats={sessionStats}
           />
-        ) : (
+        )}
+
+        {activeView === 'deck' && (
           <DeckManager
             items={items}
             onPracticeItem={handlePracticeItem}
@@ -223,6 +270,13 @@ export default function App() {
             onOpenBulkModal={handleOpenBulkPaste}
             onResetStarterDeck={handleResetStarterDeck}
             onImportItems={handleImportItems}
+          />
+        )}
+
+        {activeView === 'updates' && (
+          <UpdatesPanel
+            items={items}
+            onReleasesUpdated={(list) => setLatestRelease(list[0] ?? null)}
           />
         )}
       </main>

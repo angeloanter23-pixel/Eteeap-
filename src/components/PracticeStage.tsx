@@ -515,7 +515,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         <button
           type="button"
           onClick={onOpenAddModal}
-          className="px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors"
+          className="btn-3d-primary px-5 py-2.5 text-sm font-semibold rounded-xl"
         >
           Add First Q&amp;A
         </button>
@@ -717,7 +717,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                       }}
                       type="button"
                       onPointerDown={(e) => handleTilePointerDown(e, tile, 'tray', idx)}
-                      className={`touch-none cursor-grab active:cursor-grabbing min-h-[40px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl border word-tile-shadow transition-all duration-150 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${tileClasses} ${
+                      className={`touch-none cursor-grab active:cursor-grabbing min-h-[42px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl tile-3d focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${tileClasses} ${
                         isBeingDragged ? 'opacity-20' : 'opacity-100'
                       }`}
                     >
@@ -774,7 +774,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                   key={tile.id}
                   type="button"
                   onPointerDown={(e) => handleTilePointerDown(e, tile, 'bank', idx)}
-                  className={`touch-none cursor-grab active:cursor-grabbing min-h-[40px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-white text-slate-800 border border-slate-200 word-tile-shadow hover:border-slate-400 active:translate-y-px transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  className={`touch-none cursor-grab active:cursor-grabbing min-h-[42px] px-3.5 py-1.5 text-[15px] font-medium rounded-xl bg-white text-slate-800 border-slate-300 hover:border-slate-400 tile-3d focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                     isBeingDragged ? 'opacity-20' : 'opacity-100'
                   }`}
                 >
@@ -830,7 +830,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 type="button"
                 onClick={handleCheck}
                 disabled={placedTiles.length === 0}
-                className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 active:translate-y-px disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                className="btn-3d-primary px-6 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap"
               >
                 Check Answer
               </button>
@@ -908,7 +908,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
             <button
               type="button"
               onClick={handleNextQuestion}
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-colors whitespace-nowrap"
+              className="btn-3d-success inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap"
             >
               <span>Continue</span>
               <ArrowRight className="w-4 h-4" />
@@ -933,21 +933,21 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
               <button
                 type="button"
                 onClick={handleHintNextWord}
-                className="px-3.5 py-2 text-xs font-medium text-rose-900 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/50 transition-colors whitespace-nowrap"
+                className="btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
               >
                 Hint
               </button>
               <button
                 type="button"
                 onClick={handleRevealAnswer}
-                className="px-3.5 py-2 text-xs font-medium text-rose-900 bg-white border border-rose-200 rounded-lg hover:bg-rose-100/50 transition-colors whitespace-nowrap"
+                className="btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
               >
                 Reveal
               </button>
               <button
                 type="button"
                 onClick={handleCheck}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors whitespace-nowrap"
+                className="btn-3d-danger px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
               >
                 Re-check
               </button>
@@ -965,14 +965,14 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
               <button
                 type="button"
                 onClick={() => initQuestion(currentItem, chunkMode, hardMode, includeDistractors)}
-                className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+                className="btn-3d-secondary px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
               >
                 Retry
               </button>
               <button
                 type="button"
                 onClick={handleNextQuestion}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap"
+                className="btn-3d-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
               >
                 <span>Next</span>
                 <ArrowRight className="w-3.5 h-3.5" />

@@ -301,7 +301,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
             <button
               type="submit"
               form="single-qa-form"
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors"
+              className="btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl"
             >
               {editingItem ? 'Save Changes' : 'Save & Practice'}
             </button>
@@ -310,7 +310,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
               type="submit"
               form="bulk-qa-form"
               disabled={parsedBulkPreview.length === 0}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
+              className="btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl"
             >
               Import {parsedBulkPreview.length}
             </button>

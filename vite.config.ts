@@ -6,7 +6,14 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const appVersion = process.env.VITE_APP_VERSION?.replace(/^v/i, '') || '1.0.0';
+  const defaultRepo = process.env.VITE_GITHUB_REPO || '';
+
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __DEFAULT_GITHUB_REPO__: JSON.stringify(defaultRepo),
+    },
     plugins: [
       react(),
       tailwindcss(),

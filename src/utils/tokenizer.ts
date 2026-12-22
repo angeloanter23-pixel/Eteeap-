@@ -162,24 +162,31 @@ export function evaluateAnswer(
 }
 
 /**
- * Parses bulk pasted text containing Q&A pairs.
+ * Parses bulk text or extracted DOCX text containing Q&A pairs.
  * Supports:
- * 1) "Q: ... \n A: ..." or "Question: ... \n Answer: ..."
- * 2) Double-newline separated blocks where line 1 is Question and remaining lines are Answer.
+ * 1) "Q: ... \n A: ...", "Q1: ...", "1. Q: ...", "Question: ... \n Answer: ..."
+ * 2) Inline "Q: ... A: ..." on a single line
+ * 3) Double-newline separated blocks where line 1 is Question and remaining lines are Answer.
  */
 export function parseBulkQA(
   rawText: string,
   defaultCategory: QAItem['category'] = 'Custom'
 ): Array<Pick<QAItem, 'question' | 'answer' | 'category'>> {
-  const trimmed = rawText.trim();
-  if (!trimmed) return [];
+  const normalized = rawText.replace(/\r\n?/g, '\n').trim();
+  if (!normalized) return [];
 
-  // Check if explicit Q:/A: markers are used
-  const qaPattern = /(?:^|\n)\s*(?:Q|Question)\s*[:.-]\s*([\s\S]*?)\n\s*(?:A|Answer)\s*[:.-]\s*([\s\S]*?)(?=(?:\n\s*(?:Q|Question)\s*[:.-])|$)/gi;
-  const matches = [...trimmed.matchAll(qaPattern)];
+  const qMarker = String.raw`(?:(?:\d+[.)]\s*)?(?:Q(?:uestion)?)\s*\d*\s*[:.\-：])`;
+  const aMarker = String.raw`(?:A(?:nswer)?\s*\d*\s*[:.\-：])`;
 
-  if (matches.length > 0) {
-    return matches
+  // 1. Explicit Q: / A: markers on separate lines (supports multi-paragraph answers)
+  const multilinePattern = new RegExp(
+    `(?:^|\\n)\\s*${qMarker}\\s*([\\s\\S]*?)\\n\\s*${aMarker}\\s*([\\s\\S]*?)(?=(?:\\n\\s*${qMarker})|$)`,
+    'gi'
+  );
+  const multilineMatches = [...normalized.matchAll(multilinePattern)];
+
+  if (multilineMatches.length > 0) {
+    return multilineMatches
       .map((m) => ({
         question: m[1].trim().replace(/\s+/g, ' '),
         answer: m[2].trim().replace(/\s+/g, ' '),
@@ -188,16 +195,33 @@ export function parseBulkQA(
       .filter((item) => item.question.length > 0 && item.answer.length > 0);
   }
 
-  // Fallback: split by blank lines, first line = Q, rest = A
-  const blocks = trimmed.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean);
+  // 2. Inline Q: ... A: ... markers on the same line
+  const inlinePattern = new RegExp(
+    `(?:^|\\n)\\s*${qMarker}\\s*([^\\n]+?)\\s+${aMarker}\\s*([^\\n]+)`,
+    'gi'
+  );
+  const inlineMatches = [...normalized.matchAll(inlinePattern)];
+
+  if (inlineMatches.length > 0) {
+    return inlineMatches
+      .map((m) => ({
+        question: m[1].trim().replace(/\s+/g, ' '),
+        answer: m[2].trim().replace(/\s+/g, ' '),
+        category: defaultCategory,
+      }))
+      .filter((item) => item.question.length > 0 && item.answer.length > 0);
+  }
+
+  // 3. Fallback for plain pasted text: blank-line blocks without explicit markers
+  const blocks = normalized.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean);
   const parsed: Array<Pick<QAItem, 'question' | 'answer' | 'category'>> = [];
 
   for (const block of blocks) {
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     if (lines.length >= 2) {
       parsed.push({
-        question: lines[0].replace(/^(?:Q|Question)\s*[:.-]\s*/i, ''),
-        answer: lines.slice(1).join(' ').replace(/^(?:A|Answer)\s*[:.-]\s*/i, ''),
+        question: lines[0].replace(new RegExp(`^${qMarker}\\s*`, 'i'), ''),
+        answer: lines.slice(1).join(' ').replace(new RegExp(`^${aMarker}\\s*`, 'i'), ''),
         category: defaultCategory,
       });
     }

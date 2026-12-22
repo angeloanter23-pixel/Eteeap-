@@ -12,6 +12,8 @@ import {
   APP_VERSION,
   GitHubRelease,
   applyInAppOtaUpdate,
+  applyWebInAppUpdate,
+  checkWebAppUpdate,
   compareVersions,
   fetchGitHubReleases,
   fetchLiveAppMeta,
@@ -76,12 +78,26 @@ export default function App() {
     }
   }, [items.length, currentIndex]);
 
-  // Quiet background check & optional auto-apply inside Android app (no download prompt)
+  // Quiet background check & auto-apply inside app (zero downloads)
   useEffect(() => {
     if (!navigator.onLine) return;
 
     const runCheck = async () => {
-      const autoApply = isNativeAndroidApp() && getAutoUpdateEnabled();
+      const autoEnabled = getAutoUpdateEnabled();
+
+      if (!isNativeAndroidApp() && autoEnabled) {
+        try {
+          const swUpdated = await checkWebAppUpdate();
+          if (swUpdated) {
+            await applyWebInAppUpdate();
+            return;
+          }
+        } catch {
+          // Ignore silent SW check error
+        }
+      }
+
+      const autoApplyNative = isNativeAndroidApp() && autoEnabled;
       const slug = getSavedRepoSlug();
 
       if (slug) {
@@ -91,7 +107,7 @@ export default function App() {
             const latest = list[0];
             setLatestRelease(latest);
             if (
-              autoApply &&
+              autoApplyNative &&
               latest.otaBundleAsset &&
               compareVersions(latest.version, APP_VERSION) > 0
             ) {
@@ -104,7 +120,7 @@ export default function App() {
         }
       }
 
-      if (autoApply) {
+      if (autoApplyNative) {
         try {
           const liveMeta = await fetchLiveAppMeta();
           if (

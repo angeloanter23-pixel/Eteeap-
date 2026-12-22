@@ -458,6 +458,7 @@
     --radius-lg: .5rem;
     --radius-xl: .75rem;
     --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
     --animate-spin: spin 1s linear infinite;
     --blur-md: 12px;
     --default-transition-duration: .15s;
@@ -974,6 +975,10 @@
     margin-top: calc(var(--spacing) * 8);
   }
 
+  .-mr-1\.5 {
+    margin-right: calc(var(--spacing) * -1.5);
+  }
+
   .mb-1\.5 {
     margin-bottom: calc(var(--spacing) * 1.5);
   }
@@ -1032,6 +1037,10 @@
     display: flex;
   }
 
+  .grid {
+    display: grid;
+  }
+
   .hidden {
     display: none;
   }
@@ -1080,16 +1089,24 @@
     height: 100%;
   }
 
-  .max-h-32 {
-    max-height: calc(var(--spacing) * 32);
+  .max-h-36 {
+    max-height: calc(var(--spacing) * 36);
   }
 
   .max-h-56 {
     max-height: calc(var(--spacing) * 56);
   }
 
-  .max-h-\[90vh\] {
-    max-height: 90vh;
+  .max-h-\[92vh\] {
+    max-height: 92vh;
+  }
+
+  .min-h-\[36px\] {
+    min-height: 36px;
+  }
+
+  .min-h-\[38px\] {
+    min-height: 38px;
   }
 
   .min-h-\[40px\] {
@@ -1098,6 +1115,10 @@
 
   .min-h-\[42px\] {
     min-height: 42px;
+  }
+
+  .min-h-\[44px\] {
+    min-height: 44px;
   }
 
   .min-h-\[98px\] {
@@ -1172,6 +1193,10 @@
     min-width: 0;
   }
 
+  .min-w-\[40px\] {
+    min-width: 40px;
+  }
+
   .flex-1 {
     flex: 1;
   }
@@ -1208,6 +1233,14 @@
     list-style-type: disc;
   }
 
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .flex-col {
     flex-direction: column;
   }
@@ -1222,6 +1255,10 @@
 
   .items-center {
     align-items: center;
+  }
+
+  .items-end {
+    align-items: flex-end;
   }
 
   .items-start {
@@ -1412,6 +1449,11 @@
 
   .rounded-xl {
     border-radius: var(--radius-xl);
+  }
+
+  .rounded-t-3xl {
+    border-top-left-radius: var(--radius-3xl);
+    border-top-right-radius: var(--radius-3xl);
   }
 
   .border {
@@ -1626,16 +1668,6 @@
     background-color: var(--color-slate-50);
   }
 
-  .bg-slate-50\/60 {
-    background-color: #f8fafc99;
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .bg-slate-50\/60 {
-      background-color: color-mix(in oklab, var(--color-slate-50) 60%, transparent);
-    }
-  }
-
   .bg-slate-50\/70 {
     background-color: #f8fafcb3;
   }
@@ -1644,6 +1676,20 @@
     .bg-slate-50\/70 {
       background-color: color-mix(in oklab, var(--color-slate-50) 70%, transparent);
     }
+  }
+
+  .bg-slate-50\/80 {
+    background-color: #f8fafccc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-slate-50\/80 {
+      background-color: color-mix(in oklab, var(--color-slate-50) 80%, transparent);
+    }
+  }
+
+  .bg-slate-100 {
+    background-color: var(--color-slate-100);
   }
 
   .bg-slate-100\/90 {
@@ -1700,6 +1746,16 @@
     }
   }
 
+  .bg-slate-900\/40 {
+    background-color: #0f172b66;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-slate-900\/40 {
+      background-color: color-mix(in oklab, var(--color-slate-900) 40%, transparent);
+    }
+  }
+
   .bg-slate-900\/50 {
     background-color: #0f172b80;
   }
@@ -1712,6 +1768,10 @@
 
   .bg-white {
     background-color: var(--color-white);
+  }
+
+  .p-0 {
+    padding: 0;
   }
 
   .p-1 {
@@ -1736,10 +1796,6 @@
 
   .p-6 {
     padding: calc(var(--spacing) * 6);
-  }
-
-  .px-1\.5 {
-    padding-inline: calc(var(--spacing) * 1.5);
   }
 
   .px-2 {
@@ -1770,10 +1826,6 @@
     padding-inline: calc(var(--spacing) * 6);
   }
 
-  .py-1 {
-    padding-block: var(--spacing);
-  }
-
   .py-1\.5 {
     padding-block: calc(var(--spacing) * 1.5);
   }
@@ -1802,8 +1854,8 @@
     padding-block: calc(var(--spacing) * 5);
   }
 
-  .py-6 {
-    padding-block: calc(var(--spacing) * 6);
+  .py-7 {
+    padding-block: calc(var(--spacing) * 7);
   }
 
   .py-8 {
@@ -1830,6 +1882,10 @@
     padding-top: calc(var(--spacing) * 3);
   }
 
+  .pt-4 {
+    padding-top: calc(var(--spacing) * 4);
+  }
+
   .pt-5 {
     padding-top: calc(var(--spacing) * 5);
   }
@@ -1844,10 +1900,6 @@
 
   .pr-3 {
     padding-right: calc(var(--spacing) * 3);
-  }
-
-  .pb-0\.5 {
-    padding-bottom: calc(var(--spacing) * .5);
   }
 
   .pb-2 {
@@ -1955,6 +2007,10 @@
 
   .text-balance {
     text-wrap: balance;
+  }
+
+  .break-all {
+    word-break: break-all;
   }
 
   .whitespace-nowrap {
@@ -2119,6 +2175,11 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
+  .shadow-sm {
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
   .shadow-xl {
     --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, #0000001a), 0 8px 10px -6px var(--tw-shadow-color, #0000001a);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2202,14 +2263,8 @@
       background-color: var(--color-rose-50);
     }
 
-    .hover\:bg-slate-50\/70:hover {
-      background-color: #f8fafcb3;
-    }
-
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:bg-slate-50\/70:hover {
-        background-color: color-mix(in oklab, var(--color-slate-50) 70%, transparent);
-      }
+    .hover\:bg-slate-50:hover {
+      background-color: var(--color-slate-50);
     }
 
     .hover\:bg-slate-100:hover {
@@ -2223,6 +2278,16 @@
     @supports (color: color-mix(in lab, red, red)) {
       .hover\:bg-slate-200\/60:hover {
         background-color: color-mix(in oklab, var(--color-slate-200) 60%, transparent);
+      }
+    }
+
+    .hover\:bg-slate-200\/70:hover {
+      background-color: #e2e8f0b3;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-slate-200\/70:hover {
+        background-color: color-mix(in oklab, var(--color-slate-200) 70%, transparent);
       }
     }
 
@@ -2292,8 +2357,12 @@
   }
 
   @media (min-width: 40rem) {
-    .sm\:w-48 {
-      width: calc(var(--spacing) * 48);
+    .sm\:max-h-\[88vh\] {
+      max-height: 88vh;
+    }
+
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .sm\:flex-row {
@@ -2310,6 +2379,14 @@
 
     .sm\:items-start {
       align-items: flex-start;
+    }
+
+    .sm\:rounded-2xl {
+      border-radius: var(--radius-2xl);
+    }
+
+    .sm\:p-4 {
+      padding: calc(var(--spacing) * 4);
     }
 
     .sm\:px-6 {

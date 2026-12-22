@@ -202,10 +202,20 @@ export async function applyWebInAppUpdate(): Promise<void> {
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map((r) => r.update()));
-      for (const reg of regs) {
-        if (reg.waiting) {
-          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
+      const waitingWorker = regs.find((r) => r.waiting)?.waiting;
+      if (waitingWorker) {
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            navigator.serviceWorker.removeEventListener('controllerchange', finish);
+            resolve();
+          };
+          navigator.serviceWorker.addEventListener('controllerchange', finish);
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          window.setTimeout(finish, 1500);
+        });
       }
     } catch {
       // Ignore SW update failure and reload

@@ -2,10 +2,10 @@ import React, { useEffect } from 'react';
 import {
   ArrowDownToLine,
   FileText,
+  FileUp,
   Layers,
   Play,
   Plus,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { ActiveView } from './TopBar';
@@ -136,8 +136,8 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
               }}
               className="btn-3d-secondary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl"
             >
-              <Sparkles className="w-4 h-4" />
-              <span>DOCX AI</span>
+              <FileUp className="w-4 h-4" />
+              <span>Upload DOCX</span>
             </button>
 
             <button

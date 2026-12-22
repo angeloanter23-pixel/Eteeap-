@@ -24,7 +24,6 @@ import {
   fetchGitHubReleases,
   fetchLiveAppMeta,
   fetchRepoDiagnostics,
-  formatBytes,
   getAutoUpdateEnabled,
   getNativeUpdaterStatus,
   getSavedAppUrl,
@@ -551,11 +550,10 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
               const cmp = compareVersions(release.version, APP_VERSION);
               const isNewer = cmp > 0;
               const isInstalled = cmp === 0;
-              const releaseApk =
-                release.assets.find((a) => a.name.toLowerCase().includes('release')) ||
-                release.assets[0];
+              const fallbackOtaUrl = liveMeta?.otaBundleUrl || '';
+              const inAppBundleUrl = release.otaBundleAsset?.downloadUrl || fallbackOtaUrl;
               const canApplyInApp = Boolean(
-                (isAndroid && release.otaBundleAsset) || (!isAndroid && liveMeta)
+                !isAndroid || release.otaBundleAsset || (isNewer && fallbackOtaUrl)
               );
 
               return (
@@ -590,18 +588,6 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                             <span>{formatDate(release.publishedAt)}</span>
                           </>
                         )}
-                        {releaseApk && (
-                          <>
-                            <span aria-hidden="true" className="text-slate-300">·</span>
-                            <a
-                              href={releaseApk.downloadUrl}
-                              download={releaseApk.name}
-                              className="underline underline-offset-2 decoration-slate-300 hover:text-slate-900"
-                            >
-                              APK{releaseApk.size > 0 ? ` (${formatBytes(releaseApk.size)})` : ''}
-                            </a>
-                          </>
-                        )}
                       </div>
                       <h3 className="text-base font-semibold text-slate-900">{release.name}</h3>
                     </div>
@@ -612,7 +598,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                           type="button"
                           onClick={() =>
                             handleApplyOtaUrl(
-                              release.otaBundleAsset?.downloadUrl || liveMeta?.otaBundleUrl || '',
+                              inAppBundleUrl,
                               release.version,
                               `rel-${release.id}`
                             )
@@ -636,15 +622,9 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                           </span>
                         </button>
                       ) : (
-                        <a
-                          href={release.htmlUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
-                        >
-                          <span>Release</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                        <span className="text-xs text-slate-400 font-medium">
+                          No in-app bundle
+                        </span>
                       )}
                     </div>
                   </div>

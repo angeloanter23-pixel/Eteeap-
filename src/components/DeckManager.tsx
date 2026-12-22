@@ -2,12 +2,12 @@ import React, { useMemo, useState } from 'react';
 import {
   Check,
   Download,
+  FileUp,
   Pencil,
   Play,
   Plus,
   RotateCcw,
   Search,
-  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -146,8 +146,8 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
             onClick={onOpenDocxModal}
             className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>DOCX AI</span>
+            <FileUp className="w-3.5 h-3.5" />
+            <span>DOCX</span>
           </button>
           <button
             type="button"

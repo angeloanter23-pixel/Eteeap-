@@ -7,20 +7,28 @@ import {
   Download,
   ExternalLink,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { QAItem } from '../types/interview';
 import {
   APP_VERSION,
   GitHubRelease,
+  NativeUpdaterStatus,
   RepoDiagnostics,
+  applyInAppOtaUpdate,
+  checkWebAppUpdate,
   compareVersions,
   fetchGitHubReleases,
   fetchRepoDiagnostics,
   formatBytes,
+  getNativeUpdaterStatus,
   getSavedRepoSlug,
+  isNativeAndroidApp,
   loadCachedReleases,
   normalizeRepoSlug,
+  resetOtaToBuiltIn,
   saveRepoSlug,
 } from '../utils/updates';
 
@@ -101,10 +109,46 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
   const [repoInput, setRepoInput] = useState<string>(() => getSavedRepoSlug());
   const [releases, setReleases] = useState<GitHubRelease[]>(() => loadCachedReleases()?.releases ?? []);
   const [diagnostics, setDiagnostics] = useState<RepoDiagnostics | null>(null);
+  const [nativeStatus, setNativeStatus] = useState<NativeUpdaterStatus | null>(null);
+  const [applyingReleaseId, setApplyingReleaseId] = useState<number | null>(null);
   const [lastChecked, setLastChecked] = useState<number | null>(() => loadCachedReleases()?.fetchedAt ?? null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const isAndroid = isNativeAndroidApp();
+
+  useEffect(() => {
+    if (isAndroid) {
+      getNativeUpdaterStatus().then(setNativeStatus);
+    }
+  }, [isAndroid]);
+
+  const handleApplyInAppUpdate = async (release: GitHubRelease) => {
+    if (!release.otaBundleAsset) return;
+    setError(null);
+    setStatusMessage(null);
+    setApplyingReleaseId(release.id);
+
+    try {
+      await applyInAppOtaUpdate(release.otaBundleAsset.downloadUrl, release.version);
+      setStatusMessage(`Applied v${release.version} inside the app. Reloading...`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to apply in-app update.';
+      setError(msg);
+      setApplyingReleaseId(null);
+    }
+  };
+
+  const handleResetBuiltIn = async () => {
+    setError(null);
+    try {
+      await resetOtaToBuiltIn();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not revert to APK built-in bundle.';
+      setError(msg);
+    }
+  };
 
   const handleCheckUpdates = async (targetInput?: string) => {
     setError(null);
@@ -123,6 +167,15 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
     setIsLoading(true);
 
     try {
+      if (!isAndroid) {
+        const swUpdated = await checkWebAppUpdate();
+        if (swUpdated) {
+          setStatusMessage('A newer web version is ready—reloading...');
+          window.setTimeout(() => window.location.reload(), 600);
+          return;
+        }
+      }
+
       const list = await fetchGitHubReleases(slug);
       setReleases(list);
       setLastChecked(Date.now());
@@ -153,7 +206,11 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         const latest = list[0];
         const cmp = compareVersions(latest.version, APP_VERSION);
         if (cmp > 0) {
-          setStatusMessage(`New version ${latest.tagName} is available to download.`);
+          if (isAndroid && latest.otaBundleAsset) {
+            setStatusMessage(`New version ${latest.tagName} is ready to update inside CueTile—no APK download needed.`);
+          } else {
+            setStatusMessage(`New version ${latest.tagName} is available.`);
+          }
         } else {
           setStatusMessage(`You are on the latest version (v${APP_VERSION}).`);
         }
@@ -212,6 +269,14 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
             <span className="font-mono tabular-nums font-medium text-slate-800">
               Installed: v{APP_VERSION}
             </span>
+            {nativeStatus?.otaActive && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="text-emerald-700 font-medium">
+                  In-app updated{nativeStatus.nativeVersionName ? ` (base v${nativeStatus.nativeVersionName})` : ''}
+                </span>
+              </>
+            )}
             {lastChecked && (
               <>
                 <span aria-hidden="true" className="text-slate-300">·</span>
@@ -223,24 +288,37 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleBackupJson}
-          disabled={items.length === 0}
-          className="btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
-        >
-          <Download className="w-3.5 h-3.5" />
-          <span>Backup Q&amp;A JSON</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {nativeStatus?.otaActive && (
+            <button
+              type="button"
+              onClick={handleResetBuiltIn}
+              className="btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Built-In</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleBackupJson}
+            disabled={items.length === 0}
+            className="btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Backup Q&amp;A JSON</span>
+          </button>
+        </div>
       </div>
 
       {/* In-Place Update Safety Notice */}
       <div className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200/80">
         <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <p className="text-sm text-slate-600 leading-relaxed">
-          <strong className="font-semibold text-slate-900">Update without losing data:</strong>{' '}
-          Download the newer APK and install it directly over your existing CueTile app (do not uninstall).
-          All your Q&amp;A cards, mastery counts, and settings stay intact.
+          <strong className="font-semibold text-slate-900">Update inside the app without losing data:</strong>{' '}
+          {isAndroid
+            ? 'Tap Update In-App on any release below to apply new features and UI updates directly inside CueTile—no APK download or reinstall needed. Your Q&A cards stay intact offline.'
+            : 'Inside the Android app, tap Update In-App on a release to apply updates automatically without downloading a new APK. Your Q&A cards and progress stay intact offline.'}
         </p>
       </div>
 
@@ -486,7 +564,32 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {releaseApk ? (
+                      {isAndroid && release.otaBundleAsset ? (
+                        <button
+                          type="button"
+                          onClick={() => handleApplyInAppUpdate(release)}
+                          disabled={applyingReleaseId !== null}
+                          className={`${
+                            isNewer ? 'btn-3d-primary' : 'btn-3d-secondary'
+                          } inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`}
+                        >
+                          {applyingReleaseId === release.id ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Sparkles className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {applyingReleaseId === release.id
+                              ? 'Applying Update...'
+                              : isInstalled
+                                ? 'Re-apply In-App'
+                                : 'Update In-App'}
+                            {release.otaBundleAsset.size > 0
+                              ? ` (${formatBytes(release.otaBundleAsset.size)})`
+                              : ''}
+                          </span>
+                        </button>
+                      ) : releaseApk ? (
                         <a
                           href={releaseApk.downloadUrl}
                           download={releaseApk.name}
@@ -509,6 +612,17 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                         >
                           <span>View Release</span>
                           <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+
+                      {isAndroid && release.otaBundleAsset && releaseApk && (
+                        <a
+                          href={releaseApk.downloadUrl}
+                          download={releaseApk.name}
+                          className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>APK</span>
                         </a>
                       )}
                     </div>

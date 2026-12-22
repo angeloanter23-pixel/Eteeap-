@@ -12151,6 +12151,32 @@ var Shuffle = createLucideIcon("shuffle", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Sparkles = createLucideIcon("sparkles", [
+	["path", {
+		d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+		key: "1s2grr"
+	}],
+	["path", {
+		d: "M20 2v4",
+		key: "1rf3ol"
+	}],
+	["path", {
+		d: "M22 4h-4",
+		key: "gwowj6"
+	}],
+	["circle", {
+		cx: "4",
+		cy: "20",
+		r: "2",
+		key: "6kqj1y"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M10 11v6",
@@ -12356,10 +12382,496 @@ var TopBar = ({ hasUpdateAvailable, onOpenDrawer, onNavigate, onOpenAddModal }) 
 		})
 	});
 };
+// node_modules/@capacitor/core/dist/index.js
+/*! Capacitor: https://capacitorjs.com/ - MIT License */
+var ExceptionCode;
+(function(ExceptionCode) {
+	/**
+	* API is not implemented.
+	*
+	* This usually means the API can't be used because it is not implemented for
+	* the current platform.
+	*/
+	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
+	/**
+	* API is not available.
+	*
+	* This means the API can't be used right now because:
+	*   - it is currently missing a prerequisite, such as network connectivity
+	*   - it requires a particular platform or browser version
+	*/
+	ExceptionCode["Unavailable"] = "UNAVAILABLE";
+})(ExceptionCode || (ExceptionCode = {}));
+var CapacitorException = class extends Error {
+	constructor(message, code, data) {
+		super(message);
+		this.message = message;
+		this.code = code;
+		this.data = data;
+	}
+};
+var getPlatformId = (win) => {
+	var _a, _b;
+	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
+	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
+	else return "web";
+};
+var createCapacitor = (win) => {
+	const capCustomPlatform = win.CapacitorCustomPlatform || null;
+	const cap = win.Capacitor || {};
+	const Plugins = cap.Plugins = cap.Plugins || {};
+	const getPlatform = () => {
+		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+	};
+	const isNativePlatform = () => getPlatform() !== "web";
+	const isPluginAvailable = (pluginName) => {
+		const plugin = registeredPlugins.get(pluginName);
+		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
+		if (getPluginHeader(pluginName)) return true;
+		return false;
+	};
+	const getPluginHeader = (pluginName) => {
+		var _a;
+		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+	};
+	const handleError = (err) => win.console.error(err);
+	const registeredPlugins = /* @__PURE__ */ new Map();
+	const registerPlugin = (pluginName, jsImplementations = {}) => {
+		const registeredPlugin = registeredPlugins.get(pluginName);
+		if (registeredPlugin) {
+			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+			return registeredPlugin.proxy;
+		}
+		const platform = getPlatform();
+		const pluginHeader = getPluginHeader(pluginName);
+		let jsImplementation;
+		const loadPluginImplementation = async () => {
+			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+			return jsImplementation;
+		};
+		const createPluginMethod = (impl, prop) => {
+			var _a, _b;
+			if (pluginHeader) {
+				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+				if (methodHeader) {
+					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+		};
+		const createPluginMethodWrapper = (prop) => {
+			let remove;
+			const wrapper = (...args) => {
+				const p = loadPluginImplementation().then((impl) => {
+					const fn = createPluginMethod(impl, prop);
+					if (fn) {
+						const p = fn(...args);
+						remove = p === null || p === void 0 ? void 0 : p.remove;
+						return p;
+					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+				});
+				if (prop === "addListener") p.remove = async () => remove();
+				return p;
+			};
+			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+			Object.defineProperty(wrapper, "name", {
+				value: prop,
+				writable: false,
+				configurable: false
+			});
+			return wrapper;
+		};
+		const addListener = createPluginMethodWrapper("addListener");
+		const removeListener = createPluginMethodWrapper("removeListener");
+		const addListenerNative = (eventName, callback) => {
+			const call = addListener({ eventName }, callback);
+			const remove = async () => {
+				const callbackId = await call;
+				removeListener({
+					eventName,
+					callbackId
+				}, callback);
+			};
+			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+			p.remove = async () => {
+				console.warn(`Using addListener() without 'await' is deprecated.`);
+				await remove();
+			};
+			return p;
+		};
+		const proxy = new Proxy({}, { get(_, prop) {
+			switch (prop) {
+				case "$$typeof": return;
+				case "toJSON": return () => ({});
+				case "addListener": return pluginHeader ? addListenerNative : addListener;
+				case "removeListener": return removeListener;
+				default: return createPluginMethodWrapper(prop);
+			}
+		} });
+		Plugins[pluginName] = proxy;
+		registeredPlugins.set(pluginName, {
+			name: pluginName,
+			proxy,
+			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+		});
+		return proxy;
+	};
+	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
+	cap.getPlatform = getPlatform;
+	cap.handleError = handleError;
+	cap.isNativePlatform = isNativePlatform;
+	cap.isPluginAvailable = isPluginAvailable;
+	cap.registerPlugin = registerPlugin;
+	cap.Exception = CapacitorException;
+	cap.DEBUG = !!cap.DEBUG;
+	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+	return cap;
+};
+var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+var registerPlugin = Capacitor.registerPlugin;
+/**
+* Base class web plugins should extend.
+*/
+var WebPlugin = class {
+	constructor() {
+		this.listeners = {};
+		this.retainedEventArguments = {};
+		this.windowListeners = {};
+	}
+	addListener(eventName, listenerFunc) {
+		let firstListener = false;
+		if (!this.listeners[eventName]) {
+			this.listeners[eventName] = [];
+			firstListener = true;
+		}
+		this.listeners[eventName].push(listenerFunc);
+		const windowListener = this.windowListeners[eventName];
+		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
+		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
+		const remove = async () => this.removeListener(eventName, listenerFunc);
+		return Promise.resolve({ remove });
+	}
+	async removeAllListeners() {
+		this.listeners = {};
+		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
+		this.windowListeners = {};
+	}
+	notifyListeners(eventName, data, retainUntilConsumed) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) {
+			if (retainUntilConsumed) {
+				let args = this.retainedEventArguments[eventName];
+				if (!args) args = [];
+				args.push(data);
+				this.retainedEventArguments[eventName] = args;
+			}
+			return;
+		}
+		listeners.forEach((listener) => listener(data));
+	}
+	hasListeners(eventName) {
+		var _a;
+		return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+	}
+	registerWindowListener(windowEventName, pluginEventName) {
+		this.windowListeners[pluginEventName] = {
+			registered: false,
+			windowEventName,
+			pluginEventName,
+			handler: (event) => {
+				this.notifyListeners(pluginEventName, event);
+			}
+		};
+	}
+	unimplemented(msg = "not implemented") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+	}
+	unavailable(msg = "not available") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+	}
+	async removeListener(eventName, listenerFunc) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) return;
+		const index = listeners.indexOf(listenerFunc);
+		this.listeners[eventName].splice(index, 1);
+		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
+	}
+	addWindowListener(handle) {
+		window.addEventListener(handle.windowEventName, handle.handler);
+		handle.registered = true;
+	}
+	removeWindowListener(handle) {
+		if (!handle) return;
+		window.removeEventListener(handle.windowEventName, handle.handler);
+		handle.registered = false;
+	}
+	sendRetainedArgumentsForEvent(eventName) {
+		const args = this.retainedEventArguments[eventName];
+		if (!args) return;
+		delete this.retainedEventArguments[eventName];
+		args.forEach((arg) => {
+			this.notifyListeners(eventName, arg);
+		});
+	}
+};
+/******** END WEB VIEW PLUGIN ********/
+/******** COOKIES PLUGIN ********/
+/**
+* Safely web encode a string value (inspired by js-cookie)
+* @param str The string value to encode
+*/
+var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+/**
+* Safely web decode a string value (inspired by js-cookie)
+* @param str The string value to decode
+*/
+var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+var CapacitorCookiesPluginWeb = class extends WebPlugin {
+	async getCookies() {
+		const cookies = document.cookie;
+		const cookieMap = {};
+		cookies.split(";").forEach((cookie) => {
+			if (cookie.length <= 0) return;
+			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+			key = decode(key).trim();
+			value = decode(value).trim();
+			cookieMap[key] = value;
+		});
+		return cookieMap;
+	}
+	async setCookie(options) {
+		try {
+			const encodedKey = encode(options.key);
+			const encodedValue = encode(options.value);
+			const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+			const path = (options.path || "/").replace("path=", "");
+			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async deleteCookie(options) {
+		try {
+			document.cookie = `${options.key}=; Max-Age=0`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearCookies() {
+		try {
+			const cookies = document.cookie.split(";") || [];
+			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearAllCookies() {
+		try {
+			await this.clearCookies();
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+};
+registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
+/**
+* Read in a Blob value and return it as a base64 string
+* @param blob The blob value to convert to a base64 string
+*/
+var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const base64String = reader.result;
+		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+	};
+	reader.onerror = (error) => reject(error);
+	reader.readAsDataURL(blob);
+});
+/**
+* Normalize an HttpHeaders map by lowercasing all of the values
+* @param headers The HttpHeaders object to normalize
+*/
+var normalizeHttpHeaders = (headers = {}) => {
+	const originalKeys = Object.keys(headers);
+	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
+		acc[key] = headers[originalKeys[index]];
+		return acc;
+	}, {});
+};
+/**
+* Builds a string of url parameters that
+* @param params A map of url parameters
+* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
+*/
+var buildUrlParams = (params, shouldEncode = true) => {
+	if (!params) return null;
+	return Object.entries(params).reduce((accumulator, entry) => {
+		const [key, value] = entry;
+		let encodedValue;
+		let item;
+		if (Array.isArray(value)) {
+			item = "";
+			value.forEach((str) => {
+				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+				item += `${key}=${encodedValue}&`;
+			});
+			item.slice(0, -1);
+		} else {
+			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+			item = `${key}=${encodedValue}`;
+		}
+		return `${accumulator}&${item}`;
+	}, "").substr(1);
+};
+/**
+* Build the RequestInit object based on the options passed into the initial request
+* @param options The Http plugin options
+* @param extra Any extra RequestInit values
+*/
+var buildRequestInit = (options, extra = {}) => {
+	const output = Object.assign({
+		method: options.method || "GET",
+		headers: options.headers
+	}, extra);
+	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
+	if (typeof options.data === "string") output.body = options.data;
+	else if (type.includes("application/x-www-form-urlencoded")) {
+		const params = new URLSearchParams();
+		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
+		output.body = params.toString();
+	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+		const form = new FormData();
+		if (options.data instanceof FormData) options.data.forEach((value, key) => {
+			form.append(key, value);
+		});
+		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
+		output.body = form;
+		const headers = new Headers(output.headers);
+		headers.delete("content-type");
+		output.headers = headers;
+	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
+	return output;
+};
+var CapacitorHttpPluginWeb = class extends WebPlugin {
+	/**
+	* Perform an Http request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async request(options) {
+		const requestInit = buildRequestInit(options, options.webFetchExtra);
+		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+		const response = await fetch(url, requestInit);
+		const contentType = response.headers.get("content-type") || "";
+		let { responseType = "text" } = response.ok ? options : {};
+		if (contentType.includes("application/json")) responseType = "json";
+		let data;
+		let blob;
+		switch (responseType) {
+			case "arraybuffer":
+			case "blob":
+				blob = await response.blob();
+				data = await readBlobAsBase64(blob);
+				break;
+			case "json":
+				data = await response.json();
+				break;
+			default: data = await response.text();
+		}
+		const headers = {};
+		response.headers.forEach((value, key) => {
+			headers[key] = value;
+		});
+		return {
+			data,
+			headers,
+			status: response.status,
+			url: response.url
+		};
+	}
+	/**
+	* Perform an Http GET request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async get(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+	}
+	/**
+	* Perform an Http POST request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async post(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+	}
+	/**
+	* Perform an Http PUT request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async put(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+	}
+	/**
+	* Perform an Http PATCH request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async patch(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+	}
+	/**
+	* Perform an Http DELETE request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async delete(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+	}
+};
+registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/utils/updates.ts
 var APP_VERSION = "1.0.0";
 var REPO_STORAGE_KEY = "cuetile.githubRepo.v1";
 var CACHE_STORAGE_KEY = "cuetile.releasesCache.v1";
+var InAppUpdater = registerPlugin("InAppUpdater");
+function isNativeAndroidApp() {
+	return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
+async function getNativeUpdaterStatus() {
+	if (!isNativeAndroidApp()) return null;
+	try {
+		return await InAppUpdater.getStatus();
+	} catch {
+		return null;
+	}
+}
+async function applyInAppOtaUpdate(url, version) {
+	if (!isNativeAndroidApp()) throw new Error("In-app bundle updates run inside the installed CueTile Android app.");
+	await InAppUpdater.applyZipUpdate({
+		url,
+		version
+	});
+}
+async function resetOtaToBuiltIn() {
+	if (!isNativeAndroidApp()) return;
+	await InAppUpdater.resetToBuiltIn();
+}
+async function checkWebAppUpdate() {
+	if (isNativeAndroidApp() || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return false;
+	try {
+		const reg = await navigator.serviceWorker.getRegistration();
+		if (!reg) return false;
+		await reg.update();
+		if (reg.waiting) {
+			reg.waiting.postMessage({ type: "SKIP_WAITING" });
+			return true;
+		}
+		return false;
+	} catch {
+		return false;
+	}
+}
 function normalizeRepoSlug(raw) {
 	const trimmed = raw.trim();
 	if (!trimmed) return null;
@@ -12473,21 +12985,30 @@ async function fetchGitHubReleases(repoSlug) {
 	if (res.status === 404) throw new Error("Repository not found or has no public releases.");
 	if (res.status === 403) throw new Error("GitHub API rate limit reached. Try again in a few minutes.");
 	if (!res.ok) throw new Error(`Could not fetch releases (HTTP ${res.status}).`);
-	const releases = (await res.json()).filter((r) => !r.draft).map((r) => ({
-		id: r.id,
-		tagName: r.tag_name,
-		version: r.tag_name.replace(/^v/i, ""),
-		name: r.name?.trim() || r.tag_name,
-		body: (r.body || "").trim(),
-		publishedAt: r.published_at || r.created_at || "",
-		htmlUrl: r.html_url,
-		prerelease: Boolean(r.prerelease),
-		assets: (r.assets || []).filter((a) => a.name.toLowerCase().endsWith(".apk")).map((a) => ({
-			name: a.name,
-			size: a.size,
-			downloadUrl: a.browser_download_url
-		}))
-	}));
+	const releases = (await res.json()).filter((r) => !r.draft).map((r) => {
+		const allAssets = r.assets || [];
+		const zipAsset = allAssets.find((a) => a.name.toLowerCase() === "cuetile-web-bundle.zip") || allAssets.find((a) => a.name.toLowerCase().endsWith(".zip")) || null;
+		return {
+			id: r.id,
+			tagName: r.tag_name,
+			version: r.tag_name.replace(/^v/i, ""),
+			name: r.name?.trim() || r.tag_name,
+			body: (r.body || "").trim(),
+			publishedAt: r.published_at || r.created_at || "",
+			htmlUrl: r.html_url,
+			prerelease: Boolean(r.prerelease),
+			otaBundleAsset: zipAsset ? {
+				name: zipAsset.name,
+				size: zipAsset.size,
+				downloadUrl: zipAsset.browser_download_url
+			} : null,
+			assets: allAssets.filter((a) => a.name.toLowerCase().endsWith(".apk")).map((a) => ({
+				name: a.name,
+				size: a.size,
+				downloadUrl: a.browser_download_url
+			}))
+		};
+	});
 	saveCachedReleases({
 		repo: repoSlug,
 		fetchedAt: Date.now(),
@@ -14251,10 +14772,39 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 	const [repoInput, setRepoInput] = import_react.useState(() => getSavedRepoSlug());
 	const [releases, setReleases] = import_react.useState(() => loadCachedReleases()?.releases ?? []);
 	const [diagnostics, setDiagnostics] = import_react.useState(null);
+	const [nativeStatus, setNativeStatus] = import_react.useState(null);
+	const [applyingReleaseId, setApplyingReleaseId] = import_react.useState(null);
 	const [lastChecked, setLastChecked] = import_react.useState(() => loadCachedReleases()?.fetchedAt ?? null);
 	const [isLoading, setIsLoading] = import_react.useState(false);
 	const [error, setError] = import_react.useState(null);
 	const [statusMessage, setStatusMessage] = import_react.useState(null);
+	const isAndroid = isNativeAndroidApp();
+	import_react.useEffect(() => {
+		if (isAndroid) getNativeUpdaterStatus().then(setNativeStatus);
+	}, [isAndroid]);
+	const handleApplyInAppUpdate = async (release) => {
+		if (!release.otaBundleAsset) return;
+		setError(null);
+		setStatusMessage(null);
+		setApplyingReleaseId(release.id);
+		try {
+			await applyInAppOtaUpdate(release.otaBundleAsset.downloadUrl, release.version);
+			setStatusMessage(`Applied v${release.version} inside the app. Reloading...`);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Failed to apply in-app update.";
+			setError(msg);
+			setApplyingReleaseId(null);
+		}
+	};
+	const handleResetBuiltIn = async () => {
+		setError(null);
+		try {
+			await resetOtaToBuiltIn();
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Could not revert to APK built-in bundle.";
+			setError(msg);
+		}
+	};
 	const handleCheckUpdates = async (targetInput) => {
 		setError(null);
 		setStatusMessage(null);
@@ -14268,6 +14818,13 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		setRepoInput(slug);
 		setIsLoading(true);
 		try {
+			if (!isAndroid) {
+				if (await checkWebAppUpdate()) {
+					setStatusMessage("A newer web version is ready—reloading...");
+					window.setTimeout(() => window.location.reload(), 600);
+					return;
+				}
+			}
 			const list = await fetchGitHubReleases(slug);
 			setReleases(list);
 			setLastChecked(Date.now());
@@ -14282,8 +14839,10 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				else setStatusMessage(`Connected to ${slug}, but no published releases were found yet.`);
 			} else {
 				const latest = list[0];
-				if (compareVersions(latest.version, "1.0.0") > 0) setStatusMessage(`New version ${latest.tagName} is available to download.`);
-				else setStatusMessage(`You are on the latest version (v${APP_VERSION}).`);
+				if (compareVersions(latest.version, "1.0.0") > 0) {
+					if (isAndroid && latest.otaBundleAsset) setStatusMessage(`New version ${latest.tagName} is ready to update inside CueTile—no APK download needed.`);
+					else setStatusMessage(`New version ${latest.tagName} is available.`);
+				} else setStatusMessage(`You are on the latest version (v${APP_VERSION}).`);
 			}
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Unable to reach GitHub right now.";
@@ -14319,23 +14878,42 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 					children: "Updates & Changelog"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "font-mono tabular-nums font-medium text-slate-800",
-						children: ["Installed: v", APP_VERSION]
-					}), lastChecked && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						"aria-hidden": "true",
-						className: "text-slate-300",
-						children: "·"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Checked ", new Date(lastChecked).toLocaleString(void 0, {
-						dateStyle: "short",
-						timeStyle: "short"
-					})] })] })]
-				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: handleBackupJson,
-					disabled: items.length === 0,
-					className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Backup Q&A JSON" })]
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "font-mono tabular-nums font-medium text-slate-800",
+							children: ["Installed: v", APP_VERSION]
+						}),
+						nativeStatus?.otaActive && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: "text-slate-300",
+							children: "·"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "text-emerald-700 font-medium",
+							children: ["In-app updated", nativeStatus.nativeVersionName ? ` (base v${nativeStatus.nativeVersionName})` : ""]
+						})] }),
+						lastChecked && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: "text-slate-300",
+							children: "·"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Checked ", new Date(lastChecked).toLocaleString(void 0, {
+							dateStyle: "short",
+							timeStyle: "short"
+						})] })] })
+					]
+				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [nativeStatus?.otaActive && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleResetBuiltIn,
+						className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset Built-In" })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleBackupJson,
+						disabled: items.length === 0,
+						className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Backup Q&A JSON" })]
+					})]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14345,10 +14923,10 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 							className: "font-semibold text-slate-900",
-							children: "Update without losing data:"
+							children: "Update inside the app without losing data:"
 						}),
 						" ",
-						"Download the newer APK and install it directly over your existing CueTile app (do not uninstall). All your Q&A cards, mastery counts, and settings stay intact."
+						isAndroid ? "Tap Update In-App on any release below to apply new features and UI updates directly inside CueTile—no APK download or reinstall needed. Your Q&A cards stay intact offline." : "Inside the Android app, tap Update In-App on a release to apply updates automatically without downloading a new APK. Your Q&A cards and progress stay intact offline."
 					]
 				})]
 			}),
@@ -14578,9 +15156,15 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 											className: "text-base font-semibold text-slate-900",
 											children: release.name
 										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-center gap-2 shrink-0",
-										children: releaseApk ? /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										children: [isAndroid && release.otaBundleAsset ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => handleApplyInAppUpdate(release),
+											disabled: applyingReleaseId !== null,
+											className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
+											children: [applyingReleaseId === release.id ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [applyingReleaseId === release.id ? "Applying Update..." : isInstalled ? "Re-apply In-App" : "Update In-App", release.otaBundleAsset.size > 0 ? ` (${formatBytes(release.otaBundleAsset.size)})` : ""] })]
+										}) : releaseApk ? /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: releaseApk.downloadUrl,
 											download: releaseApk.name,
 											className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
@@ -14591,7 +15175,12 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 											rel: "noopener noreferrer",
 											className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "View Release" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-										})
+										}), isAndroid && release.otaBundleAsset && releaseApk && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+											href: releaseApk.downloadUrl,
+											download: releaseApk.name,
+											className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "APK" })]
+										})]
 									})]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {

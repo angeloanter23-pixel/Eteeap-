@@ -1,3 +1,5 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
 export const APP_VERSION: string =
   typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.0';
 
@@ -23,12 +25,72 @@ export interface GitHubRelease {
   htmlUrl: string;
   prerelease: boolean;
   assets: ReleaseAsset[];
+  otaBundleAsset?: ReleaseAsset | null;
 }
 
 export interface CachedReleasesPayload {
   repo: string;
   fetchedAt: number;
   releases: GitHubRelease[];
+}
+
+export interface NativeUpdaterStatus {
+  isNativeAndroid: boolean;
+  otaActive: boolean;
+  otaVersion: string | null;
+  nativeVersionName: string;
+  serverBasePath: string;
+}
+
+interface InAppUpdaterPlugin {
+  getStatus(): Promise<NativeUpdaterStatus>;
+  applyZipUpdate(options: { url: string; version: string }): Promise<{ updated: boolean; version: string; path: string }>;
+  resetToBuiltIn(): Promise<{ reset: boolean }>;
+}
+
+const InAppUpdater = registerPlugin<InAppUpdaterPlugin>('InAppUpdater');
+
+export function isNativeAndroidApp(): boolean {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+}
+
+export async function getNativeUpdaterStatus(): Promise<NativeUpdaterStatus | null> {
+  if (!isNativeAndroidApp()) return null;
+  try {
+    return await InAppUpdater.getStatus();
+  } catch {
+    return null;
+  }
+}
+
+export async function applyInAppOtaUpdate(url: string, version: string): Promise<void> {
+  if (!isNativeAndroidApp()) {
+    throw new Error('In-app bundle updates run inside the installed CueTile Android app.');
+  }
+  await InAppUpdater.applyZipUpdate({ url, version });
+}
+
+export async function resetOtaToBuiltIn(): Promise<void> {
+  if (!isNativeAndroidApp()) return;
+  await InAppUpdater.resetToBuiltIn();
+}
+
+export async function checkWebAppUpdate(): Promise<boolean> {
+  if (isNativeAndroidApp() || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return false;
+  }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return false;
+    await reg.update();
+    if (reg.waiting) {
+      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export function normalizeRepoSlug(raw: string): string | null {
@@ -248,23 +310,38 @@ export async function fetchGitHubReleases(repoSlug: string): Promise<GitHubRelea
 
   const releases: GitHubRelease[] = data
     .filter((r) => !r.draft)
-    .map((r) => ({
-      id: r.id,
-      tagName: r.tag_name,
-      version: r.tag_name.replace(/^v/i, ''),
-      name: r.name?.trim() || r.tag_name,
-      body: (r.body || '').trim(),
-      publishedAt: r.published_at || r.created_at || '',
-      htmlUrl: r.html_url,
-      prerelease: Boolean(r.prerelease),
-      assets: (r.assets || [])
-        .filter((a) => a.name.toLowerCase().endsWith('.apk'))
-        .map((a) => ({
-          name: a.name,
-          size: a.size,
-          downloadUrl: a.browser_download_url,
-        })),
-    }));
+    .map((r) => {
+      const allAssets = r.assets || [];
+      const zipAsset =
+        allAssets.find((a) => a.name.toLowerCase() === 'cuetile-web-bundle.zip') ||
+        allAssets.find((a) => a.name.toLowerCase().endsWith('.zip')) ||
+        null;
+
+      return {
+        id: r.id,
+        tagName: r.tag_name,
+        version: r.tag_name.replace(/^v/i, ''),
+        name: r.name?.trim() || r.tag_name,
+        body: (r.body || '').trim(),
+        publishedAt: r.published_at || r.created_at || '',
+        htmlUrl: r.html_url,
+        prerelease: Boolean(r.prerelease),
+        otaBundleAsset: zipAsset
+          ? {
+              name: zipAsset.name,
+              size: zipAsset.size,
+              downloadUrl: zipAsset.browser_download_url,
+            }
+          : null,
+        assets: allAssets
+          .filter((a) => a.name.toLowerCase().endsWith('.apk'))
+          .map((a) => ({
+            name: a.name,
+            size: a.size,
+            downloadUrl: a.browser_download_url,
+          })),
+      };
+    });
 
   saveCachedReleases({
     repo: repoSlug,

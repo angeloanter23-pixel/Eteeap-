@@ -68,6 +68,12 @@ jobs:
           npm run lint
           npm run build
 
+      - name: Package in-app OTA web bundle
+        run: |
+          mkdir -p ota-output
+          python3 -c "import shutil; shutil.make_archive('ota-output/CueTile-web-bundle', 'zip', 'dist')"
+          ls -lh ota-output
+
       - name: Sync Capacitor Android assets
         run: |
           if [ ! -d "android" ]; then
@@ -97,11 +103,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: CueTile-APK
-          path: apk-output/*.apk
+          path: |
+            apk-output/*.apk
+            ota-output/*.zip
           if-no-files-found: error
           retention-days: 30
 
-      - name: Attach APK assets to GitHub Release
+      - name: Attach APK & in-app update assets to GitHub Release
         if: >-
           (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))) ||
           (github.event_name == 'workflow_dispatch' && inputs.publish_release != false)
@@ -113,5 +121,6 @@ jobs:
           generate_release_notes: true
           make_latest: "true"
           files: |
+            ota-output/CueTile-web-bundle.zip
             apk-output/CueTile-offline-release.apk
             apk-output/CueTile-offline-debug.apk

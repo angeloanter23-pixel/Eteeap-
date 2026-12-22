@@ -69,6 +69,15 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
     }
   }, [editingItem, initialTab, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const wordTileCount = useMemo(() => tokenizeAnswer(answer, 'word').length, [answer]);
   const phraseTileCount = useMemo(() => tokenizeAnswer(answer, 'phrase').length, [answer]);
   const parsedBulkPreview = useMemo(() => parseBulkQA(bulkText, bulkCategory), [bulkText, bulkCategory]);
@@ -113,6 +122,9 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="qa-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-white border border-slate-200/80 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
         {/* Header */}

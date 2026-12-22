@@ -1,5 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Pencil, Play, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
+import {
+  Check,
+  Download,
+  Pencil,
+  Play,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { QACategory, QAItem } from '../types/interview';
 import { tokenizeAnswer } from '../utils/tokenizer';
 
@@ -35,7 +45,8 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | QACategory>('All');
-  const [importError, setImportError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -58,10 +69,11 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
     a.download = `cuetile-interview-deck-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    setFeedback({ type: 'success', text: `Exported ${items.length} cards to JSON.` });
   };
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImportError(null);
+    setFeedback(null);
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -70,7 +82,7 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!Array.isArray(parsed)) {
-          setImportError('Expected a JSON array of Q&A items.');
+          setFeedback({ type: 'error', text: 'Expected a JSON array of Q&A items.' });
           return;
         }
         const valid: QAItem[] = parsed
@@ -79,7 +91,10 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
             id: typeof entry.id === 'string' ? entry.id : `import-${Date.now()}-${idx}`,
             question: entry.question.trim(),
             answer: entry.answer.trim(),
-            category: CATEGORIES.includes(entry.category) && entry.category !== 'All' ? entry.category : 'Custom',
+            category:
+              CATEGORIES.includes(entry.category) && entry.category !== 'All'
+                ? entry.category
+                : 'Custom',
             notes: typeof entry.notes === 'string' ? entry.notes.trim() : undefined,
             masteryCount: typeof entry.masteryCount === 'number' ? entry.masteryCount : 0,
             attempts: typeof entry.attempts === 'number' ? entry.attempts : 0,
@@ -87,16 +102,26 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           }));
 
         if (valid.length === 0) {
-          setImportError('No valid Q&A entries found in this JSON file.');
+          setFeedback({ type: 'error', text: 'No valid Q&A entries found in this JSON file.' });
           return;
         }
         onImportItems(valid);
+        setFeedback({ type: 'success', text: `Imported ${valid.length} cards from JSON.` });
       } catch {
-        setImportError('Could not read file. Make sure it is valid JSON.');
+        setFeedback({ type: 'error', text: 'Could not read file. Make sure it is valid JSON.' });
       }
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleDeleteClick = (id: string) => {
+    if (pendingDeleteId === id) {
+      onDeleteItem(id);
+      setPendingDeleteId(null);
+    } else {
+      setPendingDeleteId(id);
+    }
   };
 
   return (
@@ -131,27 +156,43 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
         </div>
       </div>
 
-      {/* Underline Filter Tabs & Quiet Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-3">
-        <div className="flex items-center gap-5 overflow-x-auto">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setSelectedCategory(category)}
-              className={`pb-2 -mb-[13px] border-b-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                selectedCategory === category
-                  ? 'border-slate-900 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+      {/* Underline Filter Tabs (unclipped) & Quiet Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80">
+        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar">
+          {CATEGORIES.map((category) => {
+            const count =
+              category === 'All'
+                ? items.length
+                : items.filter((i) => i.category === category).length;
+            const isActive = selectedCategory === category;
+
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setPendingDeleteId(null);
+                }}
+                className={`py-2.5 border-b-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+                  isActive
+                    ? 'border-slate-900 text-slate-900'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <span>{category}</span>
+                {count > 0 && (
+                  <span className={`font-mono tabular-nums text-[11px] ${isActive ? 'text-slate-500' : 'text-slate-400'}`}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="relative w-full md:w-60">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full md:w-60 pb-2.5 md:pb-1.5">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-[13px] md:top-[11px] pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
@@ -162,9 +203,25 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
         </div>
       </div>
 
-      {importError && (
-        <div className="mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
-          {importError}
+      {feedback && (
+        <div
+          className={`mt-4 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+            feedback.type === 'error'
+              ? 'bg-rose-50 border-rose-200 text-rose-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            {feedback.type === 'success' && <Check className="w-3.5 h-3.5 shrink-0" />}
+            {feedback.text}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="text-xs underline underline-offset-2 opacity-75 hover:opacity-100"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -188,6 +245,8 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
         ) : (
           filteredItems.map((item) => {
             const wordCount = tokenizeAnswer(item.answer, 'word').length;
+            const isConfirmingDelete = pendingDeleteId === item.id;
+
             return (
               <div
                 key={item.id}
@@ -225,14 +284,33 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
                     <Pencil className="w-3.5 h-3.5" />
                     <span>Edit</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteItem(item.id)}
-                    aria-label="Delete question"
-                    className="btn-3d-secondary p-2 rounded-xl text-rose-600 hover:bg-rose-50 hover:border-rose-300"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {isConfirmingDelete ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClick(item.id)}
+                        className="btn-3d-danger px-2.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteId(null)}
+                        className="px-2 py-2 text-xs font-medium text-slate-500 hover:text-slate-900"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteClick(item.id)}
+                      aria-label="Delete question"
+                      className="btn-3d-secondary p-2 rounded-xl text-rose-600 hover:bg-rose-50 hover:border-rose-300"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -260,7 +338,10 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
 
         <button
           type="button"
-          onClick={onResetStarterDeck}
+          onClick={() => {
+            onResetStarterDeck();
+            setFeedback({ type: 'success', text: 'Starter cards checked and restored.' });
+          }}
           className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />

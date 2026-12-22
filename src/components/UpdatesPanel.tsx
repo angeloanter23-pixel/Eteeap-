@@ -147,7 +147,13 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
 
   useEffect(() => {
     const saved = getSavedRepoSlug();
-    if (saved && navigator.onLine) {
+    const cached = loadCachedReleases();
+    const isFresh =
+      cached &&
+      cached.repo === saved &&
+      Date.now() - cached.fetchedAt < 5 * 60 * 1000;
+
+    if (saved && navigator.onLine && !isFresh) {
       handleCheckUpdates(saved);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -344,7 +350,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                         <a
                           href={release.htmlUrl}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
                         >
                           <span>View Release</span>

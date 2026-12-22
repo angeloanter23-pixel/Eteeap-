@@ -14345,11 +14345,32 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 						]
 					})]
 				}), releases.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "py-12 text-center text-sm text-slate-500",
+					className: "py-10 px-4 text-center space-y-3 bg-white border border-slate-200/70 rounded-2xl",
 					children: [
-						"Enter your GitHub repository above and click ",
-						/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Check Updates" }),
-						" to load APKs and changelogs."
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-medium text-slate-900",
+							children: normalizeRepoSlug(repoInput) ? "No published releases found yet" : "Connect your GitHub repository"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-slate-500 max-w-md mx-auto leading-relaxed",
+							children: normalizeRepoSlug(repoInput) ? "Push to main (or run the Build Offline Android APK workflow in GitHub Actions) to publish a release with APK assets and a changelog." : "Enter your GitHub repository above and click Check Updates to load APKs and changelogs."
+						}),
+						normalizeRepoSlug(repoInput) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "pt-2 flex flex-wrap items-center justify-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+								href: `https://github.com/${normalizeRepoSlug(repoInput)}/actions`,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Actions" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+								href: `https://github.com/${normalizeRepoSlug(repoInput)}/releases`,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Releases" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+							})]
+						})
 					]
 				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "divide-y divide-slate-200/80",

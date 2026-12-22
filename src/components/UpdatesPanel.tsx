@@ -282,8 +282,39 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         </div>
 
         {releases.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
-            Enter your GitHub repository above and click <strong>Check Updates</strong> to load APKs and changelogs.
+          <div className="py-10 px-4 text-center space-y-3 bg-white border border-slate-200/70 rounded-2xl">
+            <p className="text-sm font-medium text-slate-900">
+              {normalizeRepoSlug(repoInput)
+                ? 'No published releases found yet'
+                : 'Connect your GitHub repository'}
+            </p>
+            <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+              {normalizeRepoSlug(repoInput)
+                ? 'Push to main (or run the Build Offline Android APK workflow in GitHub Actions) to publish a release with APK assets and a changelog.'
+                : 'Enter your GitHub repository above and click Check Updates to load APKs and changelogs.'}
+            </p>
+            {normalizeRepoSlug(repoInput) && (
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                <a
+                  href={`https://github.com/${normalizeRepoSlug(repoInput)}/actions`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl"
+                >
+                  <span>Open Actions</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={`https://github.com/${normalizeRepoSlug(repoInput)}/releases`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl"
+                >
+                  <span>Open Releases</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            )}
           </div>
         ) : (
           <div className="divide-y divide-slate-200/80">

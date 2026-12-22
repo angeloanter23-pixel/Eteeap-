@@ -58,3 +58,23 @@ export function playErrorSound(muted: boolean) {
   playTone(260, 0.14, 'triangle', 0.05, 0);
   playTone(215, 0.18, 'triangle', 0.05, 0.09);
 }
+
+export function playWoodPickupSound(muted: boolean) {
+  if (muted) return;
+  playTone(340, 0.055, 'triangle', 0.04, 0);
+  playTone(620, 0.035, 'sine', 0.02, 0.006);
+}
+
+export function playWoodPlaceSound(muted: boolean) {
+  if (muted) return;
+  playTone(195, 0.06, 'triangle', 0.065, 0);
+  playTone(140, 0.05, 'sine', 0.045, 0.012);
+}
+
+export function playBingoSound(muted: boolean) {
+  if (muted) return;
+  playTone(523.25, 0.14, 'sine', 0.06, 0);
+  playTone(659.25, 0.14, 'sine', 0.06, 0.08);
+  playTone(783.99, 0.16, 'sine', 0.065, 0.16);
+  playTone(1046.5, 0.3, 'sine', 0.075, 0.24);
+}

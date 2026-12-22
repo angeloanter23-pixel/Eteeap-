@@ -1,7 +1,7 @@
 import React from 'react';
 import { Menu } from 'lucide-react';
 
-export type ActiveView = 'practice' | 'deck' | 'updates';
+export type ActiveView = 'practice' | 'deck' | 'scrabble' | 'updates';
 
 interface TopBarProps {
   activeView: ActiveView;

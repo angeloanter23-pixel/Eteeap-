@@ -11990,6 +11990,46 @@ var FileUp = createLucideIcon("file-up", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Gamepad2 = createLucideIcon("gamepad-2", [
+	["line", {
+		x1: "6",
+		x2: "10",
+		y1: "11",
+		y2: "11",
+		key: "1gktln"
+	}],
+	["line", {
+		x1: "8",
+		x2: "8",
+		y1: "9",
+		y2: "13",
+		key: "qnk9ow"
+	}],
+	["line", {
+		x1: "15",
+		x2: "15.01",
+		y1: "12",
+		y2: "12",
+		key: "krot7o"
+	}],
+	["line", {
+		x1: "18",
+		x2: "18.01",
+		y1: "10",
+		y2: "10",
+		key: "1lcuu1"
+	}],
+	["path", {
+		d: "M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z",
+		key: "mfqc10"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Layers = createLucideIcon("layers", [
 	["path", {
 		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
@@ -12372,10 +12412,12 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// src/components/TopBar.tsx
-var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+// node_modules/react/jsx-runtime.js
+var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
-})))();
+}));
+// src/components/TopBar.tsx
+var import_jsx_runtime = require_jsx_runtime();
 var TopBar = ({ hasUpdateAvailable, onOpenDrawer, onNavigate, onOpenAddModal }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("header", {
 		className: "sticky top-0 z-30 bg-[#fafafa]/90 backdrop-blur-md border-b border-slate-200/80",
@@ -13222,6 +13264,24 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 								})
 							]
 						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5 pt-2 border-t border-slate-200/70",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "px-3 text-[11px] font-semibold text-slate-400",
+								children: "Games"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => goTo("scrabble"),
+								className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "scrabble" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Gamepad2, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Scrabble" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `text-xs ${activeView === "scrabble" ? "text-slate-300" : "text-slate-400"}`,
+									children: "Offline"
+								})]
+							})]
+						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "pt-2 border-t border-slate-200/70",
 							children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -13449,6 +13509,23 @@ function playErrorSound(muted) {
 	if (muted) return;
 	playTone(260, .14, "triangle", .05, 0);
 	playTone(215, .18, "triangle", .05, .09);
+}
+function playWoodPickupSound(muted) {
+	if (muted) return;
+	playTone(340, .055, "triangle", .04, 0);
+	playTone(620, .035, "sine", .02, .006);
+}
+function playWoodPlaceSound(muted) {
+	if (muted) return;
+	playTone(195, .06, "triangle", .065, 0);
+	playTone(140, .05, "sine", .045, .012);
+}
+function playBingoSound(muted) {
+	if (muted) return;
+	playTone(523.25, .14, "sine", .06, 0);
+	playTone(659.25, .14, "sine", .06, .08);
+	playTone(783.99, .16, "sine", .065, .16);
+	playTone(1046.5, .3, "sine", .075, .24);
 }
 // src/components/PracticeStage.tsx
 var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEditItem, onOpenAddModal, sessionStats }) => {
@@ -18805,6 +18882,7 @@ var PWAInstallBanner = () => {
 	})] });
 };
 // src/App.tsx
+var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-DrMrrIBe.js").then((m) => ({ default: m.ScrabbleGame })), []));
 var STORAGE_KEY = "cuetile.qaDeck.v1";
 function loadInitialDeck() {
 	if (typeof window === "undefined") return STARTER_DECK;
@@ -19024,6 +19102,13 @@ function App() {
 						onResetStarterDeck: handleResetStarterDeck,
 						onImportItems: handleImportItems
 					}),
+					activeView === "scrabble" && /* @__PURE__ */ import_jsx_runtime.jsx(import_react.Suspense, {
+						fallback: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "max-w-3xl mx-auto px-4 py-20 text-center text-sm text-slate-500",
+							children: "Loading Scrabble..."
+						}),
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ScrabbleGame, {})
+					}),
 					activeView === "updates" && /* @__PURE__ */ import_jsx_runtime.jsx(UpdatesPanel, {
 						items,
 						onReleasesUpdated: (list) => setLatestRelease(list[0] ?? null)
@@ -19046,3 +19131,4 @@ function App() {
 // src/main.tsx
 if (!(typeof window !== "undefined" && Boolean(window.Capacitor?.isNativePlatform?.())) && "serviceWorker" in navigator) registerSW({ immediate: true });
 import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));
+export { __toESM as _, playWoodPlaceSound as a, VolumeX as c, RotateCcw as d, LoaderCircle as f, require_react as g, __vitePreload as h, playWoodPickupSound as i, Volume2 as l, createLucideIcon as m, playErrorSound as n, require_jsx_runtime as o, Check as p, playSuccessSound as r, X as s, playBingoSound as t, Shuffle as u };

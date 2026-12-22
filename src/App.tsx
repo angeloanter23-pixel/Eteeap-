@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { STARTER_DECK } from './data/starterDeck';
 import { QACategory, QAItem, SessionStats } from './types/interview';
 import { ActiveView, TopBar } from './components/TopBar';
@@ -22,6 +22,10 @@ import {
   isNativeAndroidApp,
   loadCachedReleases,
 } from './utils/updates';
+
+const ScrabbleGame = lazy(() =>
+  import('./components/ScrabbleGame').then((m) => ({ default: m.ScrabbleGame }))
+);
 
 const STORAGE_KEY = 'cuetile.qaDeck.v1';
 
@@ -330,6 +334,18 @@ export default function App() {
             onResetStarterDeck={handleResetStarterDeck}
             onImportItems={handleImportItems}
           />
+        )}
+
+        {activeView === 'scrabble' && (
+          <Suspense
+            fallback={
+              <div className="max-w-3xl mx-auto px-4 py-20 text-center text-sm text-slate-500">
+                Loading Scrabble...
+              </div>
+            }
+          >
+            <ScrabbleGame />
+          </Suspense>
         )}
 
         {activeView === 'updates' && (

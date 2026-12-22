@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   FileText,
   FileUp,
+  Gamepad2,
   Layers,
   Play,
   Plus,
@@ -155,6 +156,34 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
               </span>
               <span className={`text-xs font-mono tabular-nums ${activeView === 'deck' ? 'text-slate-300' : 'text-slate-400'}`}>
                 {itemCount}
+              </span>
+            </button>
+          </div>
+
+          {/* Games */}
+          <div className="space-y-1.5 pt-2 border-t border-slate-200/70">
+            <p className="px-3 text-[11px] font-semibold text-slate-400">
+              Games
+            </p>
+            <button
+              type="button"
+              onClick={() => goTo('scrabble')}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                activeView === 'scrabble'
+                  ? 'bg-slate-900 text-white font-semibold'
+                  : 'text-slate-700 hover:bg-slate-200/60 font-medium'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Gamepad2 className="w-4 h-4" />
+                <span>Scrabble</span>
+              </span>
+              <span
+                className={`text-xs ${
+                  activeView === 'scrabble' ? 'text-slate-300' : 'text-slate-400'
+                }`}
+              >
+                Offline
               </span>
             </button>
           </div>

@@ -11864,6 +11864,21 @@ var CircleCheck = createLucideIcon("circle-check", [["circle", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Clock = createLucideIcon("clock", [["path", {
+	d: "M12 6v6l4 2",
+	key: "mmk7yg"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Download = createLucideIcon("download", [
 	["path", {
 		d: "M12 15V3",
@@ -12417,6 +12432,40 @@ function formatBytes(bytes) {
 	if (!Number.isFinite(bytes) || bytes <= 0) return "";
 	if (bytes < 1048576) return `${(bytes / 1024).toFixed(0)} KB`;
 	return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+async function fetchRepoDiagnostics(repoSlug) {
+	const headers = { Accept: "application/vnd.github+json" };
+	try {
+		const [repoRes, runsRes, tagsRes] = await Promise.all([
+			fetch(`https://api.github.com/repos/${repoSlug}`, { headers }),
+			fetch(`https://api.github.com/repos/${repoSlug}/actions/runs?per_page=5`, { headers }),
+			fetch(`https://api.github.com/repos/${repoSlug}/tags?per_page=5`, { headers })
+		]);
+		if (!repoRes.ok) return null;
+		const repoData = await repoRes.json();
+		let recentRuns = [];
+		if (runsRes.ok) recentRuns = ((await runsRes.json()).workflow_runs || []).map((run) => ({
+			id: run.id,
+			name: run.name || "Workflow",
+			runNumber: run.run_number,
+			status: run.status || "unknown",
+			conclusion: run.conclusion ?? null,
+			branch: run.head_branch || "",
+			event: run.event || "",
+			createdAt: run.created_at || "",
+			htmlUrl: run.html_url
+		}));
+		let tagNames = [];
+		if (tagsRes.ok) tagNames = (await tagsRes.json()).map((t) => t.name);
+		return {
+			defaultBranch: repoData.default_branch || "main",
+			htmlUrl: repoData.html_url || `https://github.com/${repoSlug}`,
+			recentRuns,
+			tagNames
+		};
+	} catch {
+		return null;
+	}
 }
 async function fetchGitHubReleases(repoSlug) {
 	const url = `https://api.github.com/repos/${repoSlug}/releases?per_page=20`;
@@ -14201,6 +14250,7 @@ function formatDate(iso) {
 var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 	const [repoInput, setRepoInput] = import_react.useState(() => getSavedRepoSlug());
 	const [releases, setReleases] = import_react.useState(() => loadCachedReleases()?.releases ?? []);
+	const [diagnostics, setDiagnostics] = import_react.useState(null);
 	const [lastChecked, setLastChecked] = import_react.useState(() => loadCachedReleases()?.fetchedAt ?? null);
 	const [isLoading, setIsLoading] = import_react.useState(false);
 	const [error, setError] = import_react.useState(null);
@@ -14208,6 +14258,7 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 	const handleCheckUpdates = async (targetInput) => {
 		setError(null);
 		setStatusMessage(null);
+		setDiagnostics(null);
 		const slug = normalizeRepoSlug(targetInput ?? repoInput);
 		if (!slug) {
 			setError("Enter a valid GitHub repository like owner/repo or a github.com URL.");
@@ -14221,8 +14272,15 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 			setReleases(list);
 			setLastChecked(Date.now());
 			onReleasesUpdated(list);
-			if (list.length === 0) setStatusMessage("Connected to GitHub, but no published releases were found yet.");
-			else {
+			if (list.length === 0) {
+				const diag = await fetchRepoDiagnostics(slug);
+				setDiagnostics(diag);
+				const latestRun = diag?.recentRuns[0];
+				if (latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued")) setStatusMessage(`GitHub build #${latestRun.runNumber} is currently ${latestRun.status.replace("_", " ")} on ${latestRun.branch || diag?.defaultBranch}.`);
+				else if (latestRun && latestRun.conclusion === "failure") setStatusMessage(`Latest GitHub Actions run #${latestRun.runNumber} failed. Open the run log to check the build error.`);
+				else if (latestRun && latestRun.conclusion === "success") setStatusMessage(`Connected to ${slug}, and workflow #${latestRun.runNumber} finished, but no GitHub Release was published by that run yet.`);
+				else setStatusMessage(`Connected to ${slug}, but no published releases were found yet.`);
+			} else {
 				const latest = list[0];
 				if (compareVersions(latest.version, "1.0.0") > 0) setStatusMessage(`New version ${latest.tagName} is available to download.`);
 				else setStatusMessage(`You are on the latest version (v${APP_VERSION}).`);
@@ -14237,7 +14295,7 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 	import_react.useEffect(() => {
 		const saved = getSavedRepoSlug();
 		const cached = loadCachedReleases();
-		const isFresh = cached && cached.repo === saved && Date.now() - cached.fetchedAt < 3e5;
+		const isFresh = cached && cached.repo === saved && cached.releases.length > 0 && Date.now() - cached.fetchedAt < 3e5;
 		if (saved && navigator.onLine && !isFresh) handleCheckUpdates(saved);
 	}, []);
 	const handleBackupJson = () => {
@@ -14325,10 +14383,16 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				className: "px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800",
 				children: error
 			}),
-			statusMessage && !error && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: `flex items-center gap-2 px-4 py-3 rounded-xl border text-xs font-medium ${hasNewerVersion ? "bg-blue-50 border-blue-200 text-blue-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"}`,
-				children: [hasNewerVersion ? /* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-4 h-4 text-blue-600 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusMessage })]
-			}),
+			statusMessage && !error && (() => {
+				const latestRun = diagnostics?.recentRuns[0];
+				const isBuildFailed = releases.length === 0 && latestRun?.conclusion === "failure";
+				const isBuildRunning = releases.length === 0 && (latestRun?.status === "in_progress" || latestRun?.status === "queued");
+				const isNoReleasesYet = releases.length === 0 && !isBuildFailed && !isBuildRunning;
+				return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: `flex items-center gap-2 px-4 py-3 rounded-xl border text-xs font-medium ${isBuildFailed ? "bg-rose-50 border-rose-200 text-rose-900" : hasNewerVersion || isBuildRunning ? "bg-blue-50 border-blue-200 text-blue-900" : isNoReleasesYet ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"}`,
+					children: [isBuildFailed ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-rose-600 shrink-0" }) : isBuildRunning ? /* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-4 h-4 text-blue-600 shrink-0" }) : hasNewerVersion ? /* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-4 h-4 text-blue-600 shrink-0" }) : isNoReleasesYet ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-amber-600 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusMessage })]
+				});
+			})(),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "space-y-3",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14344,35 +14408,122 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 							releases.length === 1 ? "release" : "releases"
 						]
 					})]
-				}), releases.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "py-10 px-4 text-center space-y-3 bg-white border border-slate-200/70 rounded-2xl",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm font-medium text-slate-900",
-							children: normalizeRepoSlug(repoInput) ? "No published releases found yet" : "Connect your GitHub repository"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-slate-500 max-w-md mx-auto leading-relaxed",
-							children: normalizeRepoSlug(repoInput) ? "Push to main (or run the Build Offline Android APK workflow in GitHub Actions) to publish a release with APK assets and a changelog." : "Enter your GitHub repository above and click Check Updates to load APKs and changelogs."
-						}),
-						normalizeRepoSlug(repoInput) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "pt-2 flex flex-wrap items-center justify-center gap-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-								href: `https://github.com/${normalizeRepoSlug(repoInput)}/actions`,
-								target: "_blank",
-								rel: "noopener noreferrer",
-								className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Actions" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-								href: `https://github.com/${normalizeRepoSlug(repoInput)}/releases`,
-								target: "_blank",
-								rel: "noopener noreferrer",
-								className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Releases" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-							})]
-						})
-					]
-				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				}), releases.length === 0 ? (() => {
+					const slug = normalizeRepoSlug(repoInput);
+					const latestRun = diagnostics?.recentRuns[0];
+					const nonStandardBranch = diagnostics && diagnostics.defaultBranch !== "main" && diagnostics.defaultBranch !== "master";
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "py-8 px-5 bg-white border border-slate-200/70 rounded-2xl space-y-5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-center space-y-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm font-semibold text-slate-900",
+										children: slug ? "No published releases found yet" : "Connect your GitHub repository"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-slate-500 max-w-lg mx-auto leading-relaxed",
+										children: !slug ? "Enter your GitHub repository above and click Check Updates to load APKs and changelogs." : latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued") ? `GitHub Actions run #${latestRun.runNumber} is building your APK right now. Click Check Updates again once it finishes.` : latestRun && latestRun.conclusion === "failure" ? `Your latest GitHub Actions run (#${latestRun.runNumber}) failed, so no release was published. Open the run below to inspect the error.` : latestRun && latestRun.conclusion === "success" ? "Your repository has workflow runs, but none published a GitHub Release yet. Make sure you pushed the latest changes (including .github/workflows/build-apk.yml) to GitHub and ran Build Offline Android APK." : `Push this project from AI Studio to GitHub (${diagnostics?.defaultBranch || "main"} branch) so GitHub Actions builds the APK and publishes your first Release.`
+									}),
+									nonStandardBranch && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-amber-700 max-w-lg mx-auto",
+										children: [
+											"Default branch is ",
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-mono font-semibold",
+												children: diagnostics.defaultBranch
+											}),
+											". Open Actions and click Run workflow on this branch to publish a release."
+										]
+									})
+								]
+							}),
+							slug && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-center gap-2.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: `https://github.com/${slug}/actions/workflows/build-apk.yml`,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Build Workflow" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: `https://github.com/${slug}/actions`,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "All Actions" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: `https://github.com/${slug}/releases`,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Releases Page" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+									})
+								]
+							}),
+							diagnostics && diagnostics.recentRuns.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pt-4 border-t border-slate-100 space-y-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs font-medium text-slate-500",
+									children: "Recent GitHub Actions Builds"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "divide-y divide-slate-100",
+									children: diagnostics.recentRuns.slice(0, 3).map((run) => {
+										const stateLabel = run.status === "completed" ? run.conclusion || "completed" : run.status.replace("_", " ");
+										const stateColor = run.conclusion === "success" ? "text-emerald-700" : run.conclusion === "failure" ? "text-rose-700" : "text-blue-700";
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "py-2.5 flex items-center justify-between gap-3 text-xs",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+													className: "font-medium text-slate-800 truncate",
+													children: [
+														"#",
+														run.runNumber,
+														" ",
+														run.name
+													]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center gap-1.5 text-slate-500 mt-0.5",
+													children: [
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: `font-medium capitalize ${stateColor}`,
+															children: stateLabel
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															"aria-hidden": "true",
+															className: "text-slate-300",
+															children: "·"
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "font-mono",
+															children: run.branch || "main"
+														}),
+														run.createdAt && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															"aria-hidden": "true",
+															className: "text-slate-300",
+															children: "·"
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatDate(run.createdAt) })] })
+													]
+												})]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+												href: run.htmlUrl,
+												target: "_blank",
+												rel: "noopener noreferrer",
+												className: "inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium shrink-0",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "View Run" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" })]
+											})]
+										}, run.id);
+									})
+								})]
+							})
+						]
+					});
+				})() : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "divide-y divide-slate-200/80",
 					children: releases.map((release, idx) => {
 						const cmp = compareVersions(release.version, APP_VERSION);

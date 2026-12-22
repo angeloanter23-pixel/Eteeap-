@@ -128,6 +128,89 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export interface WorkflowRunSummary {
+  id: number;
+  name: string;
+  runNumber: number;
+  status: string;
+  conclusion: string | null;
+  branch: string;
+  event: string;
+  createdAt: string;
+  htmlUrl: string;
+}
+
+export interface RepoDiagnostics {
+  defaultBranch: string;
+  htmlUrl: string;
+  recentRuns: WorkflowRunSummary[];
+  tagNames: string[];
+}
+
+export async function fetchRepoDiagnostics(repoSlug: string): Promise<RepoDiagnostics | null> {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+  };
+
+  try {
+    const [repoRes, runsRes, tagsRes] = await Promise.all([
+      fetch(`https://api.github.com/repos/${repoSlug}`, { headers }),
+      fetch(`https://api.github.com/repos/${repoSlug}/actions/runs?per_page=5`, { headers }),
+      fetch(`https://api.github.com/repos/${repoSlug}/tags?per_page=5`, { headers }),
+    ]);
+
+    if (!repoRes.ok) return null;
+
+    const repoData = (await repoRes.json()) as {
+      default_branch?: string;
+      html_url?: string;
+    };
+
+    let recentRuns: WorkflowRunSummary[] = [];
+    if (runsRes.ok) {
+      const runsData = (await runsRes.json()) as {
+        workflow_runs?: Array<{
+          id: number;
+          name?: string;
+          run_number: number;
+          status?: string;
+          conclusion?: string | null;
+          head_branch?: string;
+          event?: string;
+          created_at?: string;
+          html_url: string;
+        }>;
+      };
+      recentRuns = (runsData.workflow_runs || []).map((run) => ({
+        id: run.id,
+        name: run.name || 'Workflow',
+        runNumber: run.run_number,
+        status: run.status || 'unknown',
+        conclusion: run.conclusion ?? null,
+        branch: run.head_branch || '',
+        event: run.event || '',
+        createdAt: run.created_at || '',
+        htmlUrl: run.html_url,
+      }));
+    }
+
+    let tagNames: string[] = [];
+    if (tagsRes.ok) {
+      const tagsData = (await tagsRes.json()) as Array<{ name: string }>;
+      tagNames = tagsData.map((t) => t.name);
+    }
+
+    return {
+      defaultBranch: repoData.default_branch || 'main',
+      htmlUrl: repoData.html_url || `https://github.com/${repoSlug}`,
+      recentRuns,
+      tagNames,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchGitHubReleases(repoSlug: string): Promise<GitHubRelease[]> {
   const url = `https://api.github.com/repos/${repoSlug}/releases?per_page=20`;
   const res = await fetch(url, {

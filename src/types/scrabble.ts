@@ -2,6 +2,8 @@ export type BonusType = 'TW' | 'DW' | 'TL' | 'DL' | 'ST' | null;
 
 export type ScrabbleDifficulty = 'easy' | 'medium' | 'hard';
 
+export type ScrabbleMode = 'pvb' | 'bvb';
+
 export type ScrabbleGameStatus = 'TITLE_MENU' | 'PLAYING' | 'GAME_OVER';
 
 export interface ScrabbleTile {
@@ -46,7 +48,9 @@ export interface ScrabbleMoveRecord {
 
 export interface ScrabbleSavedState {
   status: ScrabbleGameStatus;
+  mode?: ScrabbleMode;
   difficulty: ScrabbleDifficulty;
+  botDifficultyA?: ScrabbleDifficulty;
   board: BoardCell[][];
   bag: ScrabbleTile[];
   playerRack: ScrabbleTile[];

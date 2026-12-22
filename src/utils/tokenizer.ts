@@ -131,34 +131,86 @@ export function buildScrambledBank(
   };
 }
 
+export interface AnswerEvaluation {
+  isCorrect: boolean;
+  diffs: TokenDiff[];
+  placedStatuses: Array<'correct' | 'misplaced' | 'wrong'>;
+  matchedCount: number;
+  misplacedCount: number;
+  wrongCount: number;
+  accuracyPercent: number;
+}
+
 export function evaluateAnswer(
   placedTiles: WordTile[],
   targetTokens: string[],
   hardMode: boolean
-): { isCorrect: boolean; diffs: TokenDiff[]; matchedCount: number } {
+): AnswerEvaluation {
+  const comparable = (raw: string) =>
+    hardMode ? formatTileDisplay(raw, true) : raw.trim();
+
+  const expectedList = targetTokens.map(comparable);
+  const placedList = placedTiles.map((t) => comparable(t.text));
+
+  // Pass 1: exact positional matches (Green)
+  const placedStatuses: Array<'correct' | 'misplaced' | 'wrong'> = placedList.map(() => 'wrong');
+  const remainingExpected = new Map<string, number>();
+
+  for (let i = 0; i < expectedList.length; i++) {
+    const exp = expectedList[i];
+    if (i < placedList.length && placedList[i] === exp) {
+      placedStatuses[i] = 'correct';
+    } else {
+      remainingExpected.set(exp, (remainingExpected.get(exp) ?? 0) + 1);
+    }
+  }
+
+  // Pass 2: right word, wrong position (Blue)
+  for (let i = 0; i < placedList.length; i++) {
+    if (placedStatuses[i] === 'correct') continue;
+    const p = placedList[i];
+    const left = remainingExpected.get(p) ?? 0;
+    if (left > 0) {
+      placedStatuses[i] = 'misplaced';
+      remainingExpected.set(p, left - 1);
+    } else {
+      placedStatuses[i] = 'wrong';
+    }
+  }
+
   const diffs: TokenDiff[] = targetTokens.map((expected, idx) => {
     const placed = placedTiles[idx];
-    const placedComparable = placed
-      ? hardMode
-        ? formatTileDisplay(placed.text, true)
-        : placed.text.trim()
-      : null;
-    const expectedComparable = hardMode ? formatTileDisplay(expected, true) : expected.trim();
-    const isMatch = placedComparable !== null && placedComparable === expectedComparable;
-
+    const matchStatus = placed ? placedStatuses[idx] : 'wrong';
     return {
       index: idx,
       placedText: placed ? placed.displayText : null,
       expectedText: hardMode ? formatTileDisplay(expected, true) : expected,
-      isMatch,
+      isMatch: matchStatus === 'correct',
+      matchStatus,
     };
   });
 
-  const extraTiles = placedTiles.length !== targetTokens.length;
-  const matchedCount = diffs.filter((d) => d.isMatch).length;
-  const isCorrect = !extraTiles && matchedCount === targetTokens.length && targetTokens.length > 0;
+  const matchedCount = placedStatuses.filter((s) => s === 'correct').length;
+  const misplacedCount = placedStatuses.filter((s) => s === 'misplaced').length;
+  const wrongCount = placedStatuses.filter((s) => s === 'wrong').length;
+  const lengthMismatch = placedTiles.length !== targetTokens.length;
+  const isCorrect =
+    !lengthMismatch && matchedCount === targetTokens.length && targetTokens.length > 0;
 
-  return { isCorrect, diffs, matchedCount };
+  // Accuracy level: exact spot = 1.0, right word wrong spot = 0.5, wrong/missing = 0
+  const denom = Math.max(targetTokens.length, placedTiles.length, 1);
+  const rawScore = (matchedCount + misplacedCount * 0.5) / denom;
+  const accuracyPercent = isCorrect ? 100 : Math.min(99, Math.round(rawScore * 100));
+
+  return {
+    isCorrect,
+    diffs,
+    placedStatuses,
+    matchedCount,
+    misplacedCount,
+    wrongCount,
+    accuracyPercent,
+  };
 }
 
 /**

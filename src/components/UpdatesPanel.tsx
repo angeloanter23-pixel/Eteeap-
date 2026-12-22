@@ -25,10 +25,12 @@ import {
   fetchLiveAppMeta,
   fetchRepoDiagnostics,
   getAutoUpdateEnabled,
+  getEffectiveLocalBuildTime,
   getNativeUpdaterStatus,
   getSavedAppUrl,
   getSavedRepoSlug,
   isNativeAndroidApp,
+  isRemoteMetaNewer,
   loadCachedReleases,
   normalizeRepoSlug,
   resetOtaToBuiltIn,
@@ -138,14 +140,22 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
     setAutoUpdateEnabled(next);
   };
 
-  const handleApplyOtaUrl = async (url: string, version: string, tagId: string) => {
+  const handleApplyOtaUrl = async (
+    url: string,
+    version: string,
+    tagId: string,
+    builtAt?: number | null
+  ) => {
     setError(null);
     setStatusMessage(null);
     setApplyingId(tagId);
 
     try {
       if (isAndroid) {
-        await applyInAppOtaUpdate(url, version);
+        if (!url) {
+          throw new Error('No update bundle URL available yet. Enter your live app URL or a GitHub repo with a release zip.');
+        }
+        await applyInAppOtaUpdate(url, version, builtAt);
         setStatusMessage(`Updated to v${version}. Reloading...`);
       } else {
         await applyWebInAppUpdate();
@@ -172,6 +182,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
 
     const rawCandidate = (targetInput ?? repoInput).trim();
     const isUrlInput = /^https?:\/\//i.test(rawCandidate) && !/github\.com\//i.test(rawCandidate);
+    let effectiveAppUrl = appUrlInput;
 
     if (isUrlInput) {
       const normalizedUrl = saveAppUrl(rawCandidate);
@@ -179,6 +190,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         setError('Enter a valid owner/repo or https:// URL.');
         return;
       }
+      effectiveAppUrl = normalizedUrl;
       setAppUrlInput(normalizedUrl);
     }
 
@@ -190,7 +202,9 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
 
     if (slug) {
       saveRepoSlug(slug);
-      setRepoInput(slug);
+      if (!isUrlInput) {
+        setRepoInput(slug);
+      }
     }
 
     setIsLoading(true);
@@ -205,13 +219,17 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         }
       }
 
-      const [live, list] = await Promise.all([
-        fetchLiveAppMeta(isUrlInput ? appUrlInput : undefined),
+      const [live, list, freshNative] = await Promise.all([
+        fetchLiveAppMeta(effectiveAppUrl || undefined),
         slug ? fetchGitHubReleases(slug).catch(() => [] as GitHubRelease[]) : Promise.resolve([] as GitHubRelease[]),
+        isAndroid ? getNativeUpdaterStatus() : Promise.resolve(null),
       ]);
 
+      if (freshNative) {
+        setNativeStatus(freshNative);
+      }
       setLiveMeta(live);
-      if (live?.githubRepo && !slug) {
+      if (live?.githubRepo && !slug && !isUrlInput) {
         saveRepoSlug(live.githubRepo);
         setRepoInput(live.githubRepo);
       }
@@ -226,12 +244,14 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
 
       const latestGh = list[0];
       const ghNewer = Boolean(latestGh && compareVersions(latestGh.version, APP_VERSION) > 0);
-      const liveNewer = Boolean(live && compareVersions(live.version, APP_VERSION) > 0);
+      const liveNewer = isRemoteMetaNewer(live, freshNative ?? nativeStatus);
 
       if (ghNewer && latestGh) {
         setStatusMessage(`${latestGh.tagName} ready`);
       } else if (liveNewer && live) {
-        setStatusMessage(`v${live.version} ready`);
+        setStatusMessage(`New build ready (v${live.version})`);
+      } else if (isUrlInput && !live) {
+        setError('Could not reach live update endpoint at that URL. Check the URL and network.');
       } else if (slug && list.length === 0) {
         const diag = await fetchRepoDiagnostics(slug);
         setDiagnostics(diag);
@@ -283,9 +303,10 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
     URL.revokeObjectURL(url);
   };
 
+  const localBuildTime = getEffectiveLocalBuildTime(nativeStatus);
   const latestRelease = releases[0] ?? null;
   const hasNewerRelease = Boolean(latestRelease && compareVersions(latestRelease.version, APP_VERSION) > 0);
-  const hasNewerLive = Boolean(liveMeta && compareVersions(liveMeta.version, APP_VERSION) > 0);
+  const hasNewerLive = isRemoteMetaNewer(liveMeta, nativeStatus);
   const hasAnyUpdate = hasNewerRelease || hasNewerLive;
 
   return (
@@ -300,6 +321,14 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
             <span className="font-mono tabular-nums font-medium text-slate-800">
               v{APP_VERSION}
             </span>
+            {localBuildTime > 0 && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="tabular-nums">
+                  {new Date(localBuildTime).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                </span>
+              </>
+            )}
             {nativeStatus?.otaActive && (
               <>
                 <span aria-hidden="true" className="text-slate-300">·</span>
@@ -310,7 +339,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
               <>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>
-                  {new Date(lastChecked).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                  Checked {new Date(lastChecked).toLocaleTimeString(undefined, { timeStyle: 'short' })}
                 </span>
               </>
             )}
@@ -380,16 +409,22 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         </div>
       )}
 
-      {/* Direct In-App Update Card (when live server has an update ready) */}
-      {liveMeta && (hasNewerLive || !isAndroid) && (
+      {/* Direct In-App Update Card (always shown when live bundle metadata is available) */}
+      {liveMeta && (!isAndroid || Boolean(liveMeta.otaBundleUrl)) && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 bg-white border border-slate-200/80 rounded-2xl">
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <Sparkles className={`w-4 h-4 shrink-0 ${hasNewerLive ? 'text-blue-600' : 'text-emerald-600'}`} />
             <span className="font-semibold text-slate-900">
-              {hasNewerLive ? `v${liveMeta.version} ready` : `App v${liveMeta.version}`}
+              {hasNewerLive ? `New build ready (v${liveMeta.version})` : `Live bundle v${liveMeta.version}`}
             </span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="text-slate-500">In-app</span>
+            {liveMeta.builtAt && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="text-slate-500 tabular-nums">
+                  {new Date(liveMeta.builtAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                </span>
+              </>
+            )}
           </div>
 
           {(!isAndroid || liveMeta.otaBundleUrl) && (
@@ -399,7 +434,8 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                 handleApplyOtaUrl(
                   liveMeta.otaBundleUrl || '',
                   liveMeta.version,
-                  'live-app'
+                  'live-app',
+                  liveMeta.builtAt
                 )
               }
               disabled={applyingId !== null}
@@ -412,7 +448,15 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
               ) : (
                 <Sparkles className="w-3.5 h-3.5" />
               )}
-              <span>{applyingId === 'live-app' ? 'Updating...' : hasNewerLive ? 'Update' : 'Refresh'}</span>
+              <span>
+                {applyingId === 'live-app'
+                  ? 'Updating...'
+                  : hasNewerLive
+                    ? 'Update'
+                    : isAndroid
+                      ? 'Re-apply'
+                      : 'Refresh'}
+              </span>
             </button>
           )}
         </div>
@@ -600,7 +644,8 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                             handleApplyOtaUrl(
                               inAppBundleUrl,
                               release.version,
-                              `rel-${release.id}`
+                              `rel-${release.id}`,
+                              release.publishedAt ? new Date(release.publishedAt).getTime() : liveMeta?.builtAt
                             )
                           }
                           disabled={applyingId !== null}

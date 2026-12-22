@@ -75,12 +75,15 @@ function readBuiltMeta(): { version: string; builtAt: number | null; hasOtaBundl
   };
 }
 
-let cachedOtaZip: { mtimeMs: number; buffer: Buffer } | null = null;
+let cachedOtaZip: { cacheKey: string; buffer: Buffer } | null = null;
 
 async function buildDistZipBuffer(): Promise<Buffer> {
   const indexPath = path.resolve(DIST_DIR, 'index.html');
-  const stat = fs.statSync(indexPath);
-  if (cachedOtaZip && cachedOtaZip.mtimeMs === stat.mtimeMs) {
+  const metaPath = path.resolve(DIST_DIR, 'cuetile-meta.json');
+  const indexMtime = fs.statSync(indexPath).mtimeMs;
+  const metaMtime = fs.existsSync(metaPath) ? fs.statSync(metaPath).mtimeMs : 0;
+  const cacheKey = `${indexMtime}:${metaMtime}`;
+  if (cachedOtaZip && cachedOtaZip.cacheKey === cacheKey) {
     return cachedOtaZip.buffer;
   }
 
@@ -101,7 +104,7 @@ async function buildDistZipBuffer(): Promise<Buffer> {
   walk(DIST_DIR);
 
   const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
-  cachedOtaZip = { mtimeMs: stat.mtimeMs, buffer };
+  cachedOtaZip = { cacheKey, buffer };
   return buffer;
 }
 
@@ -127,6 +130,7 @@ async function startServer() {
   app.use('/api', express.json({ limit: '10mb' }));
 
   app.get('/api/app-meta', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     const meta = readBuiltMeta();
     res.json({
       version: meta.version,

@@ -11795,6 +11795,30 @@ var ArrowRight = createLucideIcon("arrow-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChartColumn = createLucideIcon("chart-column", [
+	["path", {
+		d: "M3 3v16a2 2 0 0 0 2 2h16",
+		key: "c24i48"
+	}],
+	["path", {
+		d: "M18 17V9",
+		key: "2bz60n"
+	}],
+	["path", {
+		d: "M13 17V5",
+		key: "1frdt8"
+	}],
+	["path", {
+		d: "M8 17v-3",
+		key: "17ska0"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Check = createLucideIcon("check", [["path", {
 	d: "M20 6 9 17l-5-5",
 	key: "1gmf2c"
@@ -12328,6 +12352,46 @@ var VolumeX = createLucideIcon("volume-x", [
 		y1: "9",
 		y2: "15",
 		key: "5ykzw1"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var WandSparkles = createLucideIcon("wand-sparkles", [
+	["path", {
+		d: "m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72",
+		key: "ul74o6"
+	}],
+	["path", {
+		d: "m14 7 3 3",
+		key: "1r5n42"
+	}],
+	["path", {
+		d: "M5 6v4",
+		key: "ilb8ba"
+	}],
+	["path", {
+		d: "M19 14v4",
+		key: "blhpug"
+	}],
+	["path", {
+		d: "M10 2v2",
+		key: "7u0qdc"
+	}],
+	["path", {
+		d: "M7 8H3",
+		key: "zfb6yr"
+	}],
+	["path", {
+		d: "M21 16h-4",
+		key: "1cnmox"
+	}],
+	["path", {
+		d: "M11 3H9",
+		key: "1obp7u"
 	}]
 ]);
 /**
@@ -12899,14 +12963,45 @@ var CapacitorHttpPluginWeb = class extends WebPlugin {
 registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/utils/updates.ts
 var APP_VERSION = "1.0.0";
+var APP_BUILD_TIME = 0x1a29de85c63;
 var DEFAULT_API_URL = "https://ais-dev-taxmv4wabnd2gmlobdyy7z-251141730473.asia-east1.run.app";
 var REPO_STORAGE_KEY = "cuetile.githubRepo.v1";
 var CACHE_STORAGE_KEY = "cuetile.releasesCache.v1";
 var APP_URL_STORAGE_KEY = "cuetile.appServerUrl.v1";
 var AUTO_UPDATE_STORAGE_KEY = "cuetile.autoUpdate.v1";
+var LAST_APPLIED_BUILD_KEY = "cuetile.lastAppliedBuildAt.v1";
 var InAppUpdater = registerPlugin("InAppUpdater");
 function isNativeAndroidApp() {
 	return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
+function getLastAppliedBuildTime() {
+	if (typeof window === "undefined") return 0;
+	try {
+		const raw = window.localStorage.getItem(LAST_APPLIED_BUILD_KEY);
+		const parsed = raw ? Number(raw) : 0;
+		return Number.isFinite(parsed) ? parsed : 0;
+	} catch {
+		return 0;
+	}
+}
+function setLastAppliedBuildTime(builtAt) {
+	if (typeof window === "undefined" || !Number.isFinite(builtAt) || builtAt <= 0) return;
+	try {
+		window.localStorage.setItem(LAST_APPLIED_BUILD_KEY, String(Math.floor(builtAt)));
+	} catch {}
+}
+function getEffectiveLocalBuildTime(nativeStatus) {
+	return Math.max(APP_BUILD_TIME, nativeStatus?.otaBuiltAt ?? 0, getLastAppliedBuildTime());
+}
+function isRemoteMetaNewer(remote, nativeStatus) {
+	if (!remote) return false;
+	const cmp = compareVersions(remote.version, APP_VERSION);
+	if (cmp > 0) return true;
+	if (cmp === 0 && remote.builtAt != null) {
+		const localBuild = getEffectiveLocalBuildTime(nativeStatus);
+		if (localBuild > 0 && remote.builtAt > localBuild + 1e3) return true;
+	}
+	return false;
 }
 function getSavedAppUrl() {
 	if (typeof window === "undefined") return DEFAULT_API_URL;
@@ -12961,22 +13056,29 @@ async function getNativeUpdaterStatus() {
 		return null;
 	}
 }
-async function applyInAppOtaUpdate(url, version) {
+async function applyInAppOtaUpdate(url, version, builtAt) {
 	if (!isNativeAndroidApp()) throw new Error("In-app bundle updates run inside the installed CueTile Android app.");
+	const cacheBustedUrl = url.includes("/api/ota-bundle.zip") && !url.includes("?") ? `${url}?t=${Date.now()}` : url;
+	const resolvedBuiltAt = typeof builtAt === "number" && builtAt > 0 ? builtAt : Date.now();
 	await InAppUpdater.applyZipUpdate({
-		url,
-		version
+		url: cacheBustedUrl,
+		version,
+		builtAt: resolvedBuiltAt
 	});
+	setLastAppliedBuildTime(resolvedBuiltAt);
 }
 async function resetOtaToBuiltIn() {
 	if (!isNativeAndroidApp()) return;
+	try {
+		window.localStorage.removeItem(LAST_APPLIED_BUILD_KEY);
+	} catch {}
 	await InAppUpdater.resetToBuiltIn();
 }
 async function fetchLiveAppMeta(customBaseUrl) {
 	const base = customBaseUrl !== void 0 ? customBaseUrl.replace(/\/+$/, "") : getApiBaseUrl();
 	if (isNativeAndroidApp() && !base) return null;
 	try {
-		const res = await fetch(`${base}/api/app-meta`, { cache: "no-store" });
+		const res = await fetch(`${base}/api/app-meta?t=${Date.now()}`, { cache: "no-store" });
 		if (!res.ok) return null;
 		const data = await res.json();
 		const version = (data.version || "1.0.0").replace(/^v/i, "");
@@ -13261,6 +13363,15 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 										className: `text-xs font-mono tabular-nums ${activeView === "deck" ? "text-slate-300" : "text-slate-400"}`,
 										children: itemCount
 									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => goTo("analytics"),
+									className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "analytics" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "inline-flex items-center gap-2.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Analytics" })]
+									})
 								})
 							]
 						}),
@@ -13406,24 +13517,50 @@ function buildScrambledBank(answer, options) {
 	};
 }
 function evaluateAnswer(placedTiles, targetTokens, hardMode) {
+	const comparable = (raw) => hardMode ? formatTileDisplay(raw, true) : raw.trim();
+	const expectedList = targetTokens.map(comparable);
+	const placedList = placedTiles.map((t) => comparable(t.text));
+	const placedStatuses = placedList.map(() => "wrong");
+	const remainingExpected = /* @__PURE__ */ new Map();
+	for (let i = 0; i < expectedList.length; i++) {
+		const exp = expectedList[i];
+		if (i < placedList.length && placedList[i] === exp) placedStatuses[i] = "correct";
+		else remainingExpected.set(exp, (remainingExpected.get(exp) ?? 0) + 1);
+	}
+	for (let i = 0; i < placedList.length; i++) {
+		if (placedStatuses[i] === "correct") continue;
+		const p = placedList[i];
+		const left = remainingExpected.get(p) ?? 0;
+		if (left > 0) {
+			placedStatuses[i] = "misplaced";
+			remainingExpected.set(p, left - 1);
+		} else placedStatuses[i] = "wrong";
+	}
 	const diffs = targetTokens.map((expected, idx) => {
 		const placed = placedTiles[idx];
-		const placedComparable = placed ? hardMode ? formatTileDisplay(placed.text, true) : placed.text.trim() : null;
-		const expectedComparable = hardMode ? formatTileDisplay(expected, true) : expected.trim();
-		const isMatch = placedComparable !== null && placedComparable === expectedComparable;
+		const matchStatus = placed ? placedStatuses[idx] : "wrong";
 		return {
 			index: idx,
 			placedText: placed ? placed.displayText : null,
 			expectedText: hardMode ? formatTileDisplay(expected, true) : expected,
-			isMatch
+			isMatch: matchStatus === "correct",
+			matchStatus
 		};
 	});
-	const extraTiles = placedTiles.length !== targetTokens.length;
-	const matchedCount = diffs.filter((d) => d.isMatch).length;
+	const matchedCount = placedStatuses.filter((s) => s === "correct").length;
+	const misplacedCount = placedStatuses.filter((s) => s === "misplaced").length;
+	const wrongCount = placedStatuses.filter((s) => s === "wrong").length;
+	const isCorrect = !(placedTiles.length !== targetTokens.length) && matchedCount === targetTokens.length && targetTokens.length > 0;
+	const denom = Math.max(targetTokens.length, placedTiles.length, 1);
+	const rawScore = (matchedCount + misplacedCount * .5) / denom;
 	return {
-		isCorrect: !extraTiles && matchedCount === targetTokens.length && targetTokens.length > 0,
+		isCorrect,
 		diffs,
-		matchedCount
+		placedStatuses,
+		matchedCount,
+		misplacedCount,
+		wrongCount,
+		accuracyPercent: isCorrect ? 100 : Math.min(99, Math.round(rawScore * 100))
 	};
 }
 /**
@@ -13539,6 +13676,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 	const [placedTiles, setPlacedTiles] = import_react.useState([]);
 	const [status, setStatus] = import_react.useState("idle");
 	const [diffs, setDiffs] = import_react.useState([]);
+	const [placedStatuses, setPlacedStatuses] = import_react.useState([]);
+	const [accuracyPercent, setAccuracyPercent] = import_react.useState(null);
 	const [showNotes, setShowNotes] = import_react.useState(false);
 	const [isSpeaking, setIsSpeaking] = import_react.useState(false);
 	const [dragState, setDragState] = import_react.useState(null);
@@ -13553,6 +13692,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 			setPlacedTiles([]);
 			setStatus("idle");
 			setDiffs([]);
+			setPlacedStatuses([]);
+			setAccuracyPercent(null);
 			return;
 		}
 		const { targetTokens: nextTargets, bankTiles: nextBank } = buildScrambledBank(item.answer, {
@@ -13565,6 +13706,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		setPlacedTiles([]);
 		setStatus("idle");
 		setDiffs([]);
+		setPlacedStatuses([]);
+		setAccuracyPercent(null);
 		setShowNotes(false);
 	}, []);
 	import_react.useEffect(() => {
@@ -13621,6 +13764,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		if (status === "incorrect") {
 			setStatus("idle");
 			setDiffs([]);
+			setPlacedStatuses([]);
+			setAccuracyPercent(null);
 		}
 		setPlacedTiles((prev) => {
 			if (prev.some((t) => t.id === tile.id)) return prev;
@@ -13636,6 +13781,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		if (status === "incorrect") {
 			setStatus("idle");
 			setDiffs([]);
+			setPlacedStatuses([]);
+			setAccuracyPercent(null);
 		}
 		setPlacedTiles((prev) => prev.filter((t) => t.id !== tileId));
 		playTileReturnSound(muted);
@@ -13645,6 +13792,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		if (status === "incorrect") {
 			setStatus("idle");
 			setDiffs([]);
+			setPlacedStatuses([]);
+			setAccuracyPercent(null);
 		}
 		setPlacedTiles((prev) => {
 			const oldIndex = prev.findIndex((t) => t.id === tileId);
@@ -13738,16 +13887,18 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 	]);
 	const handleCheck = import_react.useCallback(() => {
 		if (!currentItem || placedTiles.length === 0) return;
-		const { isCorrect, diffs: evalDiffs } = evaluateAnswer(placedTiles, targetTokens, hardMode);
-		setDiffs(evalDiffs);
-		if (isCorrect) {
+		const evaluation = evaluateAnswer(placedTiles, targetTokens, hardMode);
+		setDiffs(evaluation.diffs);
+		setPlacedStatuses(evaluation.placedStatuses);
+		setAccuracyPercent(evaluation.accuracyPercent);
+		if (evaluation.isCorrect) {
 			setStatus("correct");
 			playSuccessSound(muted);
-			onRecordResult(currentItem.id, true);
+			onRecordResult(currentItem.id, true, 100);
 		} else {
 			setStatus("incorrect");
 			playErrorSound(muted);
-			onRecordResult(currentItem.id, false);
+			onRecordResult(currentItem.id, false, evaluation.accuracyPercent);
 		}
 	}, [
 		currentItem,
@@ -13783,6 +13934,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 			});
 			setStatus("idle");
 			setDiffs([]);
+			setPlacedStatuses([]);
+			setAccuracyPercent(null);
 			playTilePickSound(muted);
 			return;
 		}
@@ -13799,10 +13952,12 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 			});
 			setStatus("idle");
 			setDiffs([]);
+			setPlacedStatuses([]);
+			setAccuracyPercent(null);
 			playTilePickSound(muted);
 		}
 	};
-	const handleRevealAnswer = () => {
+	const handleAutoCorrect = () => {
 		const ordered = [];
 		const usedIds = /* @__PURE__ */ new Set();
 		for (const token of targetTokens) {
@@ -13813,8 +13968,13 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 			}
 		}
 		setPlacedTiles(ordered);
+		setPlacedStatuses(ordered.map(() => "correct"));
 		setStatus("revealed");
 		setDiffs([]);
+		playTilePickSound(muted);
+	};
+	const handleRevealAnswer = () => {
+		handleAutoCorrect();
 	};
 	const handleReshuffle = () => {
 		setBankTiles((prev) => shuffleTiles(prev));
@@ -13823,6 +13983,8 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		setPlacedTiles([]);
 		setStatus("idle");
 		setDiffs([]);
+		setPlacedStatuses([]);
+		setAccuracyPercent(null);
 		playTileReturnSound(muted);
 	};
 	const handleNextQuestion = import_react.useCallback(() => {
@@ -13909,33 +14071,39 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		className: "max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-10",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center justify-between gap-4 mb-10",
+				className: "flex items-center justify-between gap-3 mb-8",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-2.5 flex-1 max-w-sm",
+					className: "flex items-center gap-2.5 flex-1",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handlePrevQuestion,
 							"aria-label": "Previous question",
-							className: "p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" })
+							className: "btn-3d-secondary min-h-[38px] px-3 rounded-xl inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "hidden sm:inline",
+								children: "Prev"
+							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "flex-1 h-1.5 bg-slate-200/80 rounded-full overflow-hidden",
+							className: "flex-1 max-w-xs h-1.5 bg-slate-200/80 rounded-full overflow-hidden",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "h-full bg-blue-600 rounded-full transition-all duration-300",
 								style: { width: `${progressPercent}%` }
 							})
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleNextQuestion,
 							"aria-label": "Next question",
-							className: "p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })
+							className: "btn-3d-secondary min-h-[38px] px-3 rounded-xl inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "hidden sm:inline",
+								children: "Next"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-xs font-mono tabular-nums text-slate-500 pl-1 whitespace-nowrap",
+							className: "text-xs font-mono tabular-nums text-slate-500 pl-0.5 whitespace-nowrap",
 							children: [
 								currentIndex + 1,
 								"/",
@@ -13944,21 +14112,17 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 						})
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-3 text-xs text-slate-500",
-					children: [sessionStats.currentStreak > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "font-mono tabular-nums",
+					className: "flex items-center gap-2.5 text-xs text-slate-500 shrink-0",
+					children: [sessionStats.currentStreak > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "font-mono tabular-nums hidden sm:inline",
 						children: [sessionStats.currentStreak, " streak"]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						"aria-hidden": "true",
-						className: "text-slate-300",
-						children: "·"
-					})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => setMuted((m) => !m),
 						"aria-label": muted ? "Unmute sound effects" : "Mute sound effects",
-						className: "p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors",
+						className: "btn-3d-secondary min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl",
 						title: muted ? "Sound off" : "Sound on",
-						children: muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
+						children: muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4 text-slate-400" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
 					})]
 				})]
 			}),
@@ -13968,17 +14132,20 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center justify-between gap-4 mb-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "font-medium text-slate-700",
-								children: currentItem.category
-							}), currentItem.masteryCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "flex flex-wrap items-center gap-2 text-xs text-slate-400",
+							children: [currentItem.masteryCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "font-mono tabular-nums text-slate-500",
+								children: [currentItem.masteryCount, "x"]
+							}), typeof currentItem.lastAccuracy === "number" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [currentItem.masteryCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								"aria-hidden": "true",
-								className: "text-slate-300",
 								children: "·"
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "font-mono tabular-nums",
-								children: [currentItem.masteryCount, "x"]
+								children: [
+									"Last ",
+									currentItem.lastAccuracy,
+									"%"
+								]
 							})] })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-1",
@@ -14035,11 +14202,12 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 						className: "flex flex-wrap items-center gap-2 min-h-[98px] content-start",
 						children: [visibleTrayTiles.map((tile, idx) => {
 							const showInsertBefore = dragState?.isDragging && dragState.dropZone === "tray" && dragState.insertIndex === idx;
-							const diffEntry = status === "incorrect" ? diffs[idx] : void 0;
+							const tileStatus = status === "incorrect" || status === "correct" || status === "revealed" ? placedStatuses[idx] : void 0;
 							const isBeingDragged = dragState?.isDragging && dragState.source === "tray" && dragState.tile.id === tile.id;
 							let tileClasses = "bg-white text-slate-900 border-slate-200 hover:border-slate-400";
-							if (status === "correct") tileClasses = "bg-emerald-50 text-emerald-900 border-emerald-300";
-							else if (status === "incorrect" && diffEntry) tileClasses = diffEntry.isMatch ? "bg-emerald-50 text-emerald-900 border-emerald-300" : "bg-rose-50 text-rose-900 border-rose-300";
+							if (status === "correct" || tileStatus === "correct") tileClasses = "bg-emerald-50 text-emerald-950 border-emerald-400 border-b-emerald-600";
+							else if (status === "incorrect" && tileStatus === "misplaced") tileClasses = "bg-blue-50 text-blue-950 border-blue-400 border-b-blue-600";
+							else if (status === "incorrect" && tileStatus === "wrong") tileClasses = "bg-rose-50 text-rose-950 border-rose-400 border-b-rose-600";
 							else if (tile.isHintLocked) tileClasses = "bg-blue-50 text-blue-900 border-blue-300";
 							return /* @__PURE__ */ import_jsx_runtime.jsxs(import_react.Fragment, { children: [showInsertBefore && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								"aria-hidden": "true",
@@ -14177,62 +14345,155 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 						]
 					})] }),
 					status === "correct" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-3.5",
+						className: "bg-emerald-50/85 border border-emerald-200/90 rounded-2xl px-5 py-4 space-y-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-sm font-semibold text-emerald-950",
-								children: "Correct"
+							className: "flex flex-wrap items-center justify-between gap-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("div", { children: /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm font-semibold text-emerald-950",
+									children: "Correct · 100% accuracy"
+								}) })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleNextQuestion,
+								className: "btn-3d-success inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Next" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" })]
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: handleNextQuestion,
-							className: "btn-3d-success inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold rounded-xl whitespace-nowrap",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Continue" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "h-1.5 rounded-full bg-emerald-200/70 overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-full w-full bg-emerald-600 rounded-full" })
 						})]
 					}),
-					status === "incorrect" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-4 bg-rose-50/80 border border-rose-200/80 rounded-2xl px-5 py-3.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-5 h-5 text-rose-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-sm font-semibold text-rose-950",
-								children: [
-									diffs.filter((d) => d.isMatch).length,
-									"/",
-									targetTokens.length,
-									" matched"
-								]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2",
+					status === "incorrect" && (() => {
+						const greenCount = placedStatuses.filter((s) => s === "correct").length;
+						const blueCount = placedStatuses.filter((s) => s === "misplaced").length;
+						const redCount = placedStatuses.filter((s) => s === "wrong").length;
+						const acc = accuracyPercent ?? 0;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white border border-slate-200/90 rounded-2xl px-5 py-4 space-y-3.5 shadow-sm",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: handleHintNextWord,
-									className: "btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-									children: "Hint"
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: `w-5 h-5 shrink-0 ${acc >= 75 ? "text-blue-600" : "text-rose-600"}` }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center gap-2 text-sm",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-semibold text-slate-900",
+												children: "Accuracy"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: `font-mono tabular-nums font-bold ${acc >= 80 ? "text-emerald-700" : acc >= 50 ? "text-blue-700" : "text-rose-700"}`,
+												children: [acc, "%"]
+											})]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2 text-xs text-slate-600",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "inline-flex items-center gap-1",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "w-2.5 h-2.5 rounded-sm bg-emerald-500",
+														"aria-hidden": "true"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "font-mono tabular-nums font-semibold text-emerald-800",
+														children: greenCount
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "right" })
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "inline-flex items-center gap-1",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "w-2.5 h-2.5 rounded-sm bg-blue-500",
+														"aria-hidden": "true"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "font-mono tabular-nums font-semibold text-blue-800",
+														children: blueCount
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "moved" })
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "inline-flex items-center gap-1",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "w-2.5 h-2.5 rounded-sm bg-rose-500",
+														"aria-hidden": "true"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "font-mono tabular-nums font-semibold text-rose-800",
+														children: redCount
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "wrong" })
+												]
+											})
+										]
+									})]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: handleRevealAnswer,
-									className: "btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-									children: "Reveal"
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "h-2 rounded-full bg-slate-100 overflow-hidden",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: `h-full rounded-full transition-all duration-300 ${acc >= 80 ? "bg-emerald-500" : acc >= 50 ? "bg-blue-500" : "bg-rose-500"}`,
+										style: { width: `${acc}%` }
+									})
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: handleCheck,
-									className: "btn-3d-danger px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-									children: "Re-check"
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 pt-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-slate-500",
+										children: [
+											diffs.filter((d) => d.isMatch).length,
+											"/",
+											targetTokens.length,
+											" exact spots"
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: handleHintNextWord,
+												className: "btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+												children: "Hint"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: handleAutoCorrect,
+												className: "btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(WandSparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Auto-correct" })]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: handleCheck,
+												className: "btn-3d-danger px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+												children: "Re-check"
+											})
+										]
+									})]
 								})
 							]
-						})]
-					}),
+						});
+					})(),
 					status === "revealed" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-4 bg-slate-100/90 border border-slate-200/80 rounded-2xl px-5 py-3.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm font-semibold text-slate-900",
-							children: "Answer shown"
+						className: "flex flex-wrap items-center justify-between gap-4 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl px-5 py-3.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-sm font-semibold text-emerald-950",
+								children: ["Auto-corrected", accuracyPercent !== null && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono tabular-nums text-emerald-700 font-medium ml-2",
+									children: [
+										"(was ",
+										accuracyPercent,
+										"%)"
+									]
+								})]
+							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -14260,31 +14521,17 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 	});
 };
 // src/components/DeckManager.tsx
-var CATEGORIES = [
-	"All",
-	"Behavioral",
-	"Technical",
-	"Leadership",
-	"System Design",
-	"Custom"
-];
 var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onOpenBulkModal, onOpenDocxModal, onResetStarterDeck, onImportItems }) => {
 	const [searchQuery, setSearchQuery] = import_react.useState("");
-	const [selectedCategory, setSelectedCategory] = import_react.useState("All");
 	const [feedback, setFeedback] = import_react.useState(null);
 	const [pendingDeleteId, setPendingDeleteId] = import_react.useState(null);
 	const filteredItems = import_react.useMemo(() => {
 		const q = searchQuery.trim().toLowerCase();
 		return items.filter((item) => {
-			const matchesCat = selectedCategory === "All" || item.category === selectedCategory;
-			const matchesSearch = !q || item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q) || item.notes && item.notes.toLowerCase().includes(q);
-			return matchesCat && matchesSearch;
+			if (!q) return true;
+			return item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q) || item.notes && item.notes.toLowerCase().includes(q);
 		});
-	}, [
-		items,
-		searchQuery,
-		selectedCategory
-	]);
+	}, [items, searchQuery]);
 	const handleExportJson = () => {
 		const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
@@ -14317,10 +14564,12 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 					id: typeof entry.id === "string" ? entry.id : `import-${Date.now()}-${idx}`,
 					question: entry.question.trim(),
 					answer: entry.answer.trim(),
-					category: CATEGORIES.includes(entry.category) && entry.category !== "All" ? entry.category : "Custom",
+					category: "Custom",
 					notes: typeof entry.notes === "string" ? entry.notes.trim() : void 0,
 					masteryCount: typeof entry.masteryCount === "number" ? entry.masteryCount : 0,
 					attempts: typeof entry.attempts === "number" ? entry.attempts : 0,
+					lastAccuracy: typeof entry.lastAccuracy === "number" ? entry.lastAccuracy : void 0,
+					totalAccuracySum: typeof entry.totalAccuracySum === "number" ? entry.totalAccuracySum : void 0,
 					createdAt: typeof entry.createdAt === "number" ? entry.createdAt : Date.now()
 				}));
 				if (valid.length === 0) {
@@ -14355,7 +14604,7 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 		className: "max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8",
+				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-2xl font-semibold tracking-tight text-slate-900",
 					children: "Question Pool"
@@ -14390,36 +14639,18 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 					]
 				})]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "flex items-center gap-5 overflow-x-auto no-scrollbar",
-					children: CATEGORIES.map((category) => {
-						const count = category === "All" ? items.length : items.filter((i) => i.category === category).length;
-						const isActive = selectedCategory === category;
-						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => {
-								setSelectedCategory(category);
-								setPendingDeleteId(null);
-							},
-							className: `py-2.5 border-b-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${isActive ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`,
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: category }), count > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: `font-mono tabular-nums text-[11px] ${isActive ? "text-slate-500" : "text-slate-400"}`,
-								children: count
-							})]
-						}, category);
-					})
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "relative w-full md:w-60 pb-2.5 md:pb-1.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-3.5 h-3.5 text-slate-400 absolute left-3 top-[13px] md:top-[11px] pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "pb-4 border-b border-slate-200/80",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "relative w-full sm:max-w-sm",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						type: "text",
 						value: searchQuery,
 						onChange: (e) => setSearchQuery(e.target.value),
-						placeholder: "Search pool...",
-						className: "w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
+						placeholder: "Search questions or answers...",
+						className: "w-full min-h-[40px] pl-9 pr-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
 					})]
-				})]
+				})
 			}),
 			feedback && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: `mt-4 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${feedback.type === "error" ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-emerald-50 border-emerald-200 text-emerald-800"}`,
@@ -14439,7 +14670,7 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 					className: "py-16 text-center",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-sm text-slate-500 mb-4",
-						children: items.length === 0 ? "No interview questions saved yet." : "No cards match your filter."
+						children: items.length === 0 ? "No interview questions saved yet." : "No cards match your search."
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: onOpenAddModal,
@@ -14449,6 +14680,7 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 				}) : filteredItems.map((item) => {
 					const wordCount = tokenizeAnswer(item.answer, "word").length;
 					const isConfirmingDelete = pendingDeleteId === item.id;
+					const avgAcc = item.attempts > 0 && typeof item.totalAccuracySum === "number" ? Math.round(item.totalAccuracySum / item.attempts) : item.lastAccuracy;
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14457,18 +14689,17 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap items-center gap-2 text-xs text-slate-400",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "font-medium text-slate-600",
-											children: item.category
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "font-mono tabular-nums",
 											children: [wordCount, "w"]
 										}),
+										typeof avgAcc === "number" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											"aria-hidden": "true",
+											children: "·"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: `font-mono tabular-nums font-medium ${avgAcc >= 80 ? "text-emerald-700" : avgAcc >= 50 ? "text-blue-700" : "text-rose-700"}`,
+											children: [avgAcc, "% accuracy"]
+										})] }),
 										item.masteryCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											"aria-hidden": "true",
 											children: "·"
@@ -14565,6 +14796,352 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Restore starters" })]
 					})
 				]
+			})
+		]
+	});
+};
+// src/components/AnalyticsPanel.tsx
+var SCRABBLE_STATS_KEY = "cuetile.scrabble.stats.v1";
+function readScrabbleStats() {
+	if (typeof window === "undefined") return null;
+	try {
+		const raw = window.localStorage.getItem(SCRABBLE_STATS_KEY);
+		if (!raw) return null;
+		return JSON.parse(raw);
+	} catch {
+		return null;
+	}
+}
+var AnalyticsPanel = ({ items, sessionStats, onPracticeItem, onResetStats }) => {
+	const summary = import_react.useMemo(() => {
+		let totalAttempts = 0;
+		let totalMastery = 0;
+		let accuracySum = 0;
+		let accuracyCount = 0;
+		let highCount = 0;
+		let midCount = 0;
+		let lowCount = 0;
+		let unpracticedCount = 0;
+		const cardRows = items.map((item) => {
+			totalAttempts += item.attempts;
+			totalMastery += item.masteryCount;
+			const avgAccuracy = item.attempts > 0 && typeof item.totalAccuracySum === "number" ? Math.round(item.totalAccuracySum / item.attempts) : typeof item.lastAccuracy === "number" ? item.lastAccuracy : item.attempts > 0 ? Math.round(item.masteryCount / item.attempts * 100) : null;
+			if (avgAccuracy !== null) {
+				accuracySum += avgAccuracy;
+				accuracyCount++;
+				if (avgAccuracy >= 80) highCount++;
+				else if (avgAccuracy >= 50) midCount++;
+				else lowCount++;
+			} else unpracticedCount++;
+			return {
+				item,
+				avgAccuracy
+			};
+		});
+		const overallAccuracy = accuracyCount > 0 ? Math.round(accuracySum / accuracyCount) : 0;
+		const masteredCards = items.filter((i) => i.masteryCount > 0).length;
+		const sortedRows = [...cardRows].sort((a, b) => {
+			if (a.avgAccuracy === null && b.avgAccuracy !== null) return 1;
+			if (a.avgAccuracy !== null && b.avgAccuracy === null) return -1;
+			if (a.avgAccuracy !== null && b.avgAccuracy !== null && a.avgAccuracy !== b.avgAccuracy) return a.avgAccuracy - b.avgAccuracy;
+			return b.item.attempts - a.item.attempts;
+		});
+		return {
+			totalAttempts,
+			totalMastery,
+			overallAccuracy,
+			masteredCards,
+			accuracyCount,
+			highCount,
+			midCount,
+			lowCount,
+			unpracticedCount,
+			sortedRows
+		};
+	}, [items]);
+	const scrabbleStats = import_react.useMemo(() => readScrabbleStats(), []);
+	const totalForBar = Math.max(items.length, 1);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-end justify-between gap-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+					className: "text-2xl font-semibold tracking-tight text-slate-900",
+					children: "Analytics"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-xs text-slate-500 mt-1",
+					children: "Accuracy, mastery, and offline game progress"
+				})] }), summary.totalAttempts > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: onResetStats,
+					className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset stats" })]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-medium text-slate-500",
+							children: "Avg accuracy"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-slate-900",
+							children: summary.accuracyCount > 0 ? `${summary.overallAccuracy}%` : "—"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-medium text-slate-500",
+							children: "Total checks"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-slate-900",
+							children: summary.totalAttempts
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-medium text-slate-500",
+							children: "Mastered"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-slate-900",
+							children: [summary.masteredCards, /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-base font-medium text-slate-400",
+								children: ["/", items.length]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-medium text-slate-500",
+							children: "Best streak"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-slate-900",
+							children: sessionStats.bestStreak
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "bg-white border border-slate-200/80 rounded-2xl p-5 space-y-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between gap-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "text-sm font-semibold text-slate-900",
+							children: "Accuracy Breakdown"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "text-xs font-mono tabular-nums text-slate-400",
+							children: [summary.accuracyCount, " practiced"]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "h-3 rounded-full bg-slate-100 overflow-hidden flex",
+						children: [
+							summary.highCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-emerald-500 transition-all duration-300",
+								style: { width: `${summary.highCount / totalForBar * 100}%` }
+							}),
+							summary.midCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-blue-500 transition-all duration-300",
+								style: { width: `${summary.midCount / totalForBar * 100}%` }
+							}),
+							summary.lowCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-rose-500 transition-all duration-300",
+								style: { width: `${summary.lowCount / totalForBar * 100}%` }
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "w-2.5 h-2.5 rounded-sm bg-emerald-500",
+										"aria-hidden": "true"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Strong (80–100%)" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "font-mono tabular-nums text-slate-900",
+										children: summary.highCount
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "w-2.5 h-2.5 rounded-sm bg-blue-500",
+										"aria-hidden": "true"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Close (50–79%)" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "font-mono tabular-nums text-slate-900",
+										children: summary.midCount
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "w-2.5 h-2.5 rounded-sm bg-rose-500",
+										"aria-hidden": "true"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Needs work (<50%)" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "font-mono tabular-nums text-slate-900",
+										children: summary.lowCount
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "w-2.5 h-2.5 rounded-sm bg-slate-200",
+										"aria-hidden": "true"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Unpracticed" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "font-mono tabular-nums text-slate-900",
+										children: summary.unpracticedCount
+									})
+								]
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between border-b border-slate-200/80 pb-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-sm font-semibold text-slate-900",
+						children: "Card Accuracy"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-slate-400",
+						children: "Lowest first"
+					})]
+				}), summary.sortedRows.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "py-12 text-center text-sm text-slate-500",
+					children: "No cards in your pool yet."
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-slate-200/70",
+					children: summary.sortedRows.map(({ item, avgAccuracy }) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0 flex-1 space-y-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-semibold text-slate-900 leading-snug",
+								children: item.question
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono tabular-nums",
+										children: [
+											item.attempts,
+											" ",
+											item.attempts === 1 ? "check" : "checks"
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										"aria-hidden": "true",
+										className: "text-slate-300",
+										children: "·"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono tabular-nums",
+										children: [item.masteryCount, " correct"]
+									})
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-3 shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "w-28 space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex items-center justify-end text-xs font-mono tabular-nums font-semibold",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: avgAccuracy === null ? "text-slate-400" : avgAccuracy >= 80 ? "text-emerald-700" : avgAccuracy >= 50 ? "text-blue-700" : "text-rose-700",
+										children: avgAccuracy === null ? "New" : `${avgAccuracy}%`
+									})
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "h-1.5 rounded-full bg-slate-200/80 overflow-hidden",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: `h-full rounded-full ${avgAccuracy === null ? "bg-slate-200" : avgAccuracy >= 80 ? "bg-emerald-500" : avgAccuracy >= 50 ? "bg-blue-500" : "bg-rose-500"}`,
+										style: { width: `${avgAccuracy ?? 0}%` }
+									})
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => onPracticeItem(item.id),
+								className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Drill" })]
+							})]
+						})]
+					}, item.id))
+				})]
+			}),
+			scrabbleStats && scrabbleStats.gamesPlayed > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "pt-6 border-t border-slate-200/80 space-y-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+					className: "text-sm font-semibold text-slate-900",
+					children: "Scrabble"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white border border-slate-200/80 rounded-xl p-3.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-slate-500",
+								children: "Played"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "mt-1 font-mono tabular-nums text-lg font-bold text-slate-900",
+								children: scrabbleStats.gamesPlayed
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white border border-slate-200/80 rounded-xl p-3.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-slate-500",
+								children: "Wins"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "mt-1 font-mono tabular-nums text-lg font-bold text-slate-900",
+								children: scrabbleStats.wins
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white border border-slate-200/80 rounded-xl p-3.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-slate-500",
+								children: "Best score"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "mt-1 font-mono tabular-nums text-lg font-bold text-slate-900",
+								children: scrabbleStats.bestScore
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white border border-slate-200/80 rounded-xl p-3.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-slate-500",
+								children: "Top word"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "mt-1 font-mono tabular-nums text-base font-bold text-slate-900 truncate",
+								children: scrabbleStats.bestWord ? `${scrabbleStats.bestWord} (${scrabbleStats.bestWordScore})` : "—"
+							})]
+						})
+					]
+				})]
 			})
 		]
 	});
@@ -17796,13 +18373,6 @@ async function parseDocxOffline(file, defaultCategory = "Custom") {
 	};
 }
 // src/components/QAEditorModal.tsx
-var CATEGORY_OPTIONS = [
-	"Behavioral",
-	"Technical",
-	"Leadership",
-	"System Design",
-	"Custom"
-];
 var BULK_PLACEHOLDER = `Q: What is your greatest strength as an engineer?
 A: I translate ambiguous product goals into clean, testable milestones and keep stakeholders aligned early.
 
@@ -17812,12 +18382,9 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 	const [tab, setTab] = import_react.useState(initialTab);
 	const [question, setQuestion] = import_react.useState("");
 	const [answer, setAnswer] = import_react.useState("");
-	const [category, setCategory] = import_react.useState("Behavioral");
 	const [notes, setNotes] = import_react.useState("");
 	const [bulkText, setBulkText] = import_react.useState("");
-	const [bulkCategory, setBulkCategory] = import_react.useState("Custom");
 	const [docxFile, setDocxFile] = import_react.useState(null);
-	const [docxCategory, setDocxCategory] = import_react.useState("Custom");
 	const [docxRawText, setDocxRawText] = import_react.useState("");
 	const [isParsingDocx, setIsParsingDocx] = import_react.useState(false);
 	const [docxCards, setDocxCards] = import_react.useState([]);
@@ -17830,18 +18397,14 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 			setTab("single");
 			setQuestion(editingItem.question);
 			setAnswer(editingItem.answer);
-			setCategory(editingItem.category);
 			setNotes(editingItem.notes ?? "");
 		} else {
 			setTab(initialTab);
 			setQuestion("");
 			setAnswer("");
-			setCategory("Behavioral");
 			setNotes("");
 			setBulkText("");
-			setBulkCategory("Custom");
 			setDocxFile(null);
-			setDocxCategory("Custom");
 			setDocxRawText("");
 			setIsParsingDocx(false);
 			setDocxCards([]);
@@ -17862,7 +18425,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 	}, [isOpen, onClose]);
 	const wordTileCount = import_react.useMemo(() => tokenizeAnswer(answer, "word").length, [answer]);
 	const phraseTileCount = import_react.useMemo(() => tokenizeAnswer(answer, "phrase").length, [answer]);
-	const parsedBulkPreview = import_react.useMemo(() => parseBulkQA(bulkText, bulkCategory), [bulkText, bulkCategory]);
+	const parsedBulkPreview = import_react.useMemo(() => parseBulkQA(bulkText, "Custom"), [bulkText]);
 	if (!isOpen) return null;
 	const handleSubmitSingle = (e) => {
 		e.preventDefault();
@@ -17880,7 +18443,6 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 			id: editingItem?.id,
 			question: q,
 			answer: a,
-			category,
 			notes: notes.trim() || void 0
 		});
 		onClose();
@@ -17891,18 +18453,20 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 			setError("No Q: / A: pairs found.");
 			return;
 		}
-		onSaveBulk(parsedBulkPreview);
+		onSaveBulk(parsedBulkPreview.map(({ question: q, answer: a }) => ({
+			question: q,
+			answer: a
+		})));
 		onClose();
 	};
-	const handleProcessDocxFile = async (file, categoryOverride) => {
-		const activeCat = categoryOverride ?? docxCategory;
+	const handleProcessDocxFile = async (file) => {
 		setDocxFile(file);
 		setError(null);
 		setIsParsingDocx(true);
 		setDocxCards([]);
 		setSelectedDocxIndices(/* @__PURE__ */ new Set());
 		try {
-			const result = await parseDocxOffline(file, activeCat);
+			const result = await parseDocxOffline(file, "Custom");
 			setDocxRawText(result.rawText);
 			setDocxCards(result.cards);
 			setSelectedDocxIndices(new Set(result.cards.map((_, idx) => idx)));
@@ -17914,13 +18478,6 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 			setIsParsingDocx(false);
 		}
 	};
-	const handleDocxCategoryChange = (nextCategory) => {
-		setDocxCategory(nextCategory);
-		setDocxCards((prev) => prev.map((card) => ({
-			...card,
-			category: nextCategory
-		})));
-	};
 	const handleToggleDocxCard = (idx) => {
 		setSelectedDocxIndices((prev) => {
 			const next = new Set(prev);
@@ -17931,7 +18488,6 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 	};
 	const handleOpenExtractedInBulk = () => {
 		if (!docxRawText.trim()) return;
-		setBulkCategory(docxCategory);
 		setBulkText(docxRawText);
 		setError(null);
 		setTab("bulk");
@@ -17942,7 +18498,10 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 			setError("Select at least one Q&A card to import.");
 			return;
 		}
-		onSaveBulk(chosen);
+		onSaveBulk(chosen.map(({ question: q, answer: a }) => ({
+			question: q,
+			answer: a
+		})));
 		onClose();
 	};
 	const selectedCount = selectedDocxIndices.size;
@@ -18057,40 +18616,24 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
 								id: "qa-answer",
-								rows: 4,
+								rows: 5,
 								value: answer,
 								onChange: (e) => setAnswer(e.target.value),
 								placeholder: "Answer to scramble into tiles",
 								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 leading-relaxed"
 							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									htmlFor: "qa-category",
-									className: "block text-xs font-medium text-slate-500 mb-1.5",
-									children: "Category"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									id: "qa-category",
-									value: category,
-									onChange: (e) => setCategory(e.target.value),
-									className: "w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400",
-									children: CATEGORY_OPTIONS.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: cat,
-										children: cat
-									}, cat))
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									htmlFor: "qa-notes",
-									className: "block text-xs font-medium text-slate-500 mb-1.5",
-									children: "Cue (optional)"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									id: "qa-notes",
-									type: "text",
-									value: notes,
-									onChange: (e) => setNotes(e.target.value),
-									placeholder: "Key takeaway",
-									className: "w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
-								})] })]
-							})
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								htmlFor: "qa-notes",
+								className: "block text-xs font-medium text-slate-500 mb-1.5",
+								children: "Cue (optional)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								id: "qa-notes",
+								type: "text",
+								value: notes,
+								onChange: (e) => setNotes(e.target.value),
+								placeholder: "Short hint or key takeaway",
+								className: "w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
+							})] })
 						]
 					}) : tab === "bulk" ? /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 						id: "bulk-qa-form",
@@ -18102,37 +18645,21 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-xs font-mono text-slate-500",
 									children: "Q: / A:"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									"aria-label": "Default category for bulk import",
-									value: bulkCategory,
-									onChange: (e) => setBulkCategory(e.target.value),
-									className: "min-h-[38px] px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400",
-									children: CATEGORY_OPTIONS.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: cat,
-										children: cat
-									}, cat))
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-xs font-mono tabular-nums text-slate-400",
+									children: [parsedBulkPreview.length, " detected"]
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-								rows: 7,
+								rows: 8,
 								value: bulkText,
 								onChange: (e) => setBulkText(e.target.value),
 								placeholder: BULK_PLACEHOLDER,
 								className: "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 leading-relaxed"
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							parsedBulkPreview.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "pt-2 border-t border-slate-100",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs text-slate-500 mb-2",
-									children: [
-										"Detected:",
-										" ",
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "font-mono tabular-nums font-semibold text-slate-900",
-											children: parsedBulkPreview.length
-										})
-									]
-								}), parsedBulkPreview.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 									className: "divide-y divide-slate-100 max-h-36 overflow-y-auto text-xs",
 									children: parsedBulkPreview.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 										className: "py-2 space-y-0.5",
@@ -18144,7 +18671,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 											children: item.answer
 										})]
 									}, idx))
-								})]
+								})
 							})
 						]
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -18152,26 +18679,14 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-xs text-slate-500 font-mono",
 									children: "Q: / A: · Offline"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2",
-									children: [docxRawText.trim() && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: handleOpenExtractedInBulk,
-										className: "min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-xl inline-flex items-center gap-1.5 transition-colors whitespace-nowrap",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Edit text" })]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-										"aria-label": "Category for imported DOCX cards",
-										value: docxCategory,
-										onChange: (e) => handleDocxCategoryChange(e.target.value),
-										className: "min-h-[38px] px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400",
-										children: CATEGORY_OPTIONS.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: cat,
-											children: cat
-										}, cat))
-									})]
+								}), docxRawText.trim() && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleOpenExtractedInBulk,
+									className: "min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-xl inline-flex items-center gap-1.5 transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Edit text" })]
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
@@ -18181,7 +18696,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 									const file = e.dataTransfer.files?.[0];
 									if (file) handleProcessDocxFile(file);
 								},
-								className: "flex flex-col items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-slate-400 rounded-2xl px-4 py-7 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition-colors",
+								className: "flex flex-col items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-slate-400 rounded-2xl px-4 py-8 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition-colors",
 								children: [
 									isParsingDocx ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-5 h-5 text-blue-600 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(FileUp, { className: "w-5 h-5 text-slate-500" }),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -18361,13 +18876,14 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		setAutoUpdate(next);
 		setAutoUpdateEnabled(next);
 	};
-	const handleApplyOtaUrl = async (url, version, tagId) => {
+	const handleApplyOtaUrl = async (url, version, tagId, builtAt) => {
 		setError(null);
 		setStatusMessage(null);
 		setApplyingId(tagId);
 		try {
 			if (isAndroid) {
-				await applyInAppOtaUpdate(url, version);
+				if (!url) throw new Error("No update bundle URL available yet. Enter your live app URL or a GitHub repo with a release zip.");
+				await applyInAppOtaUpdate(url, version, builtAt);
 				setStatusMessage(`Updated to v${version}. Reloading...`);
 			} else await applyWebInAppUpdate();
 		} catch (err) {
@@ -18389,12 +18905,14 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		setDiagnostics(null);
 		const rawCandidate = (targetInput ?? repoInput).trim();
 		const isUrlInput = /^https?:\/\//i.test(rawCandidate) && !/github\.com\//i.test(rawCandidate);
+		let effectiveAppUrl = appUrlInput;
 		if (isUrlInput) {
 			const normalizedUrl = saveAppUrl(rawCandidate);
 			if (!normalizedUrl) {
 				setError("Enter a valid owner/repo or https:// URL.");
 				return;
 			}
+			effectiveAppUrl = normalizedUrl;
 			setAppUrlInput(normalizedUrl);
 		}
 		const slug = isUrlInput ? normalizeRepoSlug(getSavedRepoSlug()) : normalizeRepoSlug(rawCandidate);
@@ -18404,7 +18922,7 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		}
 		if (slug) {
 			saveRepoSlug(slug);
-			setRepoInput(slug);
+			if (!isUrlInput) setRepoInput(slug);
 		}
 		setIsLoading(true);
 		try {
@@ -18415,9 +18933,14 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 					return;
 				}
 			}
-			const [live, list] = await Promise.all([fetchLiveAppMeta(isUrlInput ? appUrlInput : void 0), slug ? fetchGitHubReleases(slug).catch(() => []) : Promise.resolve([])]);
+			const [live, list, freshNative] = await Promise.all([
+				fetchLiveAppMeta(effectiveAppUrl || void 0),
+				slug ? fetchGitHubReleases(slug).catch(() => []) : Promise.resolve([]),
+				isAndroid ? getNativeUpdaterStatus() : Promise.resolve(null)
+			]);
+			if (freshNative) setNativeStatus(freshNative);
 			setLiveMeta(live);
-			if (live?.githubRepo && !slug) {
+			if (live?.githubRepo && !slug && !isUrlInput) {
 				saveRepoSlug(live.githubRepo);
 				setRepoInput(live.githubRepo);
 			}
@@ -18428,9 +18951,10 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 			} else setLastChecked(Date.now());
 			const latestGh = list[0];
 			const ghNewer = Boolean(latestGh && compareVersions(latestGh.version, "1.0.0") > 0);
-			const liveNewer = Boolean(live && compareVersions(live.version, "1.0.0") > 0);
+			const liveNewer = isRemoteMetaNewer(live, freshNative ?? nativeStatus);
 			if (ghNewer && latestGh) setStatusMessage(`${latestGh.tagName} ready`);
-			else if (liveNewer && live) setStatusMessage(`v${live.version} ready`);
+			else if (liveNewer && live) setStatusMessage(`New build ready (v${live.version})`);
+			else if (isUrlInput && !live) setError("Could not reach live update endpoint at that URL. Check the URL and network.");
 			else if (slug && list.length === 0) {
 				const diag = await fetchRepoDiagnostics(slug);
 				setDiagnostics(diag);
@@ -18463,9 +18987,10 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		a.click();
 		URL.revokeObjectURL(url);
 	};
+	const localBuildTime = getEffectiveLocalBuildTime(nativeStatus);
 	const latestRelease = releases[0] ?? null;
 	const hasNewerRelease = Boolean(latestRelease && compareVersions(latestRelease.version, "1.0.0") > 0);
-	const hasNewerLive = Boolean(liveMeta && compareVersions(liveMeta.version, "1.0.0") > 0);
+	const hasNewerLive = isRemoteMetaNewer(liveMeta, nativeStatus);
 	const hasAnyUpdate = hasNewerRelease || hasNewerLive;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-7",
@@ -18482,6 +19007,17 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 							className: "font-mono tabular-nums font-medium text-slate-800",
 							children: ["v", APP_VERSION]
 						}),
+						localBuildTime > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: "text-slate-300",
+							children: "·"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "tabular-nums",
+							children: new Date(localBuildTime).toLocaleString(void 0, {
+								dateStyle: "short",
+								timeStyle: "short"
+							})
+						})] }),
 						nativeStatus?.otaActive && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "text-slate-300",
@@ -18494,10 +19030,7 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 							"aria-hidden": "true",
 							className: "text-slate-300",
 							children: "·"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: new Date(lastChecked).toLocaleString(void 0, {
-							dateStyle: "short",
-							timeStyle: "short"
-						}) })] })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Checked ", new Date(lastChecked).toLocaleTimeString(void 0, { timeStyle: "short" })] })] })
 					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
@@ -18549,32 +19082,34 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				className: "px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800",
 				children: error
 			}),
-			liveMeta && (hasNewerLive || !isAndroid) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			liveMeta && (!isAndroid || Boolean(liveMeta.otaBundleUrl)) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 bg-white border border-slate-200/80 rounded-2xl",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-2.5 text-xs",
+					className: "flex flex-wrap items-center gap-2 text-xs",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: `w-4 h-4 shrink-0 ${hasNewerLive ? "text-blue-600" : "text-emerald-600"}` }),
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-semibold text-slate-900",
-							children: hasNewerLive ? `v${liveMeta.version} ready` : `App v${liveMeta.version}`
+							children: hasNewerLive ? `New build ready (v${liveMeta.version})` : `Live bundle v${liveMeta.version}`
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						liveMeta.builtAt && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "text-slate-300",
 							children: "·"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-slate-500",
-							children: "In-app"
-						})
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-slate-500 tabular-nums",
+							children: new Date(liveMeta.builtAt).toLocaleString(void 0, {
+								dateStyle: "short",
+								timeStyle: "short"
+							})
+						})] })
 					]
 				}), (!isAndroid || liveMeta.otaBundleUrl) && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
-					onClick: () => handleApplyOtaUrl(liveMeta.otaBundleUrl || "", liveMeta.version, "live-app"),
+					onClick: () => handleApplyOtaUrl(liveMeta.otaBundleUrl || "", liveMeta.version, "live-app", liveMeta.builtAt),
 					disabled: applyingId !== null,
 					className: `${hasNewerLive ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
-					children: [applyingId === "live-app" ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: applyingId === "live-app" ? "Updating..." : hasNewerLive ? "Update" : "Refresh" })]
+					children: [applyingId === "live-app" ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: applyingId === "live-app" ? "Updating..." : hasNewerLive ? "Update" : isAndroid ? "Re-apply" : "Refresh" })]
 				})]
 			}),
 			statusMessage && !error && (() => {
@@ -18735,7 +19270,7 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 									className: "flex flex-wrap items-center gap-2 shrink-0",
 									children: canApplyInApp ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
-										onClick: () => handleApplyOtaUrl(inAppBundleUrl, release.version, `rel-${release.id}`),
+										onClick: () => handleApplyOtaUrl(inAppBundleUrl, release.version, `rel-${release.id}`, release.publishedAt ? new Date(release.publishedAt).getTime() : liveMeta?.builtAt),
 										disabled: applyingId !== null,
 										className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
 										children: [applyingId === `rel-${release.id}` ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: applyingId === `rel-${release.id}` ? "Updating..." : isInstalled ? "Re-apply" : "Update" })]
@@ -18882,7 +19417,7 @@ var PWAInstallBanner = () => {
 	})] });
 };
 // src/App.tsx
-var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-DrMrrIBe.js").then((m) => ({ default: m.ScrabbleGame })), []));
+var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-DzAh0Qhs.js").then((m) => ({ default: m.ScrabbleGame })), []));
 var STORAGE_KEY = "cuetile.qaDeck.v1";
 function loadInitialDeck() {
 	if (typeof window === "undefined") return STARTER_DECK;
@@ -18944,8 +19479,8 @@ function App() {
 				}
 			} catch {}
 			if (autoApplyNative) try {
-				const liveMeta = await fetchLiveAppMeta();
-				if (liveMeta?.otaBundleUrl && compareVersions(liveMeta.version, "1.0.0") > 0) await applyInAppOtaUpdate(liveMeta.otaBundleUrl, liveMeta.version);
+				const [liveMeta, nativeStatus] = await Promise.all([fetchLiveAppMeta(), getNativeUpdaterStatus()]);
+				if (liveMeta?.otaBundleUrl && isRemoteMetaNewer(liveMeta, nativeStatus)) await applyInAppOtaUpdate(liveMeta.otaBundleUrl, liveMeta.version, liveMeta.builtAt);
 			} catch {}
 		};
 		runCheck();
@@ -18977,7 +19512,7 @@ function App() {
 				...item,
 				question: payload.question,
 				answer: payload.answer,
-				category: payload.category,
+				category: payload.category ?? item.category ?? "Custom",
 				notes: payload.notes
 			} : item));
 			return;
@@ -18986,7 +19521,7 @@ function App() {
 			id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
 			question: payload.question,
 			answer: payload.answer,
-			category: payload.category,
+			category: payload.category ?? "Custom",
 			notes: payload.notes,
 			masteryCount: 0,
 			attempts: 0,
@@ -19001,7 +19536,7 @@ function App() {
 			id: `qa-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
 			question: entry.question,
 			answer: entry.answer,
-			category: entry.category,
+			category: "Custom",
 			notes: entry.notes,
 			masteryCount: 0,
 			attempts: 0,
@@ -19021,29 +19556,55 @@ function App() {
 			setActiveView("practice");
 		}
 	};
-	const handleRecordResult = import_react.useCallback((itemId, wasCorrect) => {
+	const handleRecordResult = import_react.useCallback((itemId, wasCorrect, accuracyPercent) => {
 		setItems((prev) => prev.map((item) => item.id === itemId ? {
 			...item,
 			attempts: item.attempts + 1,
 			masteryCount: wasCorrect ? item.masteryCount + 1 : item.masteryCount,
+			lastAccuracy: accuracyPercent,
+			totalAccuracySum: (item.totalAccuracySum ?? 0) + accuracyPercent,
 			lastPracticedAt: Date.now()
 		} : item));
 		setSessionStats((prev) => {
+			const nextTotalChecks = (prev.totalChecks ?? 0) + 1;
+			const nextAccSum = (prev.totalAccuracySum ?? 0) + accuracyPercent;
 			if (wasCorrect) {
 				const nextStreak = prev.currentStreak + 1;
 				return {
 					completedInSession: prev.completedInSession + 1,
 					correctFirstTry: prev.correctFirstTry + 1,
 					currentStreak: nextStreak,
-					bestStreak: Math.max(prev.bestStreak, nextStreak)
+					bestStreak: Math.max(prev.bestStreak, nextStreak),
+					totalChecks: nextTotalChecks,
+					totalAccuracySum: nextAccSum
 				};
 			}
 			return {
 				...prev,
-				currentStreak: 0
+				currentStreak: 0,
+				totalChecks: nextTotalChecks,
+				totalAccuracySum: nextAccSum
 			};
 		});
 	}, []);
+	const handleResetAnalytics = () => {
+		setItems((prev) => prev.map((item) => ({
+			...item,
+			attempts: 0,
+			masteryCount: 0,
+			lastAccuracy: void 0,
+			totalAccuracySum: void 0,
+			lastPracticedAt: void 0
+		})));
+		setSessionStats({
+			completedInSession: 0,
+			correctFirstTry: 0,
+			currentStreak: 0,
+			bestStreak: 0,
+			totalChecks: 0,
+			totalAccuracySum: 0
+		});
+	};
 	const handleResetStarterDeck = () => {
 		setItems((prev) => {
 			const existingIds = new Set(prev.map((i) => i.id));
@@ -19102,6 +19663,12 @@ function App() {
 						onResetStarterDeck: handleResetStarterDeck,
 						onImportItems: handleImportItems
 					}),
+					activeView === "analytics" && /* @__PURE__ */ import_jsx_runtime.jsx(AnalyticsPanel, {
+						items,
+						sessionStats,
+						onPracticeItem: handlePracticeItem,
+						onResetStats: handleResetAnalytics
+					}),
 					activeView === "scrabble" && /* @__PURE__ */ import_jsx_runtime.jsx(import_react.Suspense, {
 						fallback: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "max-w-3xl mx-auto px-4 py-20 text-center text-sm text-slate-500",
@@ -19131,4 +19698,4 @@ function App() {
 // src/main.tsx
 if (!(typeof window !== "undefined" && Boolean(window.Capacitor?.isNativePlatform?.())) && "serviceWorker" in navigator) registerSW({ immediate: true });
 import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));
-export { __toESM as _, playWoodPlaceSound as a, VolumeX as c, RotateCcw as d, LoaderCircle as f, require_react as g, __vitePreload as h, playWoodPickupSound as i, Volume2 as l, createLucideIcon as m, playErrorSound as n, require_jsx_runtime as o, Check as p, playSuccessSound as r, X as s, playBingoSound as t, Shuffle as u };
+export { require_react as _, playWoodPlaceSound as a, VolumeX as c, RotateCcw as d, Play as f, __vitePreload as g, createLucideIcon as h, playWoodPickupSound as i, Volume2 as l, Check as m, playErrorSound as n, require_jsx_runtime as o, LoaderCircle as p, playSuccessSound as r, X as s, playBingoSound as t, Shuffle as u, __toESM as v };

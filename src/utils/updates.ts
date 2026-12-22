@@ -3,6 +3,11 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 export const APP_VERSION: string =
   typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.0';
 
+export const APP_BUILD_TIME: number =
+  typeof __APP_BUILD_TIME__ !== 'undefined' && Number.isFinite(__APP_BUILD_TIME__)
+    ? __APP_BUILD_TIME__
+    : 0;
+
 export const DEFAULT_GITHUB_REPO: string =
   typeof __DEFAULT_GITHUB_REPO__ !== 'undefined' ? __DEFAULT_GITHUB_REPO__ : '';
 
@@ -13,6 +18,7 @@ const REPO_STORAGE_KEY = 'cuetile.githubRepo.v1';
 const CACHE_STORAGE_KEY = 'cuetile.releasesCache.v1';
 const APP_URL_STORAGE_KEY = 'cuetile.appServerUrl.v1';
 const AUTO_UPDATE_STORAGE_KEY = 'cuetile.autoUpdate.v1';
+const LAST_APPLIED_BUILD_KEY = 'cuetile.lastAppliedBuildAt.v1';
 
 export interface ReleaseAsset {
   name: string;
@@ -43,6 +49,7 @@ export interface NativeUpdaterStatus {
   isNativeAndroid: boolean;
   otaActive: boolean;
   otaVersion: string | null;
+  otaBuiltAt?: number | null;
   nativeVersionName: string;
   serverBasePath: string;
 }
@@ -57,7 +64,12 @@ export interface LiveAppMeta {
 
 interface InAppUpdaterPlugin {
   getStatus(): Promise<NativeUpdaterStatus>;
-  applyZipUpdate(options: { url: string; version: string }): Promise<{ updated: boolean; version: string; path: string }>;
+  applyZipUpdate(options: { url: string; version: string; builtAt?: number }): Promise<{
+    updated: boolean;
+    version: string;
+    builtAt?: number;
+    path: string;
+  }>;
   resetToBuiltIn(): Promise<{ reset: boolean }>;
 }
 
@@ -65,6 +77,46 @@ const InAppUpdater = registerPlugin<InAppUpdaterPlugin>('InAppUpdater');
 
 export function isNativeAndroidApp(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+}
+
+export function getLastAppliedBuildTime(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.localStorage.getItem(LAST_APPLIED_BUILD_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setLastAppliedBuildTime(builtAt: number): void {
+  if (typeof window === 'undefined' || !Number.isFinite(builtAt) || builtAt <= 0) return;
+  try {
+    window.localStorage.setItem(LAST_APPLIED_BUILD_KEY, String(Math.floor(builtAt)));
+  } catch {
+    // Ignore storage error
+  }
+}
+
+export function getEffectiveLocalBuildTime(nativeStatus?: NativeUpdaterStatus | null): number {
+  return Math.max(APP_BUILD_TIME, nativeStatus?.otaBuiltAt ?? 0, getLastAppliedBuildTime());
+}
+
+export function isRemoteMetaNewer(
+  remote: LiveAppMeta | null,
+  nativeStatus?: NativeUpdaterStatus | null
+): boolean {
+  if (!remote) return false;
+  const cmp = compareVersions(remote.version, APP_VERSION);
+  if (cmp > 0) return true;
+  if (cmp === 0 && remote.builtAt != null) {
+    const localBuild = getEffectiveLocalBuildTime(nativeStatus);
+    if (localBuild > 0 && remote.builtAt > localBuild + 1000) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function getSavedAppUrl(): string {
@@ -132,15 +184,29 @@ export async function getNativeUpdaterStatus(): Promise<NativeUpdaterStatus | nu
   }
 }
 
-export async function applyInAppOtaUpdate(url: string, version: string): Promise<void> {
+export async function applyInAppOtaUpdate(
+  url: string,
+  version: string,
+  builtAt?: number | null
+): Promise<void> {
   if (!isNativeAndroidApp()) {
     throw new Error('In-app bundle updates run inside the installed CueTile Android app.');
   }
-  await InAppUpdater.applyZipUpdate({ url, version });
+  const cacheBustedUrl = url.includes('/api/ota-bundle.zip') && !url.includes('?')
+    ? `${url}?t=${Date.now()}`
+    : url;
+  const resolvedBuiltAt = typeof builtAt === 'number' && builtAt > 0 ? builtAt : Date.now();
+  await InAppUpdater.applyZipUpdate({ url: cacheBustedUrl, version, builtAt: resolvedBuiltAt });
+  setLastAppliedBuildTime(resolvedBuiltAt);
 }
 
 export async function resetOtaToBuiltIn(): Promise<void> {
   if (!isNativeAndroidApp()) return;
+  try {
+    window.localStorage.removeItem(LAST_APPLIED_BUILD_KEY);
+  } catch {
+    // Ignore storage error
+  }
   await InAppUpdater.resetToBuiltIn();
 }
 
@@ -149,7 +215,7 @@ export async function fetchLiveAppMeta(customBaseUrl?: string): Promise<LiveAppM
   if (isNativeAndroidApp() && !base) return null;
 
   try {
-    const res = await fetch(`${base}/api/app-meta`, { cache: 'no-store' });
+    const res = await fetch(`${base}/api/app-meta?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = (await res.json()) as {
       version?: string;

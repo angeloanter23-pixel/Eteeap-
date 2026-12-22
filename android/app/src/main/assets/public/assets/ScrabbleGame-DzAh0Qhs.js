@@ -1,4 +1,4 @@
-import { _ as __toESM, a as playWoodPlaceSound, c as VolumeX, d as RotateCcw, f as LoaderCircle, g as require_react, h as __vitePreload, i as playWoodPickupSound, l as Volume2, m as createLucideIcon, n as playErrorSound, o as require_jsx_runtime, p as Check, r as playSuccessSound, s as X, t as playBingoSound, u as Shuffle } from "./index-CjtrOmaM.js";
+import { _ as require_react, a as playWoodPlaceSound, c as VolumeX, d as RotateCcw, f as Play, g as __vitePreload, h as createLucideIcon, i as playWoodPickupSound, l as Volume2, m as Check, n as playErrorSound, o as require_jsx_runtime, p as LoaderCircle, r as playSuccessSound, s as X, t as playBingoSound, u as Shuffle, v as __toESM } from "./index-IBNzudlU.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -23,6 +23,40 @@ var ArrowLeftRight = createLucideIcon("arrow-left-right", [
 		key: "h6l3hr"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Pause = createLucideIcon("pause", [["rect", {
+	x: "14",
+	y: "3",
+	width: "5",
+	height: "18",
+	rx: "1",
+	key: "kaeet6"
+}], ["rect", {
+	x: "5",
+	y: "3",
+	width: "5",
+	height: "18",
+	rx: "1",
+	key: "1wsw3u"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SkipForward = createLucideIcon("skip-forward", [["path", {
+	d: "M21 4v16",
+	key: "7j8fe9"
+}], ["path", {
+	d: "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
+	key: "zs4d6"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -850,12 +884,14 @@ var DEFAULT_STATS = {
 	bestWord: "",
 	bestWordScore: 0
 };
-function createFreshGame(difficulty) {
+function createFreshGame(difficulty, mode = "pvb", botDifficultyA = "medium") {
 	const pDraw = drawTiles(createShuffledBag(), 7);
 	const bDraw = drawTiles(pDraw.remaining, 7);
 	return {
 		status: "PLAYING",
+		mode,
 		difficulty,
+		botDifficultyA,
 		board: createEmptyBoard(),
 		bag: bDraw.remaining,
 		playerRack: pDraw.drawn,
@@ -926,8 +962,15 @@ var ScrabbleGame = () => {
 	const [selected, setSelected] = import_react.useState(null);
 	const [zoomed, setZoomed] = import_react.useState(false);
 	const [isBotThinking, setIsBotThinking] = import_react.useState(false);
+	const [bvbPaused, setBvbPaused] = import_react.useState(false);
+	const [bvbSpeed, setBvbSpeed] = import_react.useState("normal");
 	const [notice, setNotice] = import_react.useState(null);
 	const [confirmNewGame, setConfirmNewGame] = import_react.useState(false);
+	const activeMode = game.mode ?? "pvb";
+	const isBotVsBot = activeMode === "bvb";
+	const botDiffA = game.botDifficultyA ?? "medium";
+	const sideALabel = isBotVsBot ? "Bot A" : "You";
+	const sideBLabel = isBotVsBot ? "Bot B" : "Bot";
 	const [blankModal, setBlankModal] = import_react.useState(null);
 	const [exchangeOpen, setExchangeOpen] = import_react.useState(false);
 	const [exchangeIds, setExchangeIds] = import_react.useState(/* @__PURE__ */ new Set());
@@ -997,7 +1040,7 @@ var ScrabbleGame = () => {
 			botScore = Math.max(0, botScore - botPenalty);
 		}
 		const winner = reason === "resign" ? "bot" : playerScore > botScore ? "you" : botScore > playerScore ? "bot" : "tie";
-		setStats((prev) => ({
+		if ((base.mode ?? "pvb") !== "bvb") setStats((prev) => ({
 			gamesPlayed: prev.gamesPlayed + 1,
 			wins: winner === "you" ? prev.wins + 1 : prev.wins,
 			bestScore: Math.max(prev.bestScore, playerScore),
@@ -1316,121 +1359,175 @@ var ScrabbleGame = () => {
 		});
 		setExchangeIds(/* @__PURE__ */ new Set());
 	};
-	import_react.useEffect(() => {
-		if (game.status !== "PLAYING" || game.turn !== "bot" || !dictionary) return;
-		setIsBotThinking(true);
-		botTimerRef.current = window.setTimeout(() => {
-			const move = findBestBotMove(game.board, game.botRack, dictionary, game.difficulty);
-			if (move) playWoodPlaceSound(muted);
-			setGame((prev) => {
-				if (prev.status !== "PLAYING" || prev.turn !== "bot") return prev;
-				if (!move) {
-					if (prev.bag.length >= 7 && prev.botRack.length > 0) {
-						const count = Math.min(3, prev.botRack.length);
-						const swapOut = prev.botRack.slice(0, count);
-						const keep = prev.botRack.slice(count);
-						const { drawn, remaining } = drawTiles(prev.bag, count);
-						const record = {
-							id: `b-${Date.now()}`,
-							player: "bot",
-							type: "exchange",
-							score: 0,
-							exchangedCount: count,
-							timestamp: Date.now()
-						};
-						return {
-							...prev,
-							bag: shuffleArray([...remaining, ...swapOut]),
-							botRack: [...keep, ...drawn],
-							turn: "you",
-							consecutivePasses: 0,
-							history: [record, ...prev.history]
-						};
-					}
-					const nextPasses = prev.consecutivePasses + 1;
+	const executeAutomatedBotTurn = import_react.useCallback((side) => {
+		if (!dictionary) return;
+		const isSideA = side === "you";
+		const rack = isSideA ? game.playerRack : game.botRack;
+		const diff = isSideA ? game.botDifficultyA ?? "medium" : game.difficulty;
+		const move = findBestBotMove(game.board, rack, dictionary, diff);
+		if (move) playWoodPlaceSound(muted);
+		setGame((prev) => {
+			if (prev.status !== "PLAYING" || prev.turn !== side) return prev;
+			const curRack = isSideA ? prev.playerRack : prev.botRack;
+			const nextTurn = isSideA ? "bot" : "you";
+			if (!move) {
+				if (prev.bag.length >= 7 && curRack.length > 0) {
+					const count = Math.min(3, curRack.length);
+					const swapOut = curRack.slice(0, count);
+					const keep = curRack.slice(count);
+					const { drawn, remaining } = drawTiles(prev.bag, count);
 					const record = {
-						id: `b-${Date.now()}`,
-						player: "bot",
-						type: "pass",
+						id: `${side}-${Date.now()}`,
+						player: side,
+						type: "exchange",
 						score: 0,
+						exchangedCount: count,
 						timestamp: Date.now()
 					};
-					const updated = {
+					return {
 						...prev,
-						turn: "you",
-						consecutivePasses: nextPasses,
+						bag: shuffleArray([...remaining, ...swapOut]),
+						playerRack: isSideA ? [...keep, ...drawn] : prev.playerRack,
+						botRack: isSideA ? prev.botRack : [...keep, ...drawn],
+						turn: nextTurn,
+						consecutivePasses: 0,
 						history: [record, ...prev.history]
 					};
-					if (nextPasses >= 6) return finalizeGameOver(updated, "passes");
-					return updated;
 				}
-				const nextBoard = prev.board.map((row) => row.map((cell) => ({
-					...cell,
-					isLastBotMove: false
-				})));
-				const usedIds = new Set(move.placements.map((p) => p.tileId));
-				const rackMap = new Map(prev.botRack.map((t) => [t.id, t]));
-				for (const p of move.placements) {
-					const tile = rackMap.get(p.tileId);
-					if (!tile) continue;
-					nextBoard[p.r][p.c] = {
-						tile: tile.isBlank ? {
-							...tile,
-							letter: p.letter
-						} : tile,
-						locked: true,
-						isLastBotMove: true
-					};
-				}
-				const remainingRack = prev.botRack.filter((t) => !usedIds.has(t.id));
-				const { drawn, remaining } = drawTiles(prev.bag, Math.max(0, 7 - remainingRack.length));
-				const nextBotRack = [...remainingRack, ...drawn];
+				const nextPasses = prev.consecutivePasses + 1;
 				const record = {
-					id: `b-${Date.now()}`,
-					player: "bot",
-					type: "play",
-					word: move.word,
-					extraWords: move.extraWords,
-					score: move.score,
-					isBingo: move.isBingo,
+					id: `${side}-${Date.now()}`,
+					player: side,
+					type: "pass",
+					score: 0,
 					timestamp: Date.now()
 				};
 				const updated = {
 					...prev,
-					board: nextBoard,
-					bag: remaining,
-					botRack: nextBotRack,
-					botScore: prev.botScore + move.score,
-					turn: "you",
-					consecutivePasses: 0,
+					turn: nextTurn,
+					consecutivePasses: nextPasses,
 					history: [record, ...prev.history]
 				};
-				if (nextBotRack.length === 0 && remaining.length === 0) return finalizeGameOver(updated, "out", "bot");
+				if (nextPasses >= 6) return finalizeGameOver(updated, "passes");
 				return updated;
-			});
+			}
+			const nextBoard = prev.board.map((row) => row.map((cell) => ({
+				...cell,
+				isLastBotMove: isSideA ? cell.isLastBotMove : false,
+				isLastPlayerMove: isSideA ? false : cell.isLastPlayerMove
+			})));
+			const usedIds = new Set(move.placements.map((p) => p.tileId));
+			const rackMap = new Map(curRack.map((t) => [t.id, t]));
+			for (const p of move.placements) {
+				const tile = rackMap.get(p.tileId);
+				if (!tile) continue;
+				nextBoard[p.r][p.c] = {
+					tile: tile.isBlank ? {
+						...tile,
+						letter: p.letter
+					} : tile,
+					locked: true,
+					isLastPlayerMove: isSideA,
+					isLastBotMove: !isSideA
+				};
+			}
+			const remainingRack = curRack.filter((t) => !usedIds.has(t.id));
+			const { drawn, remaining } = drawTiles(prev.bag, Math.max(0, 7 - remainingRack.length));
+			const nextRack = [...remainingRack, ...drawn];
+			const record = {
+				id: `${side}-${Date.now()}`,
+				player: side,
+				type: "play",
+				word: move.word,
+				extraWords: move.extraWords,
+				score: move.score,
+				isBingo: move.isBingo,
+				timestamp: Date.now()
+			};
+			const updated = {
+				...prev,
+				board: nextBoard,
+				bag: remaining,
+				playerRack: isSideA ? nextRack : prev.playerRack,
+				botRack: isSideA ? prev.botRack : nextRack,
+				playerScore: isSideA ? prev.playerScore + move.score : prev.playerScore,
+				botScore: isSideA ? prev.botScore : prev.botScore + move.score,
+				turn: nextTurn,
+				consecutivePasses: 0,
+				history: [record, ...prev.history]
+			};
+			if (nextRack.length === 0 && remaining.length === 0) return finalizeGameOver(updated, "out", side);
+			return updated;
+		});
+	}, [
+		dictionary,
+		finalizeGameOver,
+		game.board,
+		game.botDifficultyA,
+		game.botRack,
+		game.difficulty,
+		game.playerRack,
+		muted
+	]);
+	import_react.useEffect(() => {
+		if (game.status !== "PLAYING" || !dictionary) return;
+		if (!(isBotVsBot ? !bvbPaused : game.turn === "bot")) {
 			setIsBotThinking(false);
-		}, 680);
+			return;
+		}
+		const delayMs = isBotVsBot ? bvbSpeed === "fast" ? 280 : bvbSpeed === "slow" ? 1250 : 680 : 680;
+		setIsBotThinking(true);
+		const activeSide = game.turn;
+		botTimerRef.current = window.setTimeout(() => {
+			executeAutomatedBotTurn(activeSide);
+			setIsBotThinking(false);
+		}, delayMs);
 		return () => {
 			if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
 		};
 	}, [
 		game.status,
 		game.turn,
+		game.history.length,
+		isBotVsBot,
+		bvbPaused,
+		bvbSpeed,
 		dictionary
 	]);
-	const handleStartNewGame = (diff) => {
+	const handleStepBotVsBot = () => {
+		if (!isBotVsBot || game.status !== "PLAYING" || !dictionary) return;
+		setIsBotThinking(true);
+		window.setTimeout(() => {
+			executeAutomatedBotTurn(game.turn);
+			setIsBotThinking(false);
+		}, 30);
+	};
+	const handleStartNewGame = (diff, mode, diffA) => {
 		if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
 		setIsBotThinking(false);
+		setBvbPaused(false);
 		setSelected(null);
 		setConfirmNewGame(false);
 		setExchangeOpen(false);
 		setNotice(null);
-		setGame(createFreshGame(diff ?? game.difficulty));
+		setGame(createFreshGame(diff ?? game.difficulty, mode ?? activeMode, diffA ?? botDiffA));
 	};
 	const handleChangeDifficulty = (diff) => {
 		setGame((prev) => ({
 			...prev,
 			difficulty: diff
+		}));
+	};
+	const handleChangeBotDifficultyA = (diff) => {
+		setGame((prev) => ({
+			...prev,
+			botDifficultyA: diff
+		}));
+	};
+	const handleChangeMode = (nextMode) => {
+		setGame((prev) => ({
+			...prev,
+			mode: nextMode
 		}));
 	};
 	const handleDragStart = (e, source) => {
@@ -1491,30 +1588,71 @@ var ScrabbleGame = () => {
 						children: "15×15 classic board · 100 tiles · Offline dictionary"
 					})]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "max-w-xs mx-auto space-y-2",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl",
-						children: [
-							"easy",
-							"medium",
-							"hard"
-						].map((level) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => handleChangeDifficulty(level),
-							className: `min-h-[40px] text-xs font-semibold capitalize rounded-lg transition-colors ${game.difficulty === level ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
-							children: level
-						}, level))
-					})
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "max-w-xs mx-auto space-y-3",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => handleChangeMode("pvb"),
+								className: `min-h-[40px] text-xs font-semibold rounded-lg transition-colors ${activeMode === "pvb" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+								children: "You vs Bot"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => handleChangeMode("bvb"),
+								className: `min-h-[40px] text-xs font-semibold rounded-lg transition-colors ${activeMode === "bvb" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+								children: "Bot vs Bot"
+							})]
+						}),
+						activeMode === "bvb" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5 text-left",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-medium text-slate-500 px-1",
+								children: "Bot A"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl",
+								children: [
+									"easy",
+									"medium",
+									"hard"
+								].map((level) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => handleChangeBotDifficultyA(level),
+									className: `min-h-[36px] text-xs font-semibold capitalize rounded-lg transition-colors ${botDiffA === level ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+									children: level
+								}, level))
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5 text-left",
+							children: [activeMode === "bvb" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-medium text-slate-500 px-1",
+								children: "Bot B"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl",
+								children: [
+									"easy",
+									"medium",
+									"hard"
+								].map((level) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => handleChangeDifficulty(level),
+									className: `min-h-[36px] text-xs font-semibold capitalize rounded-lg transition-colors ${game.difficulty === level ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+									children: level
+								}, level))
+							})]
+						})
+					]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "flex flex-col sm:flex-row items-center justify-center gap-3",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
-						onClick: () => handleStartNewGame(game.difficulty),
+						onClick: () => handleStartNewGame(game.difficulty, activeMode, botDiffA),
 						disabled: dictLoading,
 						className: "btn-3d-primary min-h-[46px] px-8 py-2.5 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 whitespace-nowrap",
-						children: dictLoading ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Loading words..." })] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Start Game" })
+						children: dictLoading ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Loading words..." })] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: activeMode === "bvb" ? "Start Match" : "Start Game" })
 					})
 				}),
 				dictError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -1576,20 +1714,21 @@ var ScrabbleGame = () => {
 			]
 		})
 	});
-	const isPlayerTurn = game.status === "PLAYING" && game.turn === "you" && !isBotThinking;
+	const isPlayerTurn = !isBotVsBot && game.status === "PLAYING" && game.turn === "you" && !isBotThinking;
+	const activeDisplayRack = isBotVsBot ? game.turn === "you" ? game.playerRack : game.botRack : game.playerRack;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "max-w-5xl mx-auto px-2.5 sm:px-6 py-4 sm:py-6",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center justify-between gap-3 mb-4",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-4 sm:gap-6",
+					className: "flex items-center gap-3 sm:gap-5",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: `px-3 py-1.5 rounded-xl border transition-colors ${game.turn === "you" && game.status === "PLAYING" ? "bg-white border-blue-500 shadow-sm" : "bg-slate-100/80 border-transparent"}`,
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[11px] font-medium text-slate-500 leading-none mb-1",
-								children: "You"
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-[11px] font-medium text-slate-500 leading-none mb-1 flex items-center gap-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: sideALabel }), isBotVsBot && isBotThinking && game.turn === "you" && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin text-blue-600" })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "font-mono tabular-nums text-xl font-bold text-slate-900 leading-none",
 								children: game.playerScore
@@ -1599,7 +1738,7 @@ var ScrabbleGame = () => {
 							className: `px-3 py-1.5 rounded-xl border transition-colors ${game.turn === "bot" && game.status === "PLAYING" ? "bg-white border-emerald-500 shadow-sm" : "bg-slate-100/80 border-transparent"}`,
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "text-[11px] font-medium text-slate-500 leading-none mb-1 flex items-center gap-1.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Bot" }), isBotThinking && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin text-emerald-600" })]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: sideBLabel }), isBotThinking && game.turn === "bot" && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin text-emerald-600" })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "font-mono tabular-nums text-xl font-bold text-slate-900 leading-none",
 								children: game.botScore
@@ -1616,7 +1755,7 @@ var ScrabbleGame = () => {
 								})
 							] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "capitalize",
-								children: game.difficulty
+								children: isBotVsBot ? `${botDiffA} vs ${game.difficulty}` : game.difficulty
 							})]
 						})
 					]
@@ -1693,7 +1832,7 @@ var ScrabbleGame = () => {
 												});
 											},
 											"aria-label": `Row ${r + 1} Column ${c + 1}${tile ? ` ${tile.letter}` : bonus ? ` ${bonus}` : ""}`,
-											className: `relative aspect-square w-full h-full rounded-[2px] sm:rounded-[3px] flex items-center justify-center overflow-hidden transition-transform focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:z-10 ${tile ? `scrabble-tile-wood ${isPending ? "scrabble-tile-pending z-10" : cell.isLastBotMove ? "scrabble-tile-bot-last" : ""} ${isSelectedCell ? "ring-2 ring-blue-600 -translate-y-[1px] z-20" : ""}` : `${bonusSquareClass(bonus)} ${selected && isPlayerTurn ? "hover:brightness-95 cursor-pointer" : ""}`}`,
+											className: `relative aspect-square w-full h-full rounded-[2px] sm:rounded-[3px] flex items-center justify-center overflow-hidden transition-transform focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:z-10 ${tile ? `scrabble-tile-wood ${isPending ? "scrabble-tile-pending z-10" : cell.isLastBotMove ? "scrabble-tile-bot-last" : cell.isLastPlayerMove && isBotVsBot ? "scrabble-tile-player-last" : ""} ${isSelectedCell ? "ring-2 ring-blue-600 -translate-y-[1px] z-20" : ""}` : `${bonusSquareClass(bonus)} ${selected && isPlayerTurn ? "hover:brightness-95 cursor-pointer" : ""}`}`,
 											children: tile ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: `font-serif font-bold leading-none ${zoomed ? "text-[17px]" : "text-[10px] sm:text-[15px] md:text-[17px]"} ${tile.isBlank ? "text-slate-700 underline decoration-dotted decoration-slate-400 underline-offset-2" : ""}`,
 												children: tile.letter || "?"
@@ -1738,6 +1877,9 @@ var ScrabbleGame = () => {
 							}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-medium text-amber-700",
 								children: movePreview.error
+							}) : isBotVsBot ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: `font-medium ${game.turn === "you" ? "text-blue-700" : "text-emerald-700"}`,
+								children: bvbPaused ? `Paused · ${game.turn === "you" ? "Bot A" : "Bot B"} next` : `${game.turn === "you" ? "Bot A" : "Bot B"} thinking...`
 							}) : isBotThinking ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-emerald-700 font-medium",
 								children: "Bot is choosing a word..."
@@ -1752,11 +1894,11 @@ var ScrabbleGame = () => {
 							},
 							onDrop: handleRackDrop,
 							className: "scrabble-tile-rack-wood max-w-[590px] mx-auto rounded-2xl px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-center gap-1.5 sm:gap-2.5 min-h-[64px] sm:min-h-[76px]",
-							children: game.playerRack.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							children: activeDisplayRack.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-xs text-amber-100/60",
 								children: pendingCount > 0 ? "All tiles placed on board" : "Empty rack"
-							}) : game.playerRack.map((tile) => {
-								const isSelected = selected?.type === "rack" && selected.tileId === tile.id;
+							}) : activeDisplayRack.map((tile) => {
+								const isSelected = !isBotVsBot && selected?.type === "rack" && selected.tileId === tile.id;
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									disabled: !isPlayerTurn,
@@ -1767,7 +1909,7 @@ var ScrabbleGame = () => {
 									}),
 									onClick: () => handleRackTileClick(tile),
 									"aria-label": tile.isBlank ? "Blank tile, 0 points" : `${tile.letter}, ${tile.points} points`,
-									className: `scrabble-tile-wood relative w-11 h-12 sm:w-13 sm:h-14 rounded-lg flex items-center justify-center select-none cursor-pointer disabled:opacity-60 ${isSelected ? "-translate-y-2 ring-2 ring-blue-500 shadow-lg" : "hover:-translate-y-0.5"}`,
+									className: `scrabble-tile-wood relative w-11 h-12 sm:w-13 sm:h-14 rounded-lg flex items-center justify-center select-none ${isPlayerTurn ? "cursor-pointer hover:-translate-y-0.5" : "cursor-default opacity-95"} ${isSelected ? "-translate-y-2 ring-2 ring-blue-500 shadow-lg" : ""}`,
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "font-serif text-xl sm:text-2xl font-bold leading-none",
 										children: tile.isBlank ? "" : tile.letter
@@ -1778,7 +1920,31 @@ var ScrabbleGame = () => {
 								}, tile.id);
 							})
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						isBotVsBot ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "max-w-[590px] mx-auto grid grid-cols-3 gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setBvbPaused((p) => !p),
+									disabled: game.status !== "PLAYING",
+									className: `${bvbPaused ? "btn-3d-primary" : "btn-3d-secondary"} min-h-[44px] px-3 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap`,
+									children: [bvbPaused ? /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: bvbPaused ? "Resume" : "Pause" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleStepBotVsBot,
+									disabled: game.status !== "PLAYING" || !bvbPaused || !dictionary,
+									className: "btn-3d-secondary min-h-[44px] px-3 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(SkipForward, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Step" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setBvbSpeed((s) => s === "slow" ? "normal" : s === "normal" ? "fast" : "slow"),
+									className: "btn-3d-secondary min-h-[44px] px-3 text-xs font-semibold rounded-xl flex items-center justify-center capitalize whitespace-nowrap",
+									children: ["Speed: ", bvbSpeed]
+								})
+							]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "max-w-[590px] mx-auto grid grid-cols-5 gap-1.5 sm:gap-2",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -1835,28 +2001,70 @@ var ScrabbleGame = () => {
 					className: "space-y-4",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-xs font-semibold text-slate-900",
-								children: "Bot Level"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[11px] font-mono text-slate-400",
-								children: dictionary ? `${Math.round(dictionary.size / 1e3)}k words` : "..."
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl",
-							children: [
-								"easy",
-								"medium",
-								"hard"
-							].map((level) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => handleChangeDifficulty(level),
-								className: `min-h-[34px] text-xs font-semibold capitalize rounded-lg transition-colors ${game.difficulty === level ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
-								children: level
-							}, level))
-						})]
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "text-xs font-semibold text-slate-900",
+									children: "Mode"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] font-mono text-slate-400",
+									children: dictionary ? `${Math.round(dictionary.size / 1e3)}k words` : "..."
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => handleStartNewGame(game.difficulty, "pvb", botDiffA),
+									className: `min-h-[34px] text-xs font-semibold rounded-lg transition-colors ${activeMode === "pvb" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+									children: "You vs Bot"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => handleStartNewGame(game.difficulty, "bvb", botDiffA),
+									className: `min-h-[34px] text-xs font-semibold rounded-lg transition-colors ${activeMode === "bvb" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+									children: "Bot vs Bot"
+								})]
+							}),
+							isBotVsBot && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] font-medium text-blue-700",
+									children: "Bot A"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl",
+									children: [
+										"easy",
+										"medium",
+										"hard"
+									].map((level) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleChangeBotDifficultyA(level),
+										className: `min-h-[32px] text-xs font-semibold capitalize rounded-lg transition-colors ${botDiffA === level ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+										children: level
+									}, level))
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: `text-[11px] font-medium ${isBotVsBot ? "text-emerald-700" : "text-slate-500"}`,
+									children: isBotVsBot ? "Bot B" : "Bot Level"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl",
+									children: [
+										"easy",
+										"medium",
+										"hard"
+									].map((level) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleChangeDifficulty(level),
+										className: `min-h-[32px] text-xs font-semibold capitalize rounded-lg transition-colors ${game.difficulty === level ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`,
+										children: level
+									}, level))
+								})]
+							})
+						]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "bg-white border border-slate-200/80 rounded-2xl p-4 space-y-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -1872,7 +2080,7 @@ var ScrabbleGame = () => {
 							className: "text-xs text-slate-400 py-3",
 							children: "No moves yet."
 						}) : /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
-							className: "divide-y divide-slate-100 max-h-64 lg:max-h-[390px] overflow-y-auto pr-1 text-xs",
+							className: "divide-y divide-slate-100 max-h-64 lg:max-h-[360px] overflow-y-auto pr-1 text-xs",
 							children: game.history.map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 								className: "py-2 flex items-center justify-between gap-2",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -1880,7 +2088,7 @@ var ScrabbleGame = () => {
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: `font-semibold ${m.player === "you" ? "text-blue-700" : "text-emerald-700"}`,
-											children: m.player === "you" ? "You" : "Bot"
+											children: m.player === "you" ? sideALabel : sideBLabel
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											"aria-hidden": "true",
@@ -2026,7 +2234,7 @@ var ScrabbleGame = () => {
 							className: "space-y-1",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 								className: "text-xl font-bold text-slate-900",
-								children: game.winner === "you" ? "You Won" : game.winner === "bot" ? "Bot Won" : "Draw"
+								children: game.winner === "you" ? isBotVsBot ? "Bot A Won" : "You Won" : game.winner === "bot" ? isBotVsBot ? "Bot B Won" : "Bot Won" : "Draw"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs text-slate-500",
 								children: game.endReason === "out" ? "All tiles played" : "Consecutive passes"
@@ -2036,13 +2244,13 @@ var ScrabbleGame = () => {
 							className: "grid grid-cols-2 gap-3 py-3 border-y border-slate-100",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "text-xs text-slate-500",
-								children: "You"
+								children: sideALabel
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "font-mono tabular-nums text-2xl font-bold text-slate-900 mt-0.5",
 								children: game.playerScore
 							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "text-xs text-slate-500",
-								children: "Bot"
+								children: sideBLabel
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "font-mono tabular-nums text-2xl font-bold text-slate-900 mt-0.5",
 								children: game.botScore
@@ -2052,7 +2260,7 @@ var ScrabbleGame = () => {
 							type: "button",
 							onClick: () => handleStartNewGame(),
 							className: "btn-3d-primary w-full min-h-[46px] text-sm font-semibold rounded-xl",
-							children: "Play Again"
+							children: isBotVsBot ? "Watch Again" : "Play Again"
 						})
 					]
 				})

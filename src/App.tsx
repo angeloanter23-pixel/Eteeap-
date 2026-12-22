@@ -5,6 +5,7 @@ import { ActiveView, TopBar } from './components/TopBar';
 import { AppDrawer } from './components/AppDrawer';
 import { PracticeStage } from './components/PracticeStage';
 import { DeckManager } from './components/DeckManager';
+import { AnalyticsPanel } from './components/AnalyticsPanel';
 import { QAEditorModal } from './components/QAEditorModal';
 import { UpdatesPanel } from './components/UpdatesPanel';
 import { OfflineIndicator, PWAInstallBanner } from './components/PWAControls';
@@ -18,8 +19,10 @@ import {
   fetchGitHubReleases,
   fetchLiveAppMeta,
   getAutoUpdateEnabled,
+  getNativeUpdaterStatus,
   getSavedRepoSlug,
   isNativeAndroidApp,
+  isRemoteMetaNewer,
   loadCachedReleases,
 } from './utils/updates';
 
@@ -126,12 +129,12 @@ export default function App() {
 
       if (autoApplyNative) {
         try {
-          const liveMeta = await fetchLiveAppMeta();
-          if (
-            liveMeta?.otaBundleUrl &&
-            compareVersions(liveMeta.version, APP_VERSION) > 0
-          ) {
-            await applyInAppOtaUpdate(liveMeta.otaBundleUrl, liveMeta.version);
+          const [liveMeta, nativeStatus] = await Promise.all([
+            fetchLiveAppMeta(),
+            getNativeUpdaterStatus(),
+          ]);
+          if (liveMeta?.otaBundleUrl && isRemoteMetaNewer(liveMeta, nativeStatus)) {
+            await applyInAppOtaUpdate(liveMeta.otaBundleUrl, liveMeta.version, liveMeta.builtAt);
           }
         } catch {
           // Silent fallback check
@@ -174,7 +177,7 @@ export default function App() {
     id?: string;
     question: string;
     answer: string;
-    category: QACategory;
+    category?: QACategory;
     notes?: string;
   }) => {
     if (payload.id) {
@@ -185,7 +188,7 @@ export default function App() {
                 ...item,
                 question: payload.question,
                 answer: payload.answer,
-                category: payload.category,
+                category: payload.category ?? item.category ?? 'Custom',
                 notes: payload.notes,
               }
             : item
@@ -198,7 +201,7 @@ export default function App() {
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       question: payload.question,
       answer: payload.answer,
-      category: payload.category,
+      category: payload.category ?? 'Custom',
       notes: payload.notes,
       masteryCount: 0,
       attempts: 0,
@@ -210,12 +213,12 @@ export default function App() {
     setActiveView('practice');
   };
 
-  const handleSaveBulk = (newEntries: Array<Pick<QAItem, 'question' | 'answer' | 'category' | 'notes'>>) => {
+  const handleSaveBulk = (newEntries: Array<Pick<QAItem, 'question' | 'answer' | 'notes'>>) => {
     const created: QAItem[] = newEntries.map((entry, idx) => ({
       id: `qa-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
       question: entry.question,
       answer: entry.answer,
-      category: entry.category,
+      category: 'Custom',
       notes: entry.notes,
       masteryCount: 0,
       attempts: 0,
@@ -239,36 +242,68 @@ export default function App() {
     }
   };
 
-  const handleRecordResult = useCallback((itemId: string, wasCorrect: boolean) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === itemId
-          ? {
-              ...item,
-              attempts: item.attempts + 1,
-              masteryCount: wasCorrect ? item.masteryCount + 1 : item.masteryCount,
-              lastPracticedAt: Date.now(),
-            }
-          : item
-      )
-    );
+  const handleRecordResult = useCallback(
+    (itemId: string, wasCorrect: boolean, accuracyPercent: number) => {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === itemId
+            ? {
+                ...item,
+                attempts: item.attempts + 1,
+                masteryCount: wasCorrect ? item.masteryCount + 1 : item.masteryCount,
+                lastAccuracy: accuracyPercent,
+                totalAccuracySum: (item.totalAccuracySum ?? 0) + accuracyPercent,
+                lastPracticedAt: Date.now(),
+              }
+            : item
+        )
+      );
 
-    setSessionStats((prev) => {
-      if (wasCorrect) {
-        const nextStreak = prev.currentStreak + 1;
+      setSessionStats((prev) => {
+        const nextTotalChecks = (prev.totalChecks ?? 0) + 1;
+        const nextAccSum = (prev.totalAccuracySum ?? 0) + accuracyPercent;
+        if (wasCorrect) {
+          const nextStreak = prev.currentStreak + 1;
+          return {
+            completedInSession: prev.completedInSession + 1,
+            correctFirstTry: prev.correctFirstTry + 1,
+            currentStreak: nextStreak,
+            bestStreak: Math.max(prev.bestStreak, nextStreak),
+            totalChecks: nextTotalChecks,
+            totalAccuracySum: nextAccSum,
+          };
+        }
         return {
-          completedInSession: prev.completedInSession + 1,
-          correctFirstTry: prev.correctFirstTry + 1,
-          currentStreak: nextStreak,
-          bestStreak: Math.max(prev.bestStreak, nextStreak),
+          ...prev,
+          currentStreak: 0,
+          totalChecks: nextTotalChecks,
+          totalAccuracySum: nextAccSum,
         };
-      }
-      return {
-        ...prev,
-        currentStreak: 0,
-      };
+      });
+    },
+    []
+  );
+
+  const handleResetAnalytics = () => {
+    setItems((prev) =>
+      prev.map((item) => ({
+        ...item,
+        attempts: 0,
+        masteryCount: 0,
+        lastAccuracy: undefined,
+        totalAccuracySum: undefined,
+        lastPracticedAt: undefined,
+      }))
+    );
+    setSessionStats({
+      completedInSession: 0,
+      correctFirstTry: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      totalChecks: 0,
+      totalAccuracySum: 0,
     });
-  }, []);
+  };
 
   const handleResetStarterDeck = () => {
     setItems((prev) => {
@@ -333,6 +368,15 @@ export default function App() {
             onOpenDocxModal={handleOpenDocxImport}
             onResetStarterDeck={handleResetStarterDeck}
             onImportItems={handleImportItems}
+          />
+        )}
+
+        {activeView === 'analytics' && (
+          <AnalyticsPanel
+            items={items}
+            sessionStats={sessionStats}
+            onPracticeItem={handlePracticeItem}
+            onResetStats={handleResetAnalytics}
           />
         )}
 

@@ -28,6 +28,7 @@ public class InAppUpdaterPlugin extends Plugin {
 
     private static final String OTA_PREFS_NAME = "CueTileOtaPrefs";
     private static final String KEY_OTA_VERSION = "otaVersion";
+    private static final String KEY_OTA_BUILT_AT = "otaBuiltAt";
     private static final String OTA_ROOT_DIR = "cuetile-ota";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -38,6 +39,7 @@ public class InAppUpdaterPlugin extends Plugin {
 
         String savedServerPath = webPrefs.getString(WebView.CAP_SERVER_PATH, "");
         String otaVersion = otaPrefs.getString(KEY_OTA_VERSION, "");
+        long otaBuiltAt = otaPrefs.getLong(KEY_OTA_BUILT_AT, 0L);
         boolean otaActive = savedServerPath != null && !savedServerPath.isEmpty() && new File(savedServerPath).exists();
 
         String nativeVersionName = "";
@@ -53,6 +55,7 @@ public class InAppUpdaterPlugin extends Plugin {
         ret.put("isNativeAndroid", true);
         ret.put("otaActive", otaActive);
         ret.put("otaVersion", otaActive && otaVersion != null && !otaVersion.isEmpty() ? otaVersion : null);
+        ret.put("otaBuiltAt", otaActive && otaBuiltAt > 0L ? otaBuiltAt : null);
         ret.put("nativeVersionName", nativeVersionName);
         ret.put("serverBasePath", savedServerPath != null ? savedServerPath : "");
         call.resolve(ret);
@@ -62,6 +65,8 @@ public class InAppUpdaterPlugin extends Plugin {
     public void applyZipUpdate(PluginCall call) {
         String downloadUrl = call.getString("url");
         String version = call.getString("version", "");
+        Double builtAtObj = call.getDouble("builtAt");
+        long builtAt = builtAtObj != null && builtAtObj > 0 ? builtAtObj.longValue() : System.currentTimeMillis();
 
         if (downloadUrl == null || downloadUrl.trim().isEmpty()) {
             call.reject("Missing update bundle URL.");
@@ -127,18 +132,32 @@ public class InAppUpdaterPlugin extends Plugin {
                 String finalPath = finalDir.getAbsolutePath();
 
                 SharedPreferences webPrefs = getContext().getSharedPreferences(WebView.WEBVIEW_PREFS_NAME, Activity.MODE_PRIVATE);
-                webPrefs.edit().putString(WebView.CAP_SERVER_PATH, finalPath).apply();
+                webPrefs.edit().putString(WebView.CAP_SERVER_PATH, finalPath).commit();
 
                 SharedPreferences otaPrefs = getContext().getSharedPreferences(OTA_PREFS_NAME, Activity.MODE_PRIVATE);
-                otaPrefs.edit().putString(KEY_OTA_VERSION, version).apply();
+                otaPrefs.edit()
+                    .putString(KEY_OTA_VERSION, version)
+                    .putLong(KEY_OTA_BUILT_AT, builtAt)
+                    .commit();
 
                 JSObject ret = new JSObject();
                 ret.put("updated", true);
                 ret.put("version", version);
+                ret.put("builtAt", builtAt);
                 ret.put("path", finalPath);
                 call.resolve(ret);
 
-                getActivity().runOnUiThread(() -> bridge.setServerBasePath(finalPath));
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.runOnUiThread(() -> {
+                        if (bridge != null && bridge.getWebView() != null) {
+                            bridge.getWebView().clearCache(true);
+                        }
+                        if (bridge != null) {
+                            bridge.setServerBasePath(finalPath);
+                        }
+                    });
+                }
             } catch (Exception ex) {
                 if (stagingDir != null) {
                     deleteRecursively(stagingDir);
@@ -152,10 +171,10 @@ public class InAppUpdaterPlugin extends Plugin {
     public void resetToBuiltIn(PluginCall call) {
         executor.execute(() -> {
             SharedPreferences webPrefs = getContext().getSharedPreferences(WebView.WEBVIEW_PREFS_NAME, Activity.MODE_PRIVATE);
-            webPrefs.edit().putString(WebView.CAP_SERVER_PATH, "").apply();
+            webPrefs.edit().putString(WebView.CAP_SERVER_PATH, "").commit();
 
             SharedPreferences otaPrefs = getContext().getSharedPreferences(OTA_PREFS_NAME, Activity.MODE_PRIVATE);
-            otaPrefs.edit().remove(KEY_OTA_VERSION).apply();
+            otaPrefs.edit().remove(KEY_OTA_VERSION).remove(KEY_OTA_BUILT_AT).commit();
 
             File otaRoot = new File(getContext().getFilesDir(), OTA_ROOT_DIR);
             if (otaRoot.exists()) {
@@ -166,7 +185,17 @@ public class InAppUpdaterPlugin extends Plugin {
             ret.put("reset", true);
             call.resolve(ret);
 
-            getActivity().runOnUiThread(() -> bridge.setServerAssetPath("public"));
+            Activity activity = getActivity();
+            if (activity != null) {
+                activity.runOnUiThread(() -> {
+                    if (bridge != null && bridge.getWebView() != null) {
+                        bridge.getWebView().clearCache(true);
+                    }
+                    if (bridge != null) {
+                        bridge.setServerAssetPath("public");
+                    }
+                });
+            }
         });
     }
 
@@ -209,33 +238,51 @@ public class InAppUpdaterPlugin extends Plugin {
             String canonicalTarget = targetDir.getCanonicalPath() + File.separator;
             byte[] buffer = new byte[16384];
 
-            try (InputStream rawIn = new BufferedInputStream(conn.getInputStream());
-                 ZipInputStream zis = new ZipInputStream(rawIn)) {
-                ZipEntry entry;
-                while ((entry = zis.getNextEntry()) != null) {
-                    File outFile = new File(targetDir, entry.getName());
-                    String canonicalOut = outFile.getCanonicalPath();
-                    if (!canonicalOut.equals(targetDir.getCanonicalPath()) && !canonicalOut.startsWith(canonicalTarget)) {
-                        throw new IOException("Blocked unsafe path in update archive: " + entry.getName());
+            try (InputStream rawIn = new BufferedInputStream(conn.getInputStream())) {
+                rawIn.mark(16);
+                byte[] magic = new byte[4];
+                int readTotal = 0;
+                while (readTotal < 2) {
+                    int n = rawIn.read(magic, readTotal, magic.length - readTotal);
+                    if (n < 0) break;
+                    readTotal += n;
+                }
+                if (readTotal < 2 || magic[0] != 0x50 || magic[1] != 0x4b) {
+                    String ct = conn.getContentType();
+                    if (ct != null && ct.toLowerCase().contains("text/html")) {
+                        throw new IOException("Server returned a web page instead of a zip bundle. Use a public GitHub release or shared app URL.");
                     }
+                    throw new IOException("Downloaded file is not a valid zip update bundle.");
+                }
+                rawIn.reset();
 
-                    if (entry.isDirectory()) {
-                        if (!outFile.exists() && !outFile.mkdirs()) {
-                            throw new IOException("Could not create directory: " + entry.getName());
+                try (ZipInputStream zis = new ZipInputStream(rawIn)) {
+                    ZipEntry entry;
+                    while ((entry = zis.getNextEntry()) != null) {
+                        File outFile = new File(targetDir, entry.getName());
+                        String canonicalOut = outFile.getCanonicalPath();
+                        if (!canonicalOut.equals(targetDir.getCanonicalPath()) && !canonicalOut.startsWith(canonicalTarget)) {
+                            throw new IOException("Blocked unsafe path in update archive: " + entry.getName());
                         }
-                    } else {
-                        File parent = outFile.getParentFile();
-                        if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                            throw new IOException("Could not create parent directory for: " + entry.getName());
-                        }
-                        try (BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(outFile))) {
-                            int len;
-                            while ((len = zis.read(buffer)) != -1) {
-                                bos.write(buffer, 0, len);
+
+                        if (entry.isDirectory()) {
+                            if (!outFile.exists() && !outFile.mkdirs()) {
+                                throw new IOException("Could not create directory: " + entry.getName());
+                            }
+                        } else {
+                            File parent = outFile.getParentFile();
+                            if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                                throw new IOException("Could not create parent directory for: " + entry.getName());
+                            }
+                            try (BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(outFile))) {
+                                int len;
+                                while ((len = zis.read(buffer)) != -1) {
+                                    bos.write(buffer, 0, len);
+                                }
                             }
                         }
+                        zis.closeEntry();
                     }
-                    zis.closeEntry();
                 }
             }
         } finally {

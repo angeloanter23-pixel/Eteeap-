@@ -3,8 +3,11 @@ import {
   ArrowLeftRight,
   Check,
   Loader2,
+  Pause,
+  Play,
   RotateCcw,
   Shuffle,
+  SkipForward,
   Star,
   Volume2,
   VolumeX,
@@ -17,6 +20,7 @@ import {
   BonusType,
   ScrabbleDifficulty,
   ScrabbleGameStatus,
+  ScrabbleMode,
   ScrabbleMoveRecord,
   ScrabbleSavedState,
   ScrabbleStats,
@@ -58,14 +62,20 @@ const DEFAULT_STATS: ScrabbleStats = {
   bestWordScore: 0,
 };
 
-function createFreshGame(difficulty: ScrabbleDifficulty): ScrabbleSavedState {
+function createFreshGame(
+  difficulty: ScrabbleDifficulty,
+  mode: ScrabbleMode = 'pvb',
+  botDifficultyA: ScrabbleDifficulty = 'medium'
+): ScrabbleSavedState {
   const fullBag = createShuffledBag();
   const pDraw = drawTiles(fullBag, 7);
   const bDraw = drawTiles(pDraw.remaining, 7);
 
   return {
     status: 'PLAYING',
+    mode,
     difficulty,
+    botDifficultyA,
     board: createEmptyBoard(),
     bag: bDraw.remaining,
     playerRack: pDraw.drawn,
@@ -157,8 +167,16 @@ export const ScrabbleGame: React.FC = () => {
   const [selected, setSelected] = useState<SelectionSource | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [isBotThinking, setIsBotThinking] = useState(false);
+  const [bvbPaused, setBvbPaused] = useState(false);
+  const [bvbSpeed, setBvbSpeed] = useState<'slow' | 'normal' | 'fast'>('normal');
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmNewGame, setConfirmNewGame] = useState(false);
+
+  const activeMode: ScrabbleMode = game.mode ?? 'pvb';
+  const isBotVsBot = activeMode === 'bvb';
+  const botDiffA: ScrabbleDifficulty = game.botDifficultyA ?? 'medium';
+  const sideALabel = isBotVsBot ? 'Bot A' : 'You';
+  const sideBLabel = isBotVsBot ? 'Bot B' : 'Bot';
 
   const [blankModal, setBlankModal] = useState<{
     tile: ScrabbleTile;
@@ -273,13 +291,15 @@ export const ScrabbleGame: React.FC = () => {
               ? 'bot'
               : 'tie';
 
-      setStats((prev) => ({
-        gamesPlayed: prev.gamesPlayed + 1,
-        wins: winner === 'you' ? prev.wins + 1 : prev.wins,
-        bestScore: Math.max(prev.bestScore, playerScore),
-        bestWord: prev.bestWord,
-        bestWordScore: prev.bestWordScore,
-      }));
+      if ((base.mode ?? 'pvb') !== 'bvb') {
+        setStats((prev) => ({
+          gamesPlayed: prev.gamesPlayed + 1,
+          wins: winner === 'you' ? prev.wins + 1 : prev.wins,
+          bestScore: Math.max(prev.bestScore, playerScore),
+          bestWord: prev.bestWord,
+          bestWordScore: prev.bestWordScore,
+        }));
+      }
 
       return {
         ...base,
@@ -633,31 +653,32 @@ export const ScrabbleGame: React.FC = () => {
     setExchangeIds(new Set());
   };
 
-  // Automatic Offline Bot Turn
-  useEffect(() => {
-    if (game.status !== 'PLAYING' || game.turn !== 'bot' || !dictionary) return;
-
-    setIsBotThinking(true);
-
-    botTimerRef.current = window.setTimeout(() => {
-      const move = findBestBotMove(game.board, game.botRack, dictionary, game.difficulty);
+  // Execute one automated turn for side 'you' (Bot A) or 'bot' (Bot B)
+  const executeAutomatedBotTurn = useCallback(
+    (side: 'you' | 'bot') => {
+      if (!dictionary) return;
+      const isSideA = side === 'you';
+      const rack = isSideA ? game.playerRack : game.botRack;
+      const diff = isSideA ? (game.botDifficultyA ?? 'medium') : game.difficulty;
+      const move = findBestBotMove(game.board, rack, dictionary, diff);
       if (move) {
         playWoodPlaceSound(muted);
       }
 
       setGame((prev) => {
-        if (prev.status !== 'PLAYING' || prev.turn !== 'bot') return prev;
+        if (prev.status !== 'PLAYING' || prev.turn !== side) return prev;
+        const curRack = isSideA ? prev.playerRack : prev.botRack;
+        const nextTurn: 'you' | 'bot' = isSideA ? 'bot' : 'you';
 
         if (!move) {
-          // Bot exchanges if possible, else passes
-          if (prev.bag.length >= 7 && prev.botRack.length > 0) {
-            const count = Math.min(3, prev.botRack.length);
-            const swapOut = prev.botRack.slice(0, count);
-            const keep = prev.botRack.slice(count);
+          if (prev.bag.length >= 7 && curRack.length > 0) {
+            const count = Math.min(3, curRack.length);
+            const swapOut = curRack.slice(0, count);
+            const keep = curRack.slice(count);
             const { drawn, remaining } = drawTiles(prev.bag, count);
             const record: ScrabbleMoveRecord = {
-              id: `b-${Date.now()}`,
-              player: 'bot',
+              id: `${side}-${Date.now()}`,
+              player: side,
               type: 'exchange',
               score: 0,
               exchangedCount: count,
@@ -666,8 +687,9 @@ export const ScrabbleGame: React.FC = () => {
             return {
               ...prev,
               bag: shuffleArray([...remaining, ...swapOut]),
-              botRack: [...keep, ...drawn],
-              turn: 'you',
+              playerRack: isSideA ? [...keep, ...drawn] : prev.playerRack,
+              botRack: isSideA ? prev.botRack : [...keep, ...drawn],
+              turn: nextTurn,
               consecutivePasses: 0,
               history: [record, ...prev.history],
             };
@@ -675,15 +697,15 @@ export const ScrabbleGame: React.FC = () => {
 
           const nextPasses = prev.consecutivePasses + 1;
           const record: ScrabbleMoveRecord = {
-            id: `b-${Date.now()}`,
-            player: 'bot',
+            id: `${side}-${Date.now()}`,
+            player: side,
             type: 'pass',
             score: 0,
             timestamp: Date.now(),
           };
           const updated: ScrabbleSavedState = {
             ...prev,
-            turn: 'you',
+            turn: nextTurn,
             consecutivePasses: nextPasses,
             history: [record, ...prev.history],
           };
@@ -694,10 +716,14 @@ export const ScrabbleGame: React.FC = () => {
         }
 
         const nextBoard = prev.board.map((row) =>
-          row.map((cell) => ({ ...cell, isLastBotMove: false }))
+          row.map((cell) => ({
+            ...cell,
+            isLastBotMove: isSideA ? cell.isLastBotMove : false,
+            isLastPlayerMove: isSideA ? false : cell.isLastPlayerMove,
+          }))
         );
         const usedIds = new Set(move.placements.map((p) => p.tileId));
-        const rackMap = new Map(prev.botRack.map((t) => [t.id, t]));
+        const rackMap = new Map(curRack.map((t) => [t.id, t]));
 
         for (const p of move.placements) {
           const tile = rackMap.get(p.tileId);
@@ -705,17 +731,18 @@ export const ScrabbleGame: React.FC = () => {
           nextBoard[p.r][p.c] = {
             tile: tile.isBlank ? { ...tile, letter: p.letter } : tile,
             locked: true,
-            isLastBotMove: true,
+            isLastPlayerMove: isSideA,
+            isLastBotMove: !isSideA,
           };
         }
 
-        const remainingRack = prev.botRack.filter((t) => !usedIds.has(t.id));
+        const remainingRack = curRack.filter((t) => !usedIds.has(t.id));
         const { drawn, remaining } = drawTiles(prev.bag, Math.max(0, 7 - remainingRack.length));
-        const nextBotRack = [...remainingRack, ...drawn];
+        const nextRack = [...remainingRack, ...drawn];
 
         const record: ScrabbleMoveRecord = {
-          id: `b-${Date.now()}`,
-          player: 'bot',
+          id: `${side}-${Date.now()}`,
+          player: side,
           type: 'play',
           word: move.word,
           extraWords: move.extraWords,
@@ -728,21 +755,49 @@ export const ScrabbleGame: React.FC = () => {
           ...prev,
           board: nextBoard,
           bag: remaining,
-          botRack: nextBotRack,
-          botScore: prev.botScore + move.score,
-          turn: 'you',
+          playerRack: isSideA ? nextRack : prev.playerRack,
+          botRack: isSideA ? prev.botRack : nextRack,
+          playerScore: isSideA ? prev.playerScore + move.score : prev.playerScore,
+          botScore: isSideA ? prev.botScore : prev.botScore + move.score,
+          turn: nextTurn,
           consecutivePasses: 0,
           history: [record, ...prev.history],
         };
 
-        if (nextBotRack.length === 0 && remaining.length === 0) {
-          return finalizeGameOver(updated, 'out', 'bot');
+        if (nextRack.length === 0 && remaining.length === 0) {
+          return finalizeGameOver(updated, 'out', side);
         }
         return updated;
       });
+    },
+    [dictionary, finalizeGameOver, game.board, game.botDifficultyA, game.botRack, game.difficulty, game.playerRack, muted]
+  );
 
+  // Automatic Offline Bot Turn (handles both You vs Bot AND Bot vs Bot)
+  useEffect(() => {
+    if (game.status !== 'PLAYING' || !dictionary) return;
+
+    const shouldRunBot = isBotVsBot ? !bvbPaused : game.turn === 'bot';
+    if (!shouldRunBot) {
       setIsBotThinking(false);
-    }, 680);
+      return;
+    }
+
+    const delayMs = isBotVsBot
+      ? bvbSpeed === 'fast'
+        ? 280
+        : bvbSpeed === 'slow'
+          ? 1250
+          : 680
+      : 680;
+
+    setIsBotThinking(true);
+    const activeSide = game.turn;
+
+    botTimerRef.current = window.setTimeout(() => {
+      executeAutomatedBotTurn(activeSide);
+      setIsBotThinking(false);
+    }, delayMs);
 
     return () => {
       if (botTimerRef.current !== null) {
@@ -750,22 +805,44 @@ export const ScrabbleGame: React.FC = () => {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.status, game.turn, dictionary]);
+  }, [game.status, game.turn, game.history.length, isBotVsBot, bvbPaused, bvbSpeed, dictionary]);
 
-  const handleStartNewGame = (diff?: ScrabbleDifficulty) => {
+  const handleStepBotVsBot = () => {
+    if (!isBotVsBot || game.status !== 'PLAYING' || !dictionary) return;
+    setIsBotThinking(true);
+    window.setTimeout(() => {
+      executeAutomatedBotTurn(game.turn);
+      setIsBotThinking(false);
+    }, 30);
+  };
+
+  const handleStartNewGame = (
+    diff?: ScrabbleDifficulty,
+    mode?: ScrabbleMode,
+    diffA?: ScrabbleDifficulty
+  ) => {
     if (botTimerRef.current !== null) {
       window.clearTimeout(botTimerRef.current);
     }
     setIsBotThinking(false);
+    setBvbPaused(false);
     setSelected(null);
     setConfirmNewGame(false);
     setExchangeOpen(false);
     setNotice(null);
-    setGame(createFreshGame(diff ?? game.difficulty));
+    setGame(createFreshGame(diff ?? game.difficulty, mode ?? activeMode, diffA ?? botDiffA));
   };
 
   const handleChangeDifficulty = (diff: ScrabbleDifficulty) => {
     setGame((prev) => ({ ...prev, difficulty: diff }));
+  };
+
+  const handleChangeBotDifficultyA = (diff: ScrabbleDifficulty) => {
+    setGame((prev) => ({ ...prev, botDifficultyA: diff }));
+  };
+
+  const handleChangeMode = (nextMode: ScrabbleMode) => {
+    setGame((prev) => ({ ...prev, mode: nextMode }));
   };
 
   // Drag & Drop handlers (desktop convenience)
@@ -836,30 +913,82 @@ export const ScrabbleGame: React.FC = () => {
             </p>
           </div>
 
-          {/* Difficulty Selector */}
-          <div className="max-w-xs mx-auto space-y-2">
-            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
-              {(['easy', 'medium', 'hard'] as ScrabbleDifficulty[]).map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => handleChangeDifficulty(level)}
-                  className={`min-h-[40px] text-xs font-semibold capitalize rounded-lg transition-colors ${
-                    game.difficulty === level
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  {level}
-                </button>
-              ))}
+          {/* Mode Switcher */}
+          <div className="max-w-xs mx-auto space-y-3">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+              <button
+                type="button"
+                onClick={() => handleChangeMode('pvb')}
+                className={`min-h-[40px] text-xs font-semibold rounded-lg transition-colors ${
+                  activeMode === 'pvb'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                You vs Bot
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChangeMode('bvb')}
+                className={`min-h-[40px] text-xs font-semibold rounded-lg transition-colors ${
+                  activeMode === 'bvb'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                Bot vs Bot
+              </button>
+            </div>
+
+            {activeMode === 'bvb' && (
+              <div className="space-y-1.5 text-left">
+                <p className="text-[11px] font-medium text-slate-500 px-1">Bot A</p>
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+                  {(['easy', 'medium', 'hard'] as ScrabbleDifficulty[]).map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => handleChangeBotDifficultyA(level)}
+                      className={`min-h-[36px] text-xs font-semibold capitalize rounded-lg transition-colors ${
+                        botDiffA === level
+                          ? 'bg-white text-blue-700 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-900'
+                      }`}
+                    >
+                      {level}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5 text-left">
+              {activeMode === 'bvb' && (
+                <p className="text-[11px] font-medium text-slate-500 px-1">Bot B</p>
+              )}
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+                {(['easy', 'medium', 'hard'] as ScrabbleDifficulty[]).map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => handleChangeDifficulty(level)}
+                    className={`min-h-[36px] text-xs font-semibold capitalize rounded-lg transition-colors ${
+                      game.difficulty === level
+                        ? 'bg-white text-emerald-700 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => handleStartNewGame(game.difficulty)}
+              onClick={() => handleStartNewGame(game.difficulty, activeMode, botDiffA)}
               disabled={dictLoading}
               className="btn-3d-primary min-h-[46px] px-8 py-2.5 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 whitespace-nowrap"
             >
@@ -869,7 +998,7 @@ export const ScrabbleGame: React.FC = () => {
                   <span>Loading words...</span>
                 </>
               ) : (
-                <span>Start Game</span>
+                <span>{activeMode === 'bvb' ? 'Start Match' : 'Start Game'}</span>
               )}
             </button>
           </div>
@@ -914,19 +1043,30 @@ export const ScrabbleGame: React.FC = () => {
   // ---------------------------------------------------------------------------
   // Render: Active Realistic Scrabble Board + Controls
   // ---------------------------------------------------------------------------
-  const isPlayerTurn = game.status === 'PLAYING' && game.turn === 'you' && !isBotThinking;
+  const isPlayerTurn =
+    !isBotVsBot && game.status === 'PLAYING' && game.turn === 'you' && !isBotThinking;
+  const activeDisplayRack = isBotVsBot
+    ? game.turn === 'you'
+      ? game.playerRack
+      : game.botRack
+    : game.playerRack;
 
   return (
     <div className="max-w-5xl mx-auto px-2.5 sm:px-6 py-4 sm:py-6">
       {/* Compact Score & Status Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-5">
           <div className={`px-3 py-1.5 rounded-xl border transition-colors ${
             game.turn === 'you' && game.status === 'PLAYING'
               ? 'bg-white border-blue-500 shadow-sm'
               : 'bg-slate-100/80 border-transparent'
           }`}>
-            <div className="text-[11px] font-medium text-slate-500 leading-none mb-1">You</div>
+            <div className="text-[11px] font-medium text-slate-500 leading-none mb-1 flex items-center gap-1.5">
+              <span>{sideALabel}</span>
+              {isBotVsBot && isBotThinking && game.turn === 'you' && (
+                <Loader2 className="w-3 h-3 animate-spin text-blue-600" />
+              )}
+            </div>
             <div className="font-mono tabular-nums text-xl font-bold text-slate-900 leading-none">
               {game.playerScore}
             </div>
@@ -938,8 +1078,10 @@ export const ScrabbleGame: React.FC = () => {
               : 'bg-slate-100/80 border-transparent'
           }`}>
             <div className="text-[11px] font-medium text-slate-500 leading-none mb-1 flex items-center gap-1.5">
-              <span>Bot</span>
-              {isBotThinking && <Loader2 className="w-3 h-3 animate-spin text-emerald-600" />}
+              <span>{sideBLabel}</span>
+              {isBotThinking && game.turn === 'bot' && (
+                <Loader2 className="w-3 h-3 animate-spin text-emerald-600" />
+              )}
             </div>
             <div className="font-mono tabular-nums text-xl font-bold text-slate-900 leading-none">
               {game.botScore}
@@ -953,7 +1095,9 @@ export const ScrabbleGame: React.FC = () => {
                 {game.bag.length}
               </span>
             </div>
-            <div className="capitalize">{game.difficulty}</div>
+            <div className="capitalize">
+              {isBotVsBot ? `${botDiffA} vs ${game.difficulty}` : game.difficulty}
+            </div>
           </div>
         </div>
 
@@ -1050,7 +1194,9 @@ export const ScrabbleGame: React.FC = () => {
                                   ? 'scrabble-tile-pending z-10'
                                   : cell.isLastBotMove
                                     ? 'scrabble-tile-bot-last'
-                                    : ''
+                                    : cell.isLastPlayerMove && isBotVsBot
+                                      ? 'scrabble-tile-player-last'
+                                      : ''
                               } ${isSelectedCell ? 'ring-2 ring-blue-600 -translate-y-[1px] z-20' : ''}`
                             : `${bonusSquareClass(bonus)} ${
                                 selected && isPlayerTurn ? 'hover:brightness-95 cursor-pointer' : ''
@@ -1119,6 +1265,12 @@ export const ScrabbleGame: React.FC = () => {
               ) : (
                 <span className="font-medium text-amber-700">{movePreview.error}</span>
               )
+            ) : isBotVsBot ? (
+              <span className={`font-medium ${game.turn === 'you' ? 'text-blue-700' : 'text-emerald-700'}`}>
+                {bvbPaused
+                  ? `Paused · ${game.turn === 'you' ? 'Bot A' : 'Bot B'} next`
+                  : `${game.turn === 'you' ? 'Bot A' : 'Bot B'} thinking...`}
+              </span>
             ) : isBotThinking ? (
               <span className="text-emerald-700 font-medium">Bot is choosing a word...</span>
             ) : game.turn === 'you' && game.status === 'PLAYING' ? (
@@ -1136,13 +1288,13 @@ export const ScrabbleGame: React.FC = () => {
             onDrop={handleRackDrop}
             className="scrabble-tile-rack-wood max-w-[590px] mx-auto rounded-2xl px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-center gap-1.5 sm:gap-2.5 min-h-[64px] sm:min-h-[76px]"
           >
-            {game.playerRack.length === 0 ? (
+            {activeDisplayRack.length === 0 ? (
               <span className="text-xs text-amber-100/60">
                 {pendingCount > 0 ? 'All tiles placed on board' : 'Empty rack'}
               </span>
             ) : (
-              game.playerRack.map((tile) => {
-                const isSelected = selected?.type === 'rack' && selected.tileId === tile.id;
+              activeDisplayRack.map((tile) => {
+                const isSelected = !isBotVsBot && selected?.type === 'rack' && selected.tileId === tile.id;
                 return (
                   <button
                     key={tile.id}
@@ -1152,10 +1304,10 @@ export const ScrabbleGame: React.FC = () => {
                     onDragStart={(e) => handleDragStart(e, { type: 'rack', tileId: tile.id })}
                     onClick={() => handleRackTileClick(tile)}
                     aria-label={tile.isBlank ? 'Blank tile, 0 points' : `${tile.letter}, ${tile.points} points`}
-                    className={`scrabble-tile-wood relative w-11 h-12 sm:w-13 sm:h-14 rounded-lg flex items-center justify-center select-none cursor-pointer disabled:opacity-60 ${
-                      isSelected
-                        ? '-translate-y-2 ring-2 ring-blue-500 shadow-lg'
-                        : 'hover:-translate-y-0.5'
+                    className={`scrabble-tile-wood relative w-11 h-12 sm:w-13 sm:h-14 rounded-lg flex items-center justify-center select-none ${
+                      isPlayerTurn ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default opacity-95'
+                    } ${
+                      isSelected ? '-translate-y-2 ring-2 ring-blue-500 shadow-lg' : ''
                     }`}
                   >
                     <span className="font-serif text-xl sm:text-2xl font-bold leading-none">
@@ -1171,86 +1323,175 @@ export const ScrabbleGame: React.FC = () => {
           </div>
 
           {/* Tactile Action Bar */}
-          <div className="max-w-[590px] mx-auto grid grid-cols-5 gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={recallPendingTiles}
-              disabled={!isPlayerTurn || pendingCount === 0}
-              className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Recall</span>
-            </button>
+          {isBotVsBot ? (
+            <div className="max-w-[590px] mx-auto grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setBvbPaused((p) => !p)}
+                disabled={game.status !== 'PLAYING'}
+                className={`${
+                  bvbPaused ? 'btn-3d-primary' : 'btn-3d-secondary'
+                } min-h-[44px] px-3 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap`}
+              >
+                {bvbPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                <span>{bvbPaused ? 'Resume' : 'Pause'}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleShuffleRack}
-              disabled={!isPlayerTurn || game.playerRack.length < 2}
-              className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap"
-            >
-              <Shuffle className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Shuffle</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleStepBotVsBot}
+                disabled={game.status !== 'PLAYING' || !bvbPaused || !dictionary}
+                className="btn-3d-secondary min-h-[44px] px-3 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <SkipForward className="w-3.5 h-3.5" />
+                <span>Step</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setExchangeIds(new Set());
-                setExchangeOpen(true);
-              }}
-              disabled={!isPlayerTurn || game.bag.length < 7}
-              className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap"
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Swap</span>
-            </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setBvbSpeed((s) => (s === 'slow' ? 'normal' : s === 'normal' ? 'fast' : 'slow'))
+                }
+                className="btn-3d-secondary min-h-[44px] px-3 text-xs font-semibold rounded-xl flex items-center justify-center capitalize whitespace-nowrap"
+              >
+                Speed: {bvbSpeed}
+              </button>
+            </div>
+          ) : (
+            <div className="max-w-[590px] mx-auto grid grid-cols-5 gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={recallPendingTiles}
+                disabled={!isPlayerTurn || pendingCount === 0}
+                className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Recall</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handlePassTurn}
-              disabled={!isPlayerTurn}
-              className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex items-center justify-center whitespace-nowrap"
-            >
-              Pass
-            </button>
+              <button
+                type="button"
+                onClick={handleShuffleRack}
+                disabled={!isPlayerTurn || game.playerRack.length < 2}
+                className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Shuffle</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handlePlayWord}
-              disabled={!isPlayerTurn || !dictionary || pendingCount === 0}
-              className="btn-3d-primary min-h-[44px] px-2.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1 whitespace-nowrap"
-            >
-              <span>
-                {movePreview?.valid ? `Play +${movePreview.score}` : 'Play'}
-              </span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setExchangeIds(new Set());
+                  setExchangeOpen(true);
+                }}
+                disabled={!isPlayerTurn || game.bag.length < 7}
+                className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Swap</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handlePassTurn}
+                disabled={!isPlayerTurn}
+                className="btn-3d-secondary min-h-[44px] px-2 text-xs font-semibold rounded-xl flex items-center justify-center whitespace-nowrap"
+              >
+                Pass
+              </button>
+
+              <button
+                type="button"
+                onClick={handlePlayWord}
+                disabled={!isPlayerTurn || !dictionary || pendingCount === 0}
+                className="btn-3d-primary min-h-[44px] px-2.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <span>
+                  {movePreview?.valid ? `Play +${movePreview.score}` : 'Play'}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Desktop & Below-Board Sidebar: Difficulty + Move History */}
+        {/* Desktop & Below-Board Sidebar: Mode + Difficulty + Move History */}
         <aside className="space-y-4">
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold text-slate-900">Bot Level</h2>
+              <h2 className="text-xs font-semibold text-slate-900">Mode</h2>
               <span className="text-[11px] font-mono text-slate-400">
                 {dictionary ? `${Math.round(dictionary.size / 1000)}k words` : '...'}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
-              {(['easy', 'medium', 'hard'] as ScrabbleDifficulty[]).map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => handleChangeDifficulty(level)}
-                  className={`min-h-[34px] text-xs font-semibold capitalize rounded-lg transition-colors ${
-                    game.difficulty === level
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  {level}
-                </button>
-              ))}
+
+            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+              <button
+                type="button"
+                onClick={() => handleStartNewGame(game.difficulty, 'pvb', botDiffA)}
+                className={`min-h-[34px] text-xs font-semibold rounded-lg transition-colors ${
+                  activeMode === 'pvb'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                You vs Bot
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStartNewGame(game.difficulty, 'bvb', botDiffA)}
+                className={`min-h-[34px] text-xs font-semibold rounded-lg transition-colors ${
+                  activeMode === 'bvb'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                Bot vs Bot
+              </button>
+            </div>
+
+            {isBotVsBot && (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-medium text-blue-700">Bot A</p>
+                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+                  {(['easy', 'medium', 'hard'] as ScrabbleDifficulty[]).map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => handleChangeBotDifficultyA(level)}
+                      className={`min-h-[32px] text-xs font-semibold capitalize rounded-lg transition-colors ${
+                        botDiffA === level
+                          ? 'bg-white text-slate-900 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-900'
+                      }`}
+                    >
+                      {level}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <p className={`text-[11px] font-medium ${isBotVsBot ? 'text-emerald-700' : 'text-slate-500'}`}>
+                {isBotVsBot ? 'Bot B' : 'Bot Level'}
+              </p>
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+                {(['easy', 'medium', 'hard'] as ScrabbleDifficulty[]).map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => handleChangeDifficulty(level)}
+                    className={`min-h-[32px] text-xs font-semibold capitalize rounded-lg transition-colors ${
+                      game.difficulty === level
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1265,7 +1506,7 @@ export const ScrabbleGame: React.FC = () => {
             {game.history.length === 0 ? (
               <p className="text-xs text-slate-400 py-3">No moves yet.</p>
             ) : (
-              <ul className="divide-y divide-slate-100 max-h-64 lg:max-h-[390px] overflow-y-auto pr-1 text-xs">
+              <ul className="divide-y divide-slate-100 max-h-64 lg:max-h-[360px] overflow-y-auto pr-1 text-xs">
                 {game.history.map((m) => (
                   <li key={m.id} className="py-2 flex items-center justify-between gap-2">
                     <div className="min-w-0 truncate">
@@ -1274,7 +1515,7 @@ export const ScrabbleGame: React.FC = () => {
                           m.player === 'you' ? 'text-blue-700' : 'text-emerald-700'
                         }`}
                       >
-                        {m.player === 'you' ? 'You' : 'Bot'}
+                        {m.player === 'you' ? sideALabel : sideBLabel}
                       </span>
                       <span aria-hidden="true" className="mx-1.5 text-slate-300">·</span>
                       <span className="text-slate-800 font-medium">
@@ -1432,9 +1673,13 @@ export const ScrabbleGame: React.FC = () => {
             <div className="space-y-1">
               <h2 className="text-xl font-bold text-slate-900">
                 {game.winner === 'you'
-                  ? 'You Won'
+                  ? isBotVsBot
+                    ? 'Bot A Won'
+                    : 'You Won'
                   : game.winner === 'bot'
-                    ? 'Bot Won'
+                    ? isBotVsBot
+                      ? 'Bot B Won'
+                      : 'Bot Won'
                     : 'Draw'}
               </h2>
               <p className="text-xs text-slate-500">
@@ -1446,13 +1691,13 @@ export const ScrabbleGame: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3 py-3 border-y border-slate-100">
               <div>
-                <div className="text-xs text-slate-500">You</div>
+                <div className="text-xs text-slate-500">{sideALabel}</div>
                 <div className="font-mono tabular-nums text-2xl font-bold text-slate-900 mt-0.5">
                   {game.playerScore}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-slate-500">Bot</div>
+                <div className="text-xs text-slate-500">{sideBLabel}</div>
                 <div className="font-mono tabular-nums text-2xl font-bold text-slate-900 mt-0.5">
                   {game.botScore}
                 </div>
@@ -1464,7 +1709,7 @@ export const ScrabbleGame: React.FC = () => {
               onClick={() => handleStartNewGame()}
               className="btn-3d-primary w-full min-h-[46px] text-sm font-semibold rounded-xl"
             >
-              Play Again
+              {isBotVsBot ? 'Watch Again' : 'Play Again'}
             </button>
           </div>
         </div>

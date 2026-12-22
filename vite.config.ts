@@ -7,6 +7,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   const appVersion = process.env.VITE_APP_VERSION?.replace(/^v/i, '') || '1.0.0';
+  const buildTime = Date.now();
   const defaultRepo = process.env.VITE_GITHUB_REPO || '';
   const rawAppUrl = process.env.APP_URL || '';
   const defaultApiUrl =
@@ -17,6 +18,7 @@ export default defineConfig(() => {
   return {
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_BUILD_TIME__: JSON.stringify(buildTime),
       __DEFAULT_GITHUB_REPO__: JSON.stringify(defaultRepo),
       __DEFAULT_API_URL__: JSON.stringify(defaultApiUrl),
     },
@@ -81,7 +83,7 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir)) {
             fs.writeFileSync(
               path.resolve(distDir, 'cuetile-meta.json'),
-              JSON.stringify({ version: appVersion, builtAt: Date.now() })
+              JSON.stringify({ version: appVersion, builtAt: buildTime })
             );
           }
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');

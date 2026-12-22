@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   ArrowDownToLine,
+  BarChart3,
   FileText,
   FileUp,
   Gamepad2,
@@ -156,6 +157,21 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
               </span>
               <span className={`text-xs font-mono tabular-nums ${activeView === 'deck' ? 'text-slate-300' : 'text-slate-400'}`}>
                 {itemCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => goTo('analytics')}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                activeView === 'analytics'
+                  ? 'bg-slate-900 text-white font-semibold'
+                  : 'text-slate-700 hover:bg-slate-200/60 font-medium'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <BarChart3 className="w-4 h-4" />
+                <span>Analytics</span>
               </span>
             </button>
           </div>

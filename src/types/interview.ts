@@ -8,6 +8,8 @@ export interface QAItem {
   notes?: string;
   masteryCount: number;
   attempts: number;
+  lastAccuracy?: number;
+  totalAccuracySum?: number;
   lastPracticedAt?: number;
   createdAt: number;
 }
@@ -24,11 +26,14 @@ export interface WordTile {
 
 export type CheckStatus = 'idle' | 'correct' | 'incorrect' | 'revealed';
 
+export type TokenMatchStatus = 'correct' | 'misplaced' | 'wrong';
+
 export interface TokenDiff {
   index: number;
   placedText: string | null;
   expectedText: string;
   isMatch: boolean;
+  matchStatus: TokenMatchStatus;
 }
 
 export interface SessionStats {
@@ -36,4 +41,6 @@ export interface SessionStats {
   correctFirstTry: number;
   currentStreak: number;
   bestStreak: number;
+  totalChecks?: number;
+  totalAccuracySum?: number;
 }

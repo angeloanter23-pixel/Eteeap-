@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, FileText, FileUp, Loader2, X } from 'lucide-react';
-import { QACategory, QAItem } from '../types/interview';
+import { QAItem } from '../types/interview';
 import { parseBulkQA, tokenizeAnswer } from '../utils/tokenizer';
 import { DocxParsedCard, parseDocxOffline } from '../utils/docxOffline';
 
@@ -13,19 +13,10 @@ interface QAEditorModalProps {
     id?: string;
     question: string;
     answer: string;
-    category: QACategory;
     notes?: string;
   }) => void;
-  onSaveBulk: (items: Array<Pick<QAItem, 'question' | 'answer' | 'category' | 'notes'>>) => void;
+  onSaveBulk: (items: Array<Pick<QAItem, 'question' | 'answer' | 'notes'>>) => void;
 }
-
-const CATEGORY_OPTIONS: QACategory[] = [
-  'Behavioral',
-  'Technical',
-  'Leadership',
-  'System Design',
-  'Custom',
-];
 
 const BULK_PLACEHOLDER = `Q: What is your greatest strength as an engineer?
 A: I translate ambiguous product goals into clean, testable milestones and keep stakeholders aligned early.
@@ -44,13 +35,10 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
   const [tab, setTab] = useState<'single' | 'bulk' | 'docx'>(initialTab);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
-  const [category, setCategory] = useState<QACategory>('Behavioral');
   const [notes, setNotes] = useState('');
   const [bulkText, setBulkText] = useState('');
-  const [bulkCategory, setBulkCategory] = useState<QACategory>('Custom');
 
   const [docxFile, setDocxFile] = useState<File | null>(null);
-  const [docxCategory, setDocxCategory] = useState<QACategory>('Custom');
   const [docxRawText, setDocxRawText] = useState('');
   const [isParsingDocx, setIsParsingDocx] = useState(false);
   const [docxCards, setDocxCards] = useState<DocxParsedCard[]>([]);
@@ -65,18 +53,14 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
       setTab('single');
       setQuestion(editingItem.question);
       setAnswer(editingItem.answer);
-      setCategory(editingItem.category);
       setNotes(editingItem.notes ?? '');
     } else {
       setTab(initialTab);
       setQuestion('');
       setAnswer('');
-      setCategory('Behavioral');
       setNotes('');
       setBulkText('');
-      setBulkCategory('Custom');
       setDocxFile(null);
-      setDocxCategory('Custom');
       setDocxRawText('');
       setIsParsingDocx(false);
       setDocxCards([]);
@@ -95,7 +79,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
 
   const wordTileCount = useMemo(() => tokenizeAnswer(answer, 'word').length, [answer]);
   const phraseTileCount = useMemo(() => tokenizeAnswer(answer, 'phrase').length, [answer]);
-  const parsedBulkPreview = useMemo(() => parseBulkQA(bulkText, bulkCategory), [bulkText, bulkCategory]);
+  const parsedBulkPreview = useMemo(() => parseBulkQA(bulkText, 'Custom'), [bulkText]);
 
   if (!isOpen) return null;
 
@@ -115,7 +99,6 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
       id: editingItem?.id,
       question: q,
       answer: a,
-      category,
       notes: notes.trim() || undefined,
     });
     onClose();
@@ -127,12 +110,11 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
       setError('No Q: / A: pairs found.');
       return;
     }
-    onSaveBulk(parsedBulkPreview);
+    onSaveBulk(parsedBulkPreview.map(({ question: q, answer: a }) => ({ question: q, answer: a })));
     onClose();
   };
 
-  const handleProcessDocxFile = async (file: File, categoryOverride?: QACategory) => {
-    const activeCat = categoryOverride ?? docxCategory;
+  const handleProcessDocxFile = async (file: File) => {
     setDocxFile(file);
     setError(null);
     setIsParsingDocx(true);
@@ -140,7 +122,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
     setSelectedDocxIndices(new Set());
 
     try {
-      const result = await parseDocxOffline(file, activeCat);
+      const result = await parseDocxOffline(file, 'Custom');
       setDocxRawText(result.rawText);
       setDocxCards(result.cards);
       setSelectedDocxIndices(new Set(result.cards.map((_, idx) => idx)));
@@ -155,11 +137,6 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
     }
   };
 
-  const handleDocxCategoryChange = (nextCategory: QACategory) => {
-    setDocxCategory(nextCategory);
-    setDocxCards((prev) => prev.map((card) => ({ ...card, category: nextCategory })));
-  };
-
   const handleToggleDocxCard = (idx: number) => {
     setSelectedDocxIndices((prev) => {
       const next = new Set(prev);
@@ -171,7 +148,6 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
 
   const handleOpenExtractedInBulk = () => {
     if (!docxRawText.trim()) return;
-    setBulkCategory(docxCategory);
     setBulkText(docxRawText);
     setError(null);
     setTab('bulk');
@@ -183,7 +159,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
       setError('Select at least one Q&A card to import.');
       return;
     }
-    onSaveBulk(chosen);
+    onSaveBulk(chosen.map(({ question: q, answer: a }) => ({ question: q, answer: a })));
     onClose();
   };
 
@@ -315,7 +291,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                 </div>
                 <textarea
                   id="qa-answer"
-                  rows={4}
+                  rows={5}
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
                   placeholder="Answer to scramble into tiles"
@@ -323,76 +299,39 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="qa-category" className="block text-xs font-medium text-slate-500 mb-1.5">
-                    Category
-                  </label>
-                  <select
-                    id="qa-category"
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value as QACategory)}
-                    className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
-                  >
-                    {CATEGORY_OPTIONS.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="qa-notes" className="block text-xs font-medium text-slate-500 mb-1.5">
-                    Cue (optional)
-                  </label>
-                  <input
-                    id="qa-notes"
-                    type="text"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Key takeaway"
-                    className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
-                  />
-                </div>
+              <div>
+                <label htmlFor="qa-notes" className="block text-xs font-medium text-slate-500 mb-1.5">
+                  Cue (optional)
+                </label>
+                <input
+                  id="qa-notes"
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Short hint or key takeaway"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
+                />
               </div>
             </form>
           ) : tab === 'bulk' ? (
             <form id="bulk-qa-form" onSubmit={handleSubmitBulk} className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-mono text-slate-500">
-                  Q: / A:
+                <span className="text-xs font-mono text-slate-500">Q: / A:</span>
+                <span className="text-xs font-mono tabular-nums text-slate-400">
+                  {parsedBulkPreview.length} detected
                 </span>
-                <select
-                  aria-label="Default category for bulk import"
-                  value={bulkCategory}
-                  onChange={(e) => setBulkCategory(e.target.value as QACategory)}
-                  className="min-h-[38px] px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
-                >
-                  {CATEGORY_OPTIONS.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
               </div>
 
               <textarea
-                rows={7}
+                rows={8}
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
                 placeholder={BULK_PLACEHOLDER}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 leading-relaxed"
               />
 
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-xs text-slate-500 mb-2">
-                  Detected:{' '}
-                  <span className="font-mono tabular-nums font-semibold text-slate-900">
-                    {parsedBulkPreview.length}
-                  </span>
-                </p>
-                {parsedBulkPreview.length > 0 && (
+              {parsedBulkPreview.length > 0 && (
+                <div className="pt-2 border-t border-slate-100">
                   <ul className="divide-y divide-slate-100 max-h-36 overflow-y-auto text-xs">
                     {parsedBulkPreview.map((item, idx) => (
                       <li key={idx} className="py-2 space-y-0.5">
@@ -401,41 +340,24 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                       </li>
                     ))}
                   </ul>
-                )}
-              </div>
+                </div>
+              )}
             </form>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="text-xs text-slate-500 font-mono">
-                  Q: / A: · Offline
-                </div>
+                <span className="text-xs text-slate-500 font-mono">Q: / A: · Offline</span>
 
-                <div className="flex items-center gap-2">
-                  {docxRawText.trim() && (
-                    <button
-                      type="button"
-                      onClick={handleOpenExtractedInBulk}
-                      className="min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-xl inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>Edit text</span>
-                    </button>
-                  )}
-
-                  <select
-                    aria-label="Category for imported DOCX cards"
-                    value={docxCategory}
-                    onChange={(e) => handleDocxCategoryChange(e.target.value as QACategory)}
-                    className="min-h-[38px] px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
+                {docxRawText.trim() && (
+                  <button
+                    type="button"
+                    onClick={handleOpenExtractedInBulk}
+                    className="min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-xl inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    {CATEGORY_OPTIONS.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Edit text</span>
+                  </button>
+                )}
               </div>
 
               <label
@@ -447,7 +369,7 @@ export const QAEditorModal: React.FC<QAEditorModalProps> = ({
                     handleProcessDocxFile(file);
                   }
                 }}
-                className="flex flex-col items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-slate-400 rounded-2xl px-4 py-7 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition-colors"
+                className="flex flex-col items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-slate-400 rounded-2xl px-4 py-8 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition-colors"
               >
                 {isParsingDocx ? (
                   <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />

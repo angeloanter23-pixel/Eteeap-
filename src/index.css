@@ -187,6 +187,13 @@
       0 1px 3px rgba(5, 150, 105, 0.28),
       inset 0 1px 0 rgba(255, 255, 255, 0.72);
   }
+
+  .scrabble-tile-player-last {
+    box-shadow:
+      0 0 0 1.5px #2563eb,
+      0 1px 3px rgba(37, 99, 235, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

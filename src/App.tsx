@@ -11,9 +11,13 @@ import { OfflineIndicator, PWAInstallBanner } from './components/PWAControls';
 import {
   APP_VERSION,
   GitHubRelease,
+  applyInAppOtaUpdate,
   compareVersions,
   fetchGitHubReleases,
+  fetchLiveAppMeta,
+  getAutoUpdateEnabled,
   getSavedRepoSlug,
+  isNativeAndroidApp,
   loadCachedReleases,
 } from './utils/updates';
 
@@ -41,7 +45,7 @@ export default function App() {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalInitialTab, setModalInitialTab] = useState<'single' | 'bulk'>('single');
+  const [modalInitialTab, setModalInitialTab] = useState<'single' | 'bulk' | 'docx'>('single');
   const [editingItem, setEditingItem] = useState<QAItem | null>(null);
 
   const [latestRelease, setLatestRelease] = useState<GitHubRelease | null>(
@@ -72,20 +76,50 @@ export default function App() {
     }
   }, [items.length, currentIndex]);
 
-  // Quiet background check for GitHub releases when online & repo configured
+  // Quiet background check & optional auto-apply inside Android app (no download prompt)
   useEffect(() => {
-    const slug = getSavedRepoSlug();
-    if (!slug || !navigator.onLine) return;
+    if (!navigator.onLine) return;
 
-    fetchGitHubReleases(slug)
-      .then((list) => {
-        if (list.length > 0) {
-          setLatestRelease(list[0]);
+    const runCheck = async () => {
+      const autoApply = isNativeAndroidApp() && getAutoUpdateEnabled();
+      const slug = getSavedRepoSlug();
+
+      if (slug) {
+        try {
+          const list = await fetchGitHubReleases(slug);
+          if (list.length > 0) {
+            const latest = list[0];
+            setLatestRelease(latest);
+            if (
+              autoApply &&
+              latest.otaBundleAsset &&
+              compareVersions(latest.version, APP_VERSION) > 0
+            ) {
+              await applyInAppOtaUpdate(latest.otaBundleAsset.downloadUrl, latest.version);
+              return;
+            }
+          }
+        } catch {
+          // Silent background check
         }
-      })
-      .catch(() => {
-        // Silent background check; user can inspect errors inside Updates panel
-      });
+      }
+
+      if (autoApply) {
+        try {
+          const liveMeta = await fetchLiveAppMeta();
+          if (
+            liveMeta?.otaBundleUrl &&
+            compareVersions(liveMeta.version, APP_VERSION) > 0
+          ) {
+            await applyInAppOtaUpdate(liveMeta.otaBundleUrl, liveMeta.version);
+          }
+        } catch {
+          // Silent fallback check
+        }
+      }
+    };
+
+    runCheck();
   }, []);
 
   const hasUpdateAvailable = Boolean(
@@ -101,6 +135,12 @@ export default function App() {
   const handleOpenBulkPaste = () => {
     setEditingItem(null);
     setModalInitialTab('bulk');
+    setModalOpen(true);
+  };
+
+  const handleOpenDocxImport = () => {
+    setEditingItem(null);
+    setModalInitialTab('docx');
     setModalOpen(true);
   };
 
@@ -150,12 +190,13 @@ export default function App() {
     setActiveView('practice');
   };
 
-  const handleSaveBulk = (newEntries: Array<Pick<QAItem, 'question' | 'answer' | 'category'>>) => {
+  const handleSaveBulk = (newEntries: Array<Pick<QAItem, 'question' | 'answer' | 'category' | 'notes'>>) => {
     const created: QAItem[] = newEntries.map((entry, idx) => ({
       id: `qa-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
       question: entry.question,
       answer: entry.answer,
       category: entry.category,
+      notes: entry.notes,
       masteryCount: 0,
       attempts: 0,
       createdAt: Date.now() + idx,
@@ -245,6 +286,7 @@ export default function App() {
         onNavigate={setActiveView}
         onOpenAddSingle={handleOpenAddSingle}
         onOpenBulkPaste={handleOpenBulkPaste}
+        onOpenDocxImport={handleOpenDocxImport}
       />
 
       <main className="flex-1">
@@ -268,6 +310,7 @@ export default function App() {
             onDeleteItem={handleDeleteItem}
             onOpenAddModal={handleOpenAddSingle}
             onOpenBulkModal={handleOpenBulkPaste}
+            onOpenDocxModal={handleOpenDocxImport}
             onResetStarterDeck={handleResetStarterDeck}
             onImportItems={handleImportItems}
           />

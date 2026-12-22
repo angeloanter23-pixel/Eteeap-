@@ -11962,6 +11962,30 @@ var FileText = createLucideIcon("file-text", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FileUp = createLucideIcon("file-up", [
+	["path", {
+		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+		key: "1rqfz7"
+	}],
+	["path", {
+		d: "M14 2v4a2 2 0 0 0 2 2h4",
+		key: "tnqrlb"
+	}],
+	["path", {
+		d: "M12 12v6",
+		key: "3ahymv"
+	}],
+	["path", {
+		d: "m15 15-3-3-3 3",
+		key: "15xj92"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Layers = createLucideIcon("layers", [
 	["path", {
 		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
@@ -11996,6 +12020,16 @@ var Lightbulb = createLucideIcon("lightbulb", [
 		key: "ceow96"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LoaderCircle = createLucideIcon("loader-circle", [["path", {
+	d: "M21 12a9 9 0 1 1-6.219-8.56",
+	key: "13zald"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12819,11 +12853,59 @@ var CapacitorHttpPluginWeb = class extends WebPlugin {
 registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/utils/updates.ts
 var APP_VERSION = "1.0.0";
+var DEFAULT_API_URL = "https://ais-dev-taxmv4wabnd2gmlobdyy7z-251141730473.asia-east1.run.app";
 var REPO_STORAGE_KEY = "cuetile.githubRepo.v1";
 var CACHE_STORAGE_KEY = "cuetile.releasesCache.v1";
+var APP_URL_STORAGE_KEY = "cuetile.appServerUrl.v1";
+var AUTO_UPDATE_STORAGE_KEY = "cuetile.autoUpdate.v1";
 var InAppUpdater = registerPlugin("InAppUpdater");
 function isNativeAndroidApp() {
 	return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
+function getSavedAppUrl() {
+	if (typeof window === "undefined") return DEFAULT_API_URL;
+	try {
+		return window.localStorage.getItem(APP_URL_STORAGE_KEY) || "https://ais-dev-taxmv4wabnd2gmlobdyy7z-251141730473.asia-east1.run.app";
+	} catch {
+		return DEFAULT_API_URL;
+	}
+}
+function saveAppUrl(raw) {
+	const trimmed = raw.trim().replace(/\/+$/, "");
+	if (!trimmed) {
+		try {
+			window.localStorage.removeItem(APP_URL_STORAGE_KEY);
+		} catch {}
+		return "";
+	}
+	try {
+		const parsed = new URL(trimmed);
+		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+		const normalized = parsed.origin;
+		window.localStorage.setItem(APP_URL_STORAGE_KEY, normalized);
+		return normalized;
+	} catch {
+		return null;
+	}
+}
+function getApiBaseUrl() {
+	if (!isNativeAndroidApp()) return "";
+	return getSavedAppUrl();
+}
+function getAutoUpdateEnabled() {
+	if (typeof window === "undefined") return true;
+	try {
+		const val = window.localStorage.getItem(AUTO_UPDATE_STORAGE_KEY);
+		return val === null ? true : val === "true";
+	} catch {
+		return true;
+	}
+}
+function setAutoUpdateEnabled(enabled) {
+	if (typeof window === "undefined") return;
+	try {
+		window.localStorage.setItem(AUTO_UPDATE_STORAGE_KEY, enabled ? "true" : "false");
+	} catch {}
 }
 async function getNativeUpdaterStatus() {
 	if (!isNativeAndroidApp()) return null;
@@ -12844,6 +12926,26 @@ async function resetOtaToBuiltIn() {
 	if (!isNativeAndroidApp()) return;
 	await InAppUpdater.resetToBuiltIn();
 }
+async function fetchLiveAppMeta(customBaseUrl) {
+	const base = customBaseUrl !== void 0 ? customBaseUrl.replace(/\/+$/, "") : getApiBaseUrl();
+	if (isNativeAndroidApp() && !base) return null;
+	try {
+		const res = await fetch(`${base}/api/app-meta`, { cache: "no-store" });
+		if (!res.ok) return null;
+		const data = await res.json();
+		const version = (data.version || "1.0.0").replace(/^v/i, "");
+		const otaBundleUrl = data.hasOtaBundle && data.otaBundlePath ? base ? `${base}${data.otaBundlePath}` : `${window.location.origin}${data.otaBundlePath}` : null;
+		return {
+			version,
+			builtAt: typeof data.builtAt === "number" ? data.builtAt : null,
+			hasOtaBundle: Boolean(data.hasOtaBundle),
+			otaBundleUrl,
+			githubRepo: data.githubRepo || ""
+		};
+	} catch {
+		return null;
+	}
+}
 async function checkWebAppUpdate() {
 	if (isNativeAndroidApp() || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return false;
 	try {
@@ -12858,6 +12960,15 @@ async function checkWebAppUpdate() {
 	} catch {
 		return false;
 	}
+}
+async function applyWebInAppUpdate() {
+	if (typeof window === "undefined") return;
+	if ("serviceWorker" in navigator) try {
+		const regs = await navigator.serviceWorker.getRegistrations();
+		await Promise.all(regs.map((r) => r.update()));
+		for (const reg of regs) if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+	} catch {}
+	window.location.reload();
 }
 function normalizeRepoSlug(raw) {
 	const trimmed = raw.trim();
@@ -13004,7 +13115,7 @@ async function fetchGitHubReleases(repoSlug) {
 	return releases;
 }
 // src/components/AppDrawer.tsx
-var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVersionTag, onClose, onNavigate, onOpenAddSingle, onOpenBulkPaste }) => {
+var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVersionTag, onClose, onNavigate, onOpenAddSingle, onOpenBulkPaste, onOpenDocxImport }) => {
 	import_react.useEffect(() => {
 		if (!isOpen) return;
 		const onKeyDown = (e) => {
@@ -13076,6 +13187,15 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 									},
 									className: "btn-3d-secondary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Bulk Paste" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										onClose();
+										onOpenDocxImport();
+									},
+									className: "btn-3d-secondary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "DOCX AI" })]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
@@ -14049,7 +14169,7 @@ var CATEGORIES = [
 	"System Design",
 	"Custom"
 ];
-var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onOpenBulkModal, onResetStarterDeck, onImportItems }) => {
+var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onOpenBulkModal, onOpenDocxModal, onResetStarterDeck, onImportItems }) => {
 	const [searchQuery, setSearchQuery] = import_react.useState("");
 	const [selectedCategory, setSelectedCategory] = import_react.useState("All");
 	const [feedback, setFeedback] = import_react.useState(null);
@@ -14148,18 +14268,27 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 						items.length === 1 ? "card" : "cards"
 					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: onOpenBulkModal,
-						className: "btn-3d-secondary px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: "Bulk Paste"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: onOpenAddModal,
-						className: "btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New" })]
-					})]
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: onOpenDocxModal,
+							className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "DOCX AI" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onOpenBulkModal,
+							className: "btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+							children: "Bulk"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: onOpenAddModal,
+							className: "btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New" })]
+						})
+					]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14341,6 +14470,39 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 		]
 	});
 };
+// src/utils/docxAi.ts
+function readFileAsBase64(file) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => {
+			const result = typeof reader.result === "string" ? reader.result : "";
+			const idx = result.indexOf(",");
+			resolve(idx !== -1 ? result.slice(idx + 1) : result);
+		};
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Could not read the selected .docx file."));
+		reader.readAsDataURL(file);
+	});
+}
+async function extractQAFromDocx(file, options) {
+	if (!file.name.toLowerCase().endsWith(".docx")) throw new Error("Select a .docx Word document.");
+	if (file.size > 8388608) throw new Error("DOCX file must be smaller than 8 MB.");
+	const baseUrl = getApiBaseUrl();
+	if (isNativeAndroidApp() && !baseUrl) throw new Error("Set your CueTile server URL in Updates to use AI extraction on Android.");
+	const base64 = await readFileAsBase64(file);
+	const response = await fetch(`${baseUrl}/api/ai/docx-to-qa`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			fileName: file.name,
+			base64,
+			defaultCategory: options.defaultCategory,
+			targetCount: options.targetCount
+		})
+	});
+	const payload = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
+	return Array.isArray(payload.items) ? payload.items : [];
+}
 // src/components/QAEditorModal.tsx
 var CATEGORY_OPTIONS = [
 	"Behavioral",
@@ -14362,6 +14524,12 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 	const [notes, setNotes] = import_react.useState("");
 	const [bulkText, setBulkText] = import_react.useState("");
 	const [bulkCategory, setBulkCategory] = import_react.useState("Custom");
+	const [docxFile, setDocxFile] = import_react.useState(null);
+	const [docxCategory, setDocxCategory] = import_react.useState("Auto");
+	const [docxCount, setDocxCount] = import_react.useState(null);
+	const [isGeneratingDocx, setIsGeneratingDocx] = import_react.useState(false);
+	const [generatedCards, setGeneratedCards] = import_react.useState([]);
+	const [selectedGeneratedIndices, setSelectedGeneratedIndices] = import_react.useState(/* @__PURE__ */ new Set());
 	const [error, setError] = import_react.useState(null);
 	import_react.useEffect(() => {
 		if (!isOpen) return;
@@ -14380,6 +14548,12 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 			setNotes("");
 			setBulkText("");
 			setBulkCategory("Custom");
+			setDocxFile(null);
+			setDocxCategory("Auto");
+			setDocxCount(null);
+			setIsGeneratingDocx(false);
+			setGeneratedCards([]);
+			setSelectedGeneratedIndices(/* @__PURE__ */ new Set());
 		}
 	}, [
 		editingItem,
@@ -14403,11 +14577,11 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 		const q = question.trim();
 		const a = answer.trim();
 		if (!q || !a) {
-			setError("Please enter both a question and an answer.");
+			setError("Enter both a question and an answer.");
 			return;
 		}
 		if (tokenizeAnswer(a, "word").length < 2) {
-			setError("Please enter at least 2 words in your answer.");
+			setError("Enter at least 2 words in your answer.");
 			return;
 		}
 		onSaveSingle({
@@ -14422,12 +14596,51 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 	const handleSubmitBulk = (e) => {
 		e.preventDefault();
 		if (parsedBulkPreview.length === 0) {
-			setError("No Q&A pairs found. Use \"Q: ...\" and \"A: ...\" on separate lines.");
+			setError("No Q&A pairs found.");
 			return;
 		}
 		onSaveBulk(parsedBulkPreview);
 		onClose();
 	};
+	const handleGenerateFromDocx = async (targetFile) => {
+		const file = targetFile ?? docxFile;
+		if (!file) {
+			setError("Select a .docx file first.");
+			return;
+		}
+		setError(null);
+		setIsGeneratingDocx(true);
+		try {
+			const cards = await extractQAFromDocx(file, {
+				defaultCategory: docxCategory,
+				targetCount: docxCount
+			});
+			setGeneratedCards(cards);
+			setSelectedGeneratedIndices(new Set(cards.map((_, idx) => idx)));
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Failed to extract Q&A from .docx.");
+		} finally {
+			setIsGeneratingDocx(false);
+		}
+	};
+	const handleToggleGenerated = (idx) => {
+		setSelectedGeneratedIndices((prev) => {
+			const next = new Set(prev);
+			if (next.has(idx)) next.delete(idx);
+			else next.add(idx);
+			return next;
+		});
+	};
+	const handleImportGenerated = () => {
+		const chosen = generatedCards.filter((_, idx) => selectedGeneratedIndices.has(idx));
+		if (chosen.length === 0) {
+			setError("Select at least one Q&A card to import.");
+			return;
+		}
+		onSaveBulk(chosen);
+		onClose();
+	};
+	const selectedCount = selectedGeneratedIndices.size;
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-[2px]",
 		role: "dialog",
@@ -14449,23 +14662,35 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 							children: editingItem ? "Edit Card" : "Add Q&A"
 						}), !editingItem && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-4 text-xs",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => {
-									setTab("single");
-									setError(null);
-								},
-								className: `pb-0.5 border-b transition-colors ${tab === "single" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
-								children: "Single"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => {
-									setTab("bulk");
-									setError(null);
-								},
-								className: `pb-0.5 border-b transition-colors ${tab === "bulk" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
-								children: "Bulk Paste"
-							})]
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										setTab("single");
+										setError(null);
+									},
+									className: `pb-0.5 border-b transition-colors ${tab === "single" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
+									children: "Single"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										setTab("bulk");
+										setError(null);
+									},
+									className: `pb-0.5 border-b transition-colors ${tab === "bulk" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
+									children: "Bulk"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										setTab("docx");
+										setError(null);
+									},
+									className: `pb-0.5 border-b transition-colors inline-flex items-center gap-1 ${tab === "docx" ? "border-slate-900 text-slate-900 font-semibold" : "border-transparent text-slate-400 hover:text-slate-700"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "DOCX" })]
+								})
+							]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -14547,7 +14772,7 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								className: "w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400"
 							})] })
 						]
-					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+					}) : tab === "bulk" ? /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 						id: "bulk-qa-form",
 						onSubmit: handleSubmitBulk,
 						className: "space-y-4",
@@ -14608,6 +14833,136 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 								})]
 							})
 						]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								onDragOver: (e) => e.preventDefault(),
+								onDrop: (e) => {
+									e.preventDefault();
+									const file = e.dataTransfer.files?.[0];
+									if (file) {
+										setDocxFile(file);
+										setGeneratedCards([]);
+										setError(null);
+									}
+								},
+								className: "flex flex-col items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-slate-400 rounded-xl px-4 py-6 bg-slate-50/60 cursor-pointer transition-colors",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(FileUp, { className: "w-5 h-5 text-slate-500" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-sm font-medium text-slate-800 text-center",
+										children: docxFile ? docxFile.name : "Select or drop .docx file"
+									}),
+									docxFile && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-xs font-mono tabular-nums text-slate-400",
+										children: [Math.max(1, Math.round(docxFile.size / 1024)), " KB"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "file",
+										accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+										onChange: (e) => {
+											const file = e.target.files?.[0] ?? null;
+											setDocxFile(file);
+											setGeneratedCards([]);
+											setError(null);
+											e.target.value = "";
+										},
+										className: "hidden"
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+										"aria-label": "Category",
+										value: docxCategory,
+										onChange: (e) => setDocxCategory(e.target.value),
+										className: "px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "Auto",
+											children: "Auto category"
+										}), CATEGORY_OPTIONS.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: cat,
+											children: cat
+										}, cat))]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+										"aria-label": "Card count",
+										value: docxCount === null ? "auto" : String(docxCount),
+										onChange: (e) => setDocxCount(e.target.value === "auto" ? null : Number(e.target.value)),
+										className: "px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "auto",
+												children: "Auto count"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "5",
+												children: "5 cards"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "10",
+												children: "10 cards"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "15",
+												children: "15 cards"
+											})
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => handleGenerateFromDocx(),
+									disabled: !docxFile || isGeneratingDocx,
+									className: "btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+									children: [isGeneratingDocx ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isGeneratingDocx ? "Generating..." : "Generate Q&A" })]
+								})]
+							}),
+							generatedCards.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pt-3 border-t border-slate-100 space-y-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between text-xs text-slate-500",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Ready: ", /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono font-semibold text-slate-900",
+										children: [
+											selectedCount,
+											"/",
+											generatedCards.length
+										]
+									})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setSelectedGeneratedIndices(selectedCount === generatedCards.length ? /* @__PURE__ */ new Set() : new Set(generatedCards.map((_, i) => i))),
+										className: "text-xs font-medium text-slate-500 hover:text-slate-900",
+										children: selectedCount === generatedCards.length ? "Clear all" : "Select all"
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "divide-y divide-slate-100 max-h-56 overflow-y-auto pr-1",
+									children: generatedCards.map((card, idx) => {
+										const checked = selectedGeneratedIndices.has(idx);
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => handleToggleGenerated(idx),
+											className: "w-full py-2.5 flex items-start gap-2.5 text-left hover:bg-slate-50/70 rounded-lg px-1.5 transition-colors",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${checked ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300"}`,
+												children: checked && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3" })
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "min-w-0 flex-1 space-y-0.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "text-xs font-semibold text-slate-900 leading-snug",
+													children: card.question
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "text-xs text-slate-500 line-clamp-2 leading-relaxed",
+													children: card.answer
+												})]
+											})]
+										}, idx);
+									})
+								})]
+							})
+						]
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14622,12 +14977,18 @@ var QAEditorModal = ({ isOpen, initialTab, editingItem, onClose, onSaveSingle, o
 						form: "single-qa-form",
 						className: "btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl",
 						children: editingItem ? "Save" : "Add Card"
-					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					}) : tab === "bulk" ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "submit",
 						form: "bulk-qa-form",
 						disabled: parsedBulkPreview.length === 0,
 						className: "btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl",
 						children: ["Import ", parsedBulkPreview.length]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleImportGenerated,
+						disabled: selectedCount === 0,
+						className: "btn-3d-primary px-5 py-2 text-xs font-semibold rounded-xl",
+						children: ["Import ", selectedCount]
 					})]
 				})
 			]
@@ -14692,10 +15053,13 @@ function formatDate(iso) {
 }
 var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 	const [repoInput, setRepoInput] = import_react.useState(() => getSavedRepoSlug());
+	const [appUrlInput, setAppUrlInput] = import_react.useState(() => getSavedAppUrl());
+	const [autoUpdate, setAutoUpdate] = import_react.useState(() => getAutoUpdateEnabled());
 	const [releases, setReleases] = import_react.useState(() => loadCachedReleases()?.releases ?? []);
 	const [diagnostics, setDiagnostics] = import_react.useState(null);
+	const [liveMeta, setLiveMeta] = import_react.useState(null);
 	const [nativeStatus, setNativeStatus] = import_react.useState(null);
-	const [applyingReleaseId, setApplyingReleaseId] = import_react.useState(null);
+	const [applyingId, setApplyingId] = import_react.useState(null);
 	const [lastChecked, setLastChecked] = import_react.useState(() => loadCachedReleases()?.fetchedAt ?? null);
 	const [isLoading, setIsLoading] = import_react.useState(false);
 	const [error, setError] = import_react.useState(null);
@@ -14704,18 +15068,23 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 	import_react.useEffect(() => {
 		if (isAndroid) getNativeUpdaterStatus().then(setNativeStatus);
 	}, [isAndroid]);
-	const handleApplyInAppUpdate = async (release) => {
-		if (!release.otaBundleAsset) return;
+	const handleToggleAutoUpdate = () => {
+		const next = !autoUpdate;
+		setAutoUpdate(next);
+		setAutoUpdateEnabled(next);
+	};
+	const handleApplyOtaUrl = async (url, version, tagId) => {
 		setError(null);
 		setStatusMessage(null);
-		setApplyingReleaseId(release.id);
+		setApplyingId(tagId);
 		try {
-			await applyInAppOtaUpdate(release.otaBundleAsset.downloadUrl, release.version);
-			setStatusMessage(`Applied v${release.version} inside the app. Reloading...`);
+			if (isAndroid) {
+				await applyInAppOtaUpdate(url, version);
+				setStatusMessage(`Updated to v${version}. Reloading...`);
+			} else await applyWebInAppUpdate();
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "Failed to apply in-app update.";
-			setError(msg);
-			setApplyingReleaseId(null);
+			setError(err instanceof Error ? err.message : "In-app update failed.");
+			setApplyingId(null);
 		}
 	};
 	const handleResetBuiltIn = async () => {
@@ -14723,49 +15092,69 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		try {
 			await resetOtaToBuiltIn();
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "Could not revert to APK built-in bundle.";
-			setError(msg);
+			setError(err instanceof Error ? err.message : "Reset failed.");
 		}
 	};
 	const handleCheckUpdates = async (targetInput) => {
 		setError(null);
 		setStatusMessage(null);
 		setDiagnostics(null);
-		const slug = normalizeRepoSlug(targetInput ?? repoInput);
-		if (!slug) {
-			setError("Enter a valid GitHub repository like owner/repo or a github.com URL.");
+		const rawCandidate = (targetInput ?? repoInput).trim();
+		const isUrlInput = /^https?:\/\//i.test(rawCandidate) && !/github\.com\//i.test(rawCandidate);
+		if (isUrlInput) {
+			const normalizedUrl = saveAppUrl(rawCandidate);
+			if (!normalizedUrl) {
+				setError("Enter a valid owner/repo or https:// URL.");
+				return;
+			}
+			setAppUrlInput(normalizedUrl);
+		}
+		const slug = isUrlInput ? normalizeRepoSlug(getSavedRepoSlug()) : normalizeRepoSlug(rawCandidate);
+		if (!isUrlInput && rawCandidate && !slug) {
+			setError("Enter a valid owner/repo or https:// URL.");
 			return;
 		}
-		saveRepoSlug(slug);
-		setRepoInput(slug);
+		if (slug) {
+			saveRepoSlug(slug);
+			setRepoInput(slug);
+		}
 		setIsLoading(true);
 		try {
 			if (!isAndroid) {
 				if (await checkWebAppUpdate()) {
-					setStatusMessage("A newer web version is ready—reloading...");
-					window.setTimeout(() => window.location.reload(), 600);
+					setStatusMessage("Applying update...");
+					window.setTimeout(() => window.location.reload(), 450);
 					return;
 				}
 			}
-			const list = await fetchGitHubReleases(slug);
-			setReleases(list);
-			setLastChecked(Date.now());
-			onReleasesUpdated(list);
-			if (list.length === 0) {
+			const [live, list] = await Promise.all([fetchLiveAppMeta(isUrlInput ? appUrlInput : void 0), slug ? fetchGitHubReleases(slug).catch(() => []) : Promise.resolve([])]);
+			setLiveMeta(live);
+			if (live?.githubRepo && !slug) {
+				saveRepoSlug(live.githubRepo);
+				setRepoInput(live.githubRepo);
+			}
+			if (slug) {
+				setReleases(list);
+				setLastChecked(Date.now());
+				onReleasesUpdated(list);
+			} else setLastChecked(Date.now());
+			const latestGh = list[0];
+			const ghNewer = Boolean(latestGh && compareVersions(latestGh.version, "1.0.0") > 0);
+			const liveNewer = Boolean(live && compareVersions(live.version, "1.0.0") > 0);
+			if (ghNewer && latestGh) setStatusMessage(`${latestGh.tagName} ready`);
+			else if (liveNewer && live) setStatusMessage(`v${live.version} ready`);
+			else if (slug && list.length === 0) {
 				const diag = await fetchRepoDiagnostics(slug);
 				setDiagnostics(diag);
 				const latestRun = diag?.recentRuns[0];
 				if (latestRun && (latestRun.status === "in_progress" || latestRun.status === "queued")) setStatusMessage(`Build #${latestRun.runNumber} running`);
 				else if (latestRun && latestRun.conclusion === "failure") setStatusMessage(`Build #${latestRun.runNumber} failed`);
+				else if (live) setStatusMessage(`Up to date (v${APP_VERSION})`);
 				else setStatusMessage("No releases yet");
-			} else {
-				const latest = list[0];
-				if (compareVersions(latest.version, "1.0.0") > 0) setStatusMessage(`${latest.tagName} available`);
-				else setStatusMessage(`Up to date (v${APP_VERSION})`);
-			}
+			} else setStatusMessage(`Up to date (v${APP_VERSION})`);
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "Unable to reach GitHub right now.";
-			setError(releases.length > 0 ? `${msg} Showing your cached release list offline.` : msg);
+			const msg = err instanceof Error ? err.message : "Unable to check updates right now.";
+			setError(releases.length > 0 ? `${msg} Showing cached releases.` : msg);
 		} finally {
 			setIsLoading(false);
 		}
@@ -14774,7 +15163,8 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		const saved = getSavedRepoSlug();
 		const cached = loadCachedReleases();
 		const isFresh = cached && cached.repo === saved && cached.releases.length > 0 && Date.now() - cached.fetchedAt < 3e5;
-		if (saved && navigator.onLine && !isFresh) handleCheckUpdates(saved);
+		if (navigator.onLine && !isFresh) handleCheckUpdates(saved || appUrlInput);
+		else if (navigator.onLine) fetchLiveAppMeta().then(setLiveMeta);
 	}, []);
 	const handleBackupJson = () => {
 		const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
@@ -14786,9 +15176,11 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 		URL.revokeObjectURL(url);
 	};
 	const latestRelease = releases[0] ?? null;
-	const hasNewerVersion = latestRelease ? compareVersions(latestRelease.version, APP_VERSION) > 0 : false;
+	const hasNewerRelease = Boolean(latestRelease && compareVersions(latestRelease.version, "1.0.0") > 0);
+	const hasNewerLive = Boolean(liveMeta && compareVersions(liveMeta.version, "1.0.0") > 0);
+	const hasAnyUpdate = hasNewerRelease || hasNewerLive;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8",
+		className: "max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-7",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4",
@@ -14821,18 +15213,27 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
-					children: [nativeStatus?.otaActive && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: handleResetBuiltIn,
-						className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset" })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: handleBackupJson,
-						disabled: items.length === 0,
-						className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Backup" })]
-					})]
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: handleToggleAutoUpdate,
+							className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Auto: ", autoUpdate ? "On" : "Off"] })
+						}),
+						nativeStatus?.otaActive && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: handleResetBuiltIn,
+							className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Reset" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: handleBackupJson,
+							disabled: items.length === 0,
+							className: "btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Backup" })]
+						})
+					]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
@@ -14843,11 +15244,11 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				className: "flex flex-col sm:flex-row gap-2.5",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 					id: "gh-repo-input",
-					"aria-label": "GitHub Repository",
+					"aria-label": "GitHub repository or app URL",
 					type: "text",
 					value: repoInput,
 					onChange: (e) => setRepoInput(e.target.value),
-					placeholder: "owner/repo",
+					placeholder: "owner/repo or https://app-url",
 					className: "flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "submit",
@@ -14860,14 +15261,42 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 				className: "px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800",
 				children: error
 			}),
+			liveMeta && (hasNewerLive || !isAndroid) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 bg-white border border-slate-200/80 rounded-2xl",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2.5 text-xs",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: `w-4 h-4 shrink-0 ${hasNewerLive ? "text-blue-600" : "text-emerald-600"}` }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "font-semibold text-slate-900",
+							children: hasNewerLive ? `v${liveMeta.version} ready` : `App v${liveMeta.version}`
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: "text-slate-300",
+							children: "·"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-slate-500",
+							children: "In-app"
+						})
+					]
+				}), (!isAndroid || liveMeta.otaBundleUrl) && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => handleApplyOtaUrl(liveMeta.otaBundleUrl || "", liveMeta.version, "live-app"),
+					disabled: applyingId !== null,
+					className: `${hasNewerLive ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
+					children: [applyingId === "live-app" ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: applyingId === "live-app" ? "Updating..." : hasNewerLive ? "Update" : "Refresh" })]
+				})]
+			}),
 			statusMessage && !error && (() => {
 				const latestRun = diagnostics?.recentRuns[0];
 				const isBuildFailed = releases.length === 0 && latestRun?.conclusion === "failure";
 				const isBuildRunning = releases.length === 0 && (latestRun?.status === "in_progress" || latestRun?.status === "queued");
-				const isNoReleasesYet = releases.length === 0 && !isBuildFailed && !isBuildRunning;
+				const isNoReleasesYet = releases.length === 0 && !liveMeta && !isBuildFailed && !isBuildRunning;
 				return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: `flex items-center gap-2 px-4 py-3 rounded-xl border text-xs font-medium ${isBuildFailed ? "bg-rose-50 border-rose-200 text-rose-900" : hasNewerVersion || isBuildRunning ? "bg-blue-50 border-blue-200 text-blue-900" : isNoReleasesYet ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"}`,
-					children: [isBuildFailed ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-rose-600 shrink-0" }) : isBuildRunning ? /* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-4 h-4 text-blue-600 shrink-0" }) : hasNewerVersion ? /* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-4 h-4 text-blue-600 shrink-0" }) : isNoReleasesYet ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-amber-600 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusMessage })]
+					className: `flex items-center gap-2 px-4 py-3 rounded-xl border text-xs font-medium ${isBuildFailed ? "bg-rose-50 border-rose-200 text-rose-900" : hasAnyUpdate || isBuildRunning ? "bg-blue-50 border-blue-200 text-blue-900" : isNoReleasesYet ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"}`,
+					children: [isBuildFailed ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-rose-600 shrink-0" }) : isBuildRunning ? /* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-4 h-4 text-blue-600 shrink-0" }) : hasAnyUpdate ? /* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-4 h-4 text-blue-600 shrink-0" }) : isNoReleasesYet ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-amber-600 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-emerald-600 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusMessage })]
 				});
 			})(),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
@@ -14965,95 +15394,84 @@ var UpdatesPanel = ({ items, onReleasesUpdated }) => {
 						const isNewer = cmp > 0;
 						const isInstalled = cmp === 0;
 						const releaseApk = release.assets.find((a) => a.name.toLowerCase().includes("release")) || release.assets[0];
+						const canApplyInApp = Boolean(isAndroid && release.otaBundleAsset || !isAndroid && liveMeta);
 						return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
-							className: "py-6 space-y-4",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-col sm:flex-row sm:items-start justify-between gap-4",
+							className: "py-5 space-y-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col sm:flex-row sm:items-start justify-between gap-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-1",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "font-mono tabular-nums font-semibold text-slate-900",
-													children: release.tagName
-												}),
-												idx === 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													"aria-hidden": "true",
-													className: "text-slate-300",
-													children: "·"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "font-medium text-blue-600",
-													children: "Latest"
-												})] }),
-												isNewer && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													"aria-hidden": "true",
-													className: "text-slate-300",
-													children: "·"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "font-semibold text-emerald-700",
-													children: "Update available"
-												})] }),
-												isInstalled && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													"aria-hidden": "true",
-													className: "text-slate-300",
-													children: "·"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "font-medium text-slate-600",
-													children: "Installed"
-												})] }),
-												release.publishedAt && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													"aria-hidden": "true",
-													className: "text-slate-300",
-													children: "·"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatDate(release.publishedAt) })] })
-											]
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-											className: "text-base font-semibold text-slate-900",
-											children: release.name
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center gap-2 shrink-0",
-										children: [isAndroid && release.otaBundleAsset ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: () => handleApplyInAppUpdate(release),
-											disabled: applyingReleaseId !== null,
-											className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
-											children: [applyingReleaseId === release.id ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [applyingReleaseId === release.id ? "Applying Update..." : isInstalled ? "Re-apply" : "Update", release.otaBundleAsset.size > 0 ? ` · ${formatBytes(release.otaBundleAsset.size)}` : ""] })]
-										}) : releaseApk ? /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-											href: releaseApk.downloadUrl,
-											download: releaseApk.name,
-											className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownToLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["APK", releaseApk.size > 0 ? ` · ${formatBytes(releaseApk.size)}` : ""] })]
-										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-											href: release.htmlUrl,
-											target: "_blank",
-											rel: "noopener noreferrer",
-											className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Release" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-										}), isAndroid && release.otaBundleAsset && releaseApk && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-											href: releaseApk.downloadUrl,
-											download: releaseApk.name,
-											className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "APK" })]
-										})]
+										className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-mono tabular-nums font-semibold text-slate-900",
+												children: release.tagName
+											}),
+											idx === 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												className: "text-slate-300",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-medium text-blue-600",
+												children: "Latest"
+											})] }),
+											isNewer && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												className: "text-slate-300",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-semibold text-emerald-700",
+												children: "Ready"
+											})] }),
+											isInstalled && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												className: "text-slate-300",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-medium text-slate-600",
+												children: "Current"
+											})] }),
+											release.publishedAt && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												className: "text-slate-300",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatDate(release.publishedAt) })] }),
+											releaseApk && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												className: "text-slate-300",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+												href: releaseApk.downloadUrl,
+												download: releaseApk.name,
+												className: "underline underline-offset-2 decoration-slate-300 hover:text-slate-900",
+												children: ["APK", releaseApk.size > 0 ? ` (${formatBytes(releaseApk.size)})` : ""]
+											})] })
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: "text-base font-semibold text-slate-900",
+										children: release.name
 									})]
-								}),
-								release.body.trim() && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "pt-1",
-									children: renderChangelogLines(release.body)
-								}),
-								release.assets.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex flex-wrap items-center gap-3 text-xs text-slate-400",
-									children: release.assets.filter((a) => a !== releaseApk).map((asset) => /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-										href: asset.downloadUrl,
-										download: asset.name,
-										className: "inline-flex items-center gap-1 underline underline-offset-4 decoration-slate-300 hover:text-slate-900",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [asset.name, asset.size > 0 ? ` (${formatBytes(asset.size)})` : ""] })]
-									}, asset.downloadUrl))
-								})
-							]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex flex-wrap items-center gap-2 shrink-0",
+									children: canApplyInApp ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => handleApplyOtaUrl(release.otaBundleAsset?.downloadUrl || liveMeta?.otaBundleUrl || "", release.version, `rel-${release.id}`),
+										disabled: applyingId !== null,
+										className: `${isNewer ? "btn-3d-primary" : "btn-3d-secondary"} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`,
+										children: [applyingId === `rel-${release.id}` ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: applyingId === `rel-${release.id}` ? "Updating..." : isInstalled ? "Re-apply" : "Update" })]
+									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: release.htmlUrl,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Release" }), /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+									})
+								})]
+							}), release.body.trim() && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "pt-1",
+								children: renderChangelogLines(release.body)
+							})]
 						}, release.id);
 					})
 				})]
@@ -15226,11 +15644,27 @@ function App() {
 		else if (currentIndex >= items.length) setCurrentIndex(items.length - 1);
 	}, [items.length, currentIndex]);
 	import_react.useEffect(() => {
-		const slug = getSavedRepoSlug();
-		if (!slug || !navigator.onLine) return;
-		fetchGitHubReleases(slug).then((list) => {
-			if (list.length > 0) setLatestRelease(list[0]);
-		}).catch(() => {});
+		if (!navigator.onLine) return;
+		const runCheck = async () => {
+			const autoApply = isNativeAndroidApp() && getAutoUpdateEnabled();
+			const slug = getSavedRepoSlug();
+			if (slug) try {
+				const list = await fetchGitHubReleases(slug);
+				if (list.length > 0) {
+					const latest = list[0];
+					setLatestRelease(latest);
+					if (autoApply && latest.otaBundleAsset && compareVersions(latest.version, "1.0.0") > 0) {
+						await applyInAppOtaUpdate(latest.otaBundleAsset.downloadUrl, latest.version);
+						return;
+					}
+				}
+			} catch {}
+			if (autoApply) try {
+				const liveMeta = await fetchLiveAppMeta();
+				if (liveMeta?.otaBundleUrl && compareVersions(liveMeta.version, "1.0.0") > 0) await applyInAppOtaUpdate(liveMeta.otaBundleUrl, liveMeta.version);
+			} catch {}
+		};
+		runCheck();
 	}, []);
 	const hasUpdateAvailable = Boolean(latestRelease && compareVersions(latestRelease.version, "1.0.0") > 0);
 	const handleOpenAddSingle = () => {
@@ -15241,6 +15675,11 @@ function App() {
 	const handleOpenBulkPaste = () => {
 		setEditingItem(null);
 		setModalInitialTab("bulk");
+		setModalOpen(true);
+	};
+	const handleOpenDocxImport = () => {
+		setEditingItem(null);
+		setModalInitialTab("docx");
 		setModalOpen(true);
 	};
 	const handleOpenEdit = (item) => {
@@ -15279,6 +15718,7 @@ function App() {
 			question: entry.question,
 			answer: entry.answer,
 			category: entry.category,
+			notes: entry.notes,
 			masteryCount: 0,
 			attempts: 0,
 			createdAt: Date.now() + idx
@@ -15352,7 +15792,8 @@ function App() {
 				onClose: () => setDrawerOpen(false),
 				onNavigate: setActiveView,
 				onOpenAddSingle: handleOpenAddSingle,
-				onOpenBulkPaste: handleOpenBulkPaste
+				onOpenBulkPaste: handleOpenBulkPaste,
+				onOpenDocxImport: handleOpenDocxImport
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
 				className: "flex-1",
@@ -15373,6 +15814,7 @@ function App() {
 						onDeleteItem: handleDeleteItem,
 						onOpenAddModal: handleOpenAddSingle,
 						onOpenBulkModal: handleOpenBulkPaste,
+						onOpenDocxModal: handleOpenDocxImport,
 						onResetStarterDeck: handleResetStarterDeck,
 						onImportItems: handleImportItems
 					}),

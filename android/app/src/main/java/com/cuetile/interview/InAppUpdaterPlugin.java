@@ -69,8 +69,8 @@ public class InAppUpdaterPlugin extends Plugin {
         }
 
         String trimmedUrl = downloadUrl.trim();
-        if (!isAllowedGitHubUrl(trimmedUrl)) {
-            call.reject("Only HTTPS GitHub release URLs are permitted.");
+        if (!isAllowedOtaUrl(trimmedUrl)) {
+            call.reject("Only public HTTPS update URLs are permitted.");
             return;
         }
 
@@ -170,11 +170,32 @@ public class InAppUpdaterPlugin extends Plugin {
         });
     }
 
-    private boolean isAllowedGitHubUrl(String url) {
-        return url.startsWith("https://github.com/")
-            || url.startsWith("https://objects.githubusercontent.com/")
-            || url.startsWith("https://release-assets.githubusercontent.com/")
-            || url.startsWith("https://api.github.com/");
+    private boolean isAllowedOtaUrl(String rawUrl) {
+        try {
+            URL parsed = new URL(rawUrl);
+            if (!"https".equalsIgnoreCase(parsed.getProtocol())) {
+                return false;
+            }
+            String host = parsed.getHost() != null ? parsed.getHost().toLowerCase() : "";
+            if (host.isEmpty()
+                || host.equals("localhost")
+                || host.equals("127.0.0.1")
+                || host.startsWith("10.")
+                || host.startsWith("192.168.")
+                || host.startsWith("169.254.")
+                || host.endsWith(".local")) {
+                return false;
+            }
+            String path = parsed.getPath() != null ? parsed.getPath().toLowerCase() : "";
+            boolean isGitHubHost =
+                host.equals("github.com")
+                    || host.equals("api.github.com")
+                    || host.endsWith(".githubusercontent.com");
+            boolean isCueTileBundleEndpoint = path.endsWith("/api/ota-bundle.zip") || path.endsWith(".zip");
+            return isGitHubHost || isCueTileBundleEndpoint;
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     private void downloadAndExtractZip(String initialUrl, File targetDir) throws IOException {

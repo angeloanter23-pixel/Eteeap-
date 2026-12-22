@@ -6,8 +6,13 @@ export const APP_VERSION: string =
 export const DEFAULT_GITHUB_REPO: string =
   typeof __DEFAULT_GITHUB_REPO__ !== 'undefined' ? __DEFAULT_GITHUB_REPO__ : '';
 
+export const DEFAULT_API_URL: string =
+  typeof __DEFAULT_API_URL__ !== 'undefined' ? __DEFAULT_API_URL__ : '';
+
 const REPO_STORAGE_KEY = 'cuetile.githubRepo.v1';
 const CACHE_STORAGE_KEY = 'cuetile.releasesCache.v1';
+const APP_URL_STORAGE_KEY = 'cuetile.appServerUrl.v1';
+const AUTO_UPDATE_STORAGE_KEY = 'cuetile.autoUpdate.v1';
 
 export interface ReleaseAsset {
   name: string;
@@ -42,6 +47,14 @@ export interface NativeUpdaterStatus {
   serverBasePath: string;
 }
 
+export interface LiveAppMeta {
+  version: string;
+  builtAt: number | null;
+  hasOtaBundle: boolean;
+  otaBundleUrl: string | null;
+  githubRepo: string;
+}
+
 interface InAppUpdaterPlugin {
   getStatus(): Promise<NativeUpdaterStatus>;
   applyZipUpdate(options: { url: string; version: string }): Promise<{ updated: boolean; version: string; path: string }>;
@@ -52,6 +65,62 @@ const InAppUpdater = registerPlugin<InAppUpdaterPlugin>('InAppUpdater');
 
 export function isNativeAndroidApp(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+}
+
+export function getSavedAppUrl(): string {
+  if (typeof window === 'undefined') return DEFAULT_API_URL;
+  try {
+    return window.localStorage.getItem(APP_URL_STORAGE_KEY) || DEFAULT_API_URL;
+  } catch {
+    return DEFAULT_API_URL;
+  }
+}
+
+export function saveAppUrl(raw: string): string | null {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    try {
+      window.localStorage.removeItem(APP_URL_STORAGE_KEY);
+    } catch {
+      // Ignore storage error
+    }
+    return '';
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const normalized = parsed.origin;
+    window.localStorage.setItem(APP_URL_STORAGE_KEY, normalized);
+    return normalized;
+  } catch {
+    return null;
+  }
+}
+
+export function getApiBaseUrl(): string {
+  if (!isNativeAndroidApp()) {
+    return '';
+  }
+  return getSavedAppUrl();
+}
+
+export function getAutoUpdateEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const val = window.localStorage.getItem(AUTO_UPDATE_STORAGE_KEY);
+    return val === null ? true : val === 'true';
+  } catch {
+    return true;
+  }
+}
+
+export function setAutoUpdateEnabled(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(AUTO_UPDATE_STORAGE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export async function getNativeUpdaterStatus(): Promise<NativeUpdaterStatus | null> {
@@ -75,6 +144,40 @@ export async function resetOtaToBuiltIn(): Promise<void> {
   await InAppUpdater.resetToBuiltIn();
 }
 
+export async function fetchLiveAppMeta(customBaseUrl?: string): Promise<LiveAppMeta | null> {
+  const base = customBaseUrl !== undefined ? customBaseUrl.replace(/\/+$/, '') : getApiBaseUrl();
+  if (isNativeAndroidApp() && !base) return null;
+
+  try {
+    const res = await fetch(`${base}/api/app-meta`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      version?: string;
+      builtAt?: number | null;
+      hasOtaBundle?: boolean;
+      otaBundlePath?: string;
+      githubRepo?: string;
+    };
+    const version = (data.version || APP_VERSION).replace(/^v/i, '');
+    const otaBundleUrl =
+      data.hasOtaBundle && data.otaBundlePath
+        ? base
+          ? `${base}${data.otaBundlePath}`
+          : `${window.location.origin}${data.otaBundlePath}`
+        : null;
+
+    return {
+      version,
+      builtAt: typeof data.builtAt === 'number' ? data.builtAt : null,
+      hasOtaBundle: Boolean(data.hasOtaBundle),
+      otaBundleUrl,
+      githubRepo: data.githubRepo || '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function checkWebAppUpdate(): Promise<boolean> {
   if (isNativeAndroidApp() || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
     return false;
@@ -91,6 +194,24 @@ export async function checkWebAppUpdate(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export async function applyWebInAppUpdate(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  if ('serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update()));
+      for (const reg of regs) {
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      }
+    } catch {
+      // Ignore SW update failure and reload
+    }
+  }
+  window.location.reload();
 }
 
 export function normalizeRepoSlug(raw: string): string | null {

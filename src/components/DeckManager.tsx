@@ -7,6 +7,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ interface DeckManagerProps {
   onDeleteItem: (id: string) => void;
   onOpenAddModal: () => void;
   onOpenBulkModal: () => void;
+  onOpenDocxModal: () => void;
   onResetStarterDeck: () => void;
   onImportItems: (newItems: QAItem[]) => void;
 }
@@ -40,6 +42,7 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
   onDeleteItem,
   onOpenAddModal,
   onOpenBulkModal,
+  onOpenDocxModal,
   onResetStarterDeck,
   onImportItems,
 }) => {
@@ -137,13 +140,21 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenDocxModal}
+            className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>DOCX AI</span>
+          </button>
           <button
             type="button"
             onClick={onOpenBulkModal}
-            className="btn-3d-secondary px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+            className="btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
           >
-            Bulk Paste
+            Bulk
           </button>
           <button
             type="button"

@@ -5,6 +5,7 @@ import {
   Layers,
   Play,
   Plus,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { ActiveView } from './TopBar';
@@ -20,6 +21,7 @@ interface AppDrawerProps {
   onNavigate: (view: ActiveView) => void;
   onOpenAddSingle: () => void;
   onOpenBulkPaste: () => void;
+  onOpenDocxImport: () => void;
 }
 
 export const AppDrawer: React.FC<AppDrawerProps> = ({
@@ -32,6 +34,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
   onNavigate,
   onOpenAddSingle,
   onOpenBulkPaste,
+  onOpenDocxImport,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -123,6 +126,18 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
             >
               <FileText className="w-4 h-4" />
               <span>Bulk Paste</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenDocxImport();
+              }}
+              className="btn-3d-secondary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>DOCX AI</span>
             </button>
 
             <button

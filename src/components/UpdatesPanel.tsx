@@ -14,21 +14,28 @@ import { QAItem } from '../types/interview';
 import {
   APP_VERSION,
   GitHubRelease,
+  LiveAppMeta,
   NativeUpdaterStatus,
   RepoDiagnostics,
   applyInAppOtaUpdate,
+  applyWebInAppUpdate,
   checkWebAppUpdate,
   compareVersions,
   fetchGitHubReleases,
+  fetchLiveAppMeta,
   fetchRepoDiagnostics,
   formatBytes,
+  getAutoUpdateEnabled,
   getNativeUpdaterStatus,
+  getSavedAppUrl,
   getSavedRepoSlug,
   isNativeAndroidApp,
   loadCachedReleases,
   normalizeRepoSlug,
   resetOtaToBuiltIn,
+  saveAppUrl,
   saveRepoSlug,
+  setAutoUpdateEnabled,
 } from '../utils/updates';
 
 interface UpdatesPanelProps {
@@ -106,10 +113,13 @@ function formatDate(iso: string): string {
 
 export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpdated }) => {
   const [repoInput, setRepoInput] = useState<string>(() => getSavedRepoSlug());
+  const [appUrlInput, setAppUrlInput] = useState<string>(() => getSavedAppUrl());
+  const [autoUpdate, setAutoUpdate] = useState<boolean>(() => getAutoUpdateEnabled());
   const [releases, setReleases] = useState<GitHubRelease[]>(() => loadCachedReleases()?.releases ?? []);
   const [diagnostics, setDiagnostics] = useState<RepoDiagnostics | null>(null);
+  const [liveMeta, setLiveMeta] = useState<LiveAppMeta | null>(null);
   const [nativeStatus, setNativeStatus] = useState<NativeUpdaterStatus | null>(null);
-  const [applyingReleaseId, setApplyingReleaseId] = useState<number | null>(null);
+  const [applyingId, setApplyingId] = useState<string | null>(null);
   const [lastChecked, setLastChecked] = useState<number | null>(() => loadCachedReleases()?.fetchedAt ?? null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,19 +133,27 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
     }
   }, [isAndroid]);
 
-  const handleApplyInAppUpdate = async (release: GitHubRelease) => {
-    if (!release.otaBundleAsset) return;
+  const handleToggleAutoUpdate = () => {
+    const next = !autoUpdate;
+    setAutoUpdate(next);
+    setAutoUpdateEnabled(next);
+  };
+
+  const handleApplyOtaUrl = async (url: string, version: string, tagId: string) => {
     setError(null);
     setStatusMessage(null);
-    setApplyingReleaseId(release.id);
+    setApplyingId(tagId);
 
     try {
-      await applyInAppOtaUpdate(release.otaBundleAsset.downloadUrl, release.version);
-      setStatusMessage(`Applied v${release.version} inside the app. Reloading...`);
+      if (isAndroid) {
+        await applyInAppOtaUpdate(url, version);
+        setStatusMessage(`Updated to v${version}. Reloading...`);
+      } else {
+        await applyWebInAppUpdate();
+      }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to apply in-app update.';
-      setError(msg);
-      setApplyingReleaseId(null);
+      setError(err instanceof Error ? err.message : 'In-app update failed.');
+      setApplyingId(null);
     }
   };
 
@@ -144,8 +162,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
     try {
       await resetOtaToBuiltIn();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Could not revert to APK built-in bundle.';
-      setError(msg);
+      setError(err instanceof Error ? err.message : 'Reset failed.');
     }
   };
 
@@ -154,33 +171,69 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
     setStatusMessage(null);
     setDiagnostics(null);
 
-    const candidate = targetInput ?? repoInput;
-    const slug = normalizeRepoSlug(candidate);
-    if (!slug) {
-      setError('Enter a valid GitHub repository like owner/repo or a github.com URL.');
+    const rawCandidate = (targetInput ?? repoInput).trim();
+    const isUrlInput = /^https?:\/\//i.test(rawCandidate) && !/github\.com\//i.test(rawCandidate);
+
+    if (isUrlInput) {
+      const normalizedUrl = saveAppUrl(rawCandidate);
+      if (!normalizedUrl) {
+        setError('Enter a valid owner/repo or https:// URL.');
+        return;
+      }
+      setAppUrlInput(normalizedUrl);
+    }
+
+    const slug = isUrlInput ? normalizeRepoSlug(getSavedRepoSlug()) : normalizeRepoSlug(rawCandidate);
+    if (!isUrlInput && rawCandidate && !slug) {
+      setError('Enter a valid owner/repo or https:// URL.');
       return;
     }
 
-    saveRepoSlug(slug);
-    setRepoInput(slug);
+    if (slug) {
+      saveRepoSlug(slug);
+      setRepoInput(slug);
+    }
+
     setIsLoading(true);
 
     try {
       if (!isAndroid) {
         const swUpdated = await checkWebAppUpdate();
         if (swUpdated) {
-          setStatusMessage('A newer web version is ready—reloading...');
-          window.setTimeout(() => window.location.reload(), 600);
+          setStatusMessage('Applying update...');
+          window.setTimeout(() => window.location.reload(), 450);
           return;
         }
       }
 
-      const list = await fetchGitHubReleases(slug);
-      setReleases(list);
-      setLastChecked(Date.now());
-      onReleasesUpdated(list);
+      const [live, list] = await Promise.all([
+        fetchLiveAppMeta(isUrlInput ? appUrlInput : undefined),
+        slug ? fetchGitHubReleases(slug).catch(() => [] as GitHubRelease[]) : Promise.resolve([] as GitHubRelease[]),
+      ]);
 
-      if (list.length === 0) {
+      setLiveMeta(live);
+      if (live?.githubRepo && !slug) {
+        saveRepoSlug(live.githubRepo);
+        setRepoInput(live.githubRepo);
+      }
+
+      if (slug) {
+        setReleases(list);
+        setLastChecked(Date.now());
+        onReleasesUpdated(list);
+      } else {
+        setLastChecked(Date.now());
+      }
+
+      const latestGh = list[0];
+      const ghNewer = Boolean(latestGh && compareVersions(latestGh.version, APP_VERSION) > 0);
+      const liveNewer = Boolean(live && compareVersions(live.version, APP_VERSION) > 0);
+
+      if (ghNewer && latestGh) {
+        setStatusMessage(`${latestGh.tagName} ready`);
+      } else if (liveNewer && live) {
+        setStatusMessage(`v${live.version} ready`);
+      } else if (slug && list.length === 0) {
         const diag = await fetchRepoDiagnostics(slug);
         setDiagnostics(diag);
         const latestRun = diag?.recentRuns[0];
@@ -188,25 +241,17 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
           setStatusMessage(`Build #${latestRun.runNumber} running`);
         } else if (latestRun && latestRun.conclusion === 'failure') {
           setStatusMessage(`Build #${latestRun.runNumber} failed`);
+        } else if (live) {
+          setStatusMessage(`Up to date (v${APP_VERSION})`);
         } else {
           setStatusMessage('No releases yet');
         }
       } else {
-        const latest = list[0];
-        const cmp = compareVersions(latest.version, APP_VERSION);
-        if (cmp > 0) {
-          setStatusMessage(`${latest.tagName} available`);
-        } else {
-          setStatusMessage(`Up to date (v${APP_VERSION})`);
-        }
+        setStatusMessage(`Up to date (v${APP_VERSION})`);
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to reach GitHub right now.';
-      setError(
-        releases.length > 0
-          ? `${msg} Showing your cached release list offline.`
-          : msg
-      );
+      const msg = err instanceof Error ? err.message : 'Unable to check updates right now.';
+      setError(releases.length > 0 ? `${msg} Showing cached releases.` : msg);
     } finally {
       setIsLoading(false);
     }
@@ -221,8 +266,10 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
       cached.releases.length > 0 &&
       Date.now() - cached.fetchedAt < 5 * 60 * 1000;
 
-    if (saved && navigator.onLine && !isFresh) {
-      handleCheckUpdates(saved);
+    if (navigator.onLine && !isFresh) {
+      handleCheckUpdates(saved || appUrlInput);
+    } else if (navigator.onLine) {
+      fetchLiveAppMeta().then(setLiveMeta);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -238,12 +285,12 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
   };
 
   const latestRelease = releases[0] ?? null;
-  const hasNewerVersion = latestRelease
-    ? compareVersions(latestRelease.version, APP_VERSION) > 0
-    : false;
+  const hasNewerRelease = Boolean(latestRelease && compareVersions(latestRelease.version, APP_VERSION) > 0);
+  const hasNewerLive = Boolean(liveMeta && compareVersions(liveMeta.version, APP_VERSION) > 0);
+  const hasAnyUpdate = hasNewerRelease || hasNewerLive;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-7">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -272,6 +319,13 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleAutoUpdate}
+            className="btn-3d-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+          >
+            <span>Auto: {autoUpdate ? 'On' : 'Off'}</span>
+          </button>
           {nativeStatus?.otaActive && (
             <button
               type="button"
@@ -294,7 +348,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         </div>
       </div>
 
-      {/* GitHub Repository Form */}
+      {/* Update Source Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -304,11 +358,11 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
       >
         <input
           id="gh-repo-input"
-          aria-label="GitHub Repository"
+          aria-label="GitHub repository or app URL"
           type="text"
           value={repoInput}
           onChange={(e) => setRepoInput(e.target.value)}
-          placeholder="owner/repo"
+          placeholder="owner/repo or https://app-url"
           className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400"
         />
         <button
@@ -327,17 +381,55 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         </div>
       )}
 
+      {/* Direct In-App Update Card (when live server has an update ready) */}
+      {liveMeta && (hasNewerLive || !isAndroid) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 bg-white border border-slate-200/80 rounded-2xl">
+          <div className="flex items-center gap-2.5 text-xs">
+            <Sparkles className={`w-4 h-4 shrink-0 ${hasNewerLive ? 'text-blue-600' : 'text-emerald-600'}`} />
+            <span className="font-semibold text-slate-900">
+              {hasNewerLive ? `v${liveMeta.version} ready` : `App v${liveMeta.version}`}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="text-slate-500">In-app</span>
+          </div>
+
+          {(!isAndroid || liveMeta.otaBundleUrl) && (
+            <button
+              type="button"
+              onClick={() =>
+                handleApplyOtaUrl(
+                  liveMeta.otaBundleUrl || '',
+                  liveMeta.version,
+                  'live-app'
+                )
+              }
+              disabled={applyingId !== null}
+              className={`${
+                hasNewerLive ? 'btn-3d-primary' : 'btn-3d-secondary'
+              } inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`}
+            >
+              {applyingId === 'live-app' ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5" />
+              )}
+              <span>{applyingId === 'live-app' ? 'Updating...' : hasNewerLive ? 'Update' : 'Refresh'}</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {statusMessage && !error && (() => {
         const latestRun = diagnostics?.recentRuns[0];
         const isBuildFailed = releases.length === 0 && latestRun?.conclusion === 'failure';
         const isBuildRunning =
           releases.length === 0 &&
           (latestRun?.status === 'in_progress' || latestRun?.status === 'queued');
-        const isNoReleasesYet = releases.length === 0 && !isBuildFailed && !isBuildRunning;
+        const isNoReleasesYet = releases.length === 0 && !liveMeta && !isBuildFailed && !isBuildRunning;
 
         const toneClass = isBuildFailed
           ? 'bg-rose-50 border-rose-200 text-rose-900'
-          : hasNewerVersion || isBuildRunning
+          : hasAnyUpdate || isBuildRunning
             ? 'bg-blue-50 border-blue-200 text-blue-900'
             : isNoReleasesYet
               ? 'bg-amber-50 border-amber-200 text-amber-900'
@@ -349,7 +441,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             ) : isBuildRunning ? (
               <Clock className="w-4 h-4 text-blue-600 shrink-0" />
-            ) : hasNewerVersion ? (
+            ) : hasAnyUpdate ? (
               <ArrowDownToLine className="w-4 h-4 text-blue-600 shrink-0" />
             ) : isNoReleasesYet ? (
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -361,7 +453,7 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
         );
       })()}
 
-      {/* Release History & Changelog List */}
+      {/* Releases List */}
       <section className="space-y-3">
         <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
           <h2 className="text-sm font-semibold text-slate-900">Releases</h2>
@@ -462,9 +554,12 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
               const releaseApk =
                 release.assets.find((a) => a.name.toLowerCase().includes('release')) ||
                 release.assets[0];
+              const canApplyInApp = Boolean(
+                (isAndroid && release.otaBundleAsset) || (!isAndroid && liveMeta)
+              );
 
               return (
-                <article key={release.id} className="py-6 space-y-4">
+                <article key={release.id} className="py-5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -480,13 +575,13 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                         {isNewer && (
                           <>
                             <span aria-hidden="true" className="text-slate-300">·</span>
-                            <span className="font-semibold text-emerald-700">Update available</span>
+                            <span className="font-semibold text-emerald-700">Ready</span>
                           </>
                         )}
                         {isInstalled && (
                           <>
                             <span aria-hidden="true" className="text-slate-300">·</span>
-                            <span className="font-medium text-slate-600">Installed</span>
+                            <span className="font-medium text-slate-600">Current</span>
                           </>
                         )}
                         {release.publishedAt && (
@@ -495,50 +590,51 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                             <span>{formatDate(release.publishedAt)}</span>
                           </>
                         )}
+                        {releaseApk && (
+                          <>
+                            <span aria-hidden="true" className="text-slate-300">·</span>
+                            <a
+                              href={releaseApk.downloadUrl}
+                              download={releaseApk.name}
+                              className="underline underline-offset-2 decoration-slate-300 hover:text-slate-900"
+                            >
+                              APK{releaseApk.size > 0 ? ` (${formatBytes(releaseApk.size)})` : ''}
+                            </a>
+                          </>
+                        )}
                       </div>
                       <h3 className="text-base font-semibold text-slate-900">{release.name}</h3>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {isAndroid && release.otaBundleAsset ? (
+                      {canApplyInApp ? (
                         <button
                           type="button"
-                          onClick={() => handleApplyInAppUpdate(release)}
-                          disabled={applyingReleaseId !== null}
+                          onClick={() =>
+                            handleApplyOtaUrl(
+                              release.otaBundleAsset?.downloadUrl || liveMeta?.otaBundleUrl || '',
+                              release.version,
+                              `rel-${release.id}`
+                            )
+                          }
+                          disabled={applyingId !== null}
                           className={`${
                             isNewer ? 'btn-3d-primary' : 'btn-3d-secondary'
                           } inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`}
                         >
-                          {applyingReleaseId === release.id ? (
+                          {applyingId === `rel-${release.id}` ? (
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                           ) : (
                             <Sparkles className="w-3.5 h-3.5" />
                           )}
                           <span>
-                            {applyingReleaseId === release.id
-                              ? 'Applying Update...'
+                            {applyingId === `rel-${release.id}`
+                              ? 'Updating...'
                               : isInstalled
                                 ? 'Re-apply'
                                 : 'Update'}
-                            {release.otaBundleAsset.size > 0
-                              ? ` · ${formatBytes(release.otaBundleAsset.size)}`
-                              : ''}
                           </span>
                         </button>
-                      ) : releaseApk ? (
-                        <a
-                          href={releaseApk.downloadUrl}
-                          download={releaseApk.name}
-                          className={`${
-                            isNewer ? 'btn-3d-primary' : 'btn-3d-secondary'
-                          } inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap`}
-                        >
-                          <ArrowDownToLine className="w-3.5 h-3.5" />
-                          <span>
-                            APK
-                            {releaseApk.size > 0 ? ` · ${formatBytes(releaseApk.size)}` : ''}
-                          </span>
-                        </a>
                       ) : (
                         <a
                           href={release.htmlUrl}
@@ -550,46 +646,12 @@ export const UpdatesPanel: React.FC<UpdatesPanelProps> = ({ items, onReleasesUpd
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
-
-                      {isAndroid && release.otaBundleAsset && releaseApk && (
-                        <a
-                          href={releaseApk.downloadUrl}
-                          download={releaseApk.name}
-                          className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>APK</span>
-                        </a>
-                      )}
                     </div>
                   </div>
 
-                  {/* Release Changelog */}
                   {release.body.trim() && (
                     <div className="pt-1">
                       {renderChangelogLines(release.body)}
-                    </div>
-                  )}
-
-                  {/* Secondary APK assets */}
-                  {release.assets.length > 1 && (
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                      {release.assets
-                        .filter((a) => a !== releaseApk)
-                        .map((asset) => (
-                          <a
-                            key={asset.downloadUrl}
-                            href={asset.downloadUrl}
-                            download={asset.name}
-                            className="inline-flex items-center gap-1 underline underline-offset-4 decoration-slate-300 hover:text-slate-900"
-                          >
-                            <Download className="w-3 h-3" />
-                            <span>
-                              {asset.name}
-                              {asset.size > 0 ? ` (${formatBytes(asset.size)})` : ''}
-                            </span>
-                          </a>
-                        ))}
                     </div>
                   )}
                 </article>

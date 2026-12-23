@@ -364,8 +364,6 @@ export default function App() {
             onEditItem={handleOpenEdit}
             onDeleteItem={handleDeleteItem}
             onOpenAddModal={handleOpenAddSingle}
-            onOpenBulkModal={handleOpenBulkPaste}
-            onOpenDocxModal={handleOpenDocxImport}
             onResetStarterDeck={handleResetStarterDeck}
             onImportItems={handleImportItems}
           />

@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Check,
   Download,
-  FileUp,
   Pencil,
   Play,
   Plus,
@@ -20,8 +19,6 @@ interface DeckManagerProps {
   onEditItem: (item: QAItem) => void;
   onDeleteItem: (id: string) => void;
   onOpenAddModal: () => void;
-  onOpenBulkModal: () => void;
-  onOpenDocxModal: () => void;
   onResetStarterDeck: () => void;
   onImportItems: (newItems: QAItem[]) => void;
 }
@@ -32,8 +29,6 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
   onEditItem,
   onDeleteItem,
   onOpenAddModal,
-  onOpenBulkModal,
-  onOpenDocxModal,
   onResetStarterDeck,
   onImportItems,
 }) => {
@@ -117,9 +112,9 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-      {/* Header Row with 3D Builder CTAs */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-28">
+      {/* Header Row */}
+      <div className="flex items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Question Pool
@@ -127,32 +122,6 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           <p className="text-xs font-mono tabular-nums text-slate-400 mt-1">
             {items.length} {items.length === 1 ? 'card' : 'cards'}
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenDocxModal}
-            className="btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
-          >
-            <FileUp className="w-3.5 h-3.5" />
-            <span>DOCX</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenBulkModal}
-            className="btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
-          >
-            Bulk
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            className="btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New</span>
-          </button>
         </div>
       </div>
 
@@ -337,6 +306,17 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           <span>Restore starters</span>
         </button>
       </div>
+
+      {/* Floating Action Button (opens 3-tab modal defaulting to Single) */}
+      <button
+        type="button"
+        onClick={onOpenAddModal}
+        aria-label="Add Q&A"
+        title="Add Q&A"
+        className="btn-3d-primary fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-30 w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg"
+      >
+        <Plus className="w-6 h-6" strokeWidth={2.5} />
+      </button>
     </div>
   );
 };

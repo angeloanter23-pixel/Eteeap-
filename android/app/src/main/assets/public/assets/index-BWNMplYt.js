@@ -12963,7 +12963,7 @@ var CapacitorHttpPluginWeb = class extends WebPlugin {
 registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/utils/updates.ts
 var APP_VERSION = "1.0.0";
-var APP_BUILD_TIME = 0x1a29de85c63;
+var APP_BUILD_TIME = 0x1a2a03ac74e;
 var DEFAULT_API_URL = "https://ais-dev-taxmv4wabnd2gmlobdyy7z-251141730473.asia-east1.run.app";
 var REPO_STORAGE_KEY = "cuetile.githubRepo.v1";
 var CACHE_STORAGE_KEY = "cuetile.releasesCache.v1";
@@ -14521,7 +14521,7 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 	});
 };
 // src/components/DeckManager.tsx
-var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onOpenBulkModal, onOpenDocxModal, onResetStarterDeck, onImportItems }) => {
+var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onResetStarterDeck, onImportItems }) => {
 	const [searchQuery, setSearchQuery] = import_react.useState("");
 	const [feedback, setFeedback] = import_react.useState(null);
 	const [pendingDeleteId, setPendingDeleteId] = import_react.useState(null);
@@ -14601,11 +14601,11 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 		} else setPendingDeleteId(id);
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10",
+		className: "max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-28",
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "flex items-end justify-between gap-4 mb-6",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-2xl font-semibold tracking-tight text-slate-900",
 					children: "Question Pool"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
@@ -14615,29 +14615,7 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 						" ",
 						items.length === 1 ? "card" : "cards"
 					]
-				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center gap-2",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: onOpenDocxModal,
-							className: "btn-3d-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileUp, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "DOCX" })]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: onOpenBulkModal,
-							className: "btn-3d-secondary px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-							children: "Bulk"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: onOpenAddModal,
-							className: "btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "New" })]
-						})
-					]
-				})]
+				})] })
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "pb-4 border-b border-slate-200/80",
@@ -14796,6 +14774,17 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Restore starters" })]
 					})
 				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				type: "button",
+				onClick: onOpenAddModal,
+				"aria-label": "Add Q&A",
+				title: "Add Q&A",
+				className: "btn-3d-primary fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-30 w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
+					className: "w-6 h-6",
+					strokeWidth: 2.5
+				})
 			})
 		]
 	});
@@ -19417,7 +19406,7 @@ var PWAInstallBanner = () => {
 	})] });
 };
 // src/App.tsx
-var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-DzAh0Qhs.js").then((m) => ({ default: m.ScrabbleGame })), []));
+var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-BKxVAViU.js").then((m) => ({ default: m.ScrabbleGame })), []));
 var STORAGE_KEY = "cuetile.qaDeck.v1";
 function loadInitialDeck() {
 	if (typeof window === "undefined") return STARTER_DECK;
@@ -19658,8 +19647,6 @@ function App() {
 						onEditItem: handleOpenEdit,
 						onDeleteItem: handleDeleteItem,
 						onOpenAddModal: handleOpenAddSingle,
-						onOpenBulkModal: handleOpenBulkPaste,
-						onOpenDocxModal: handleOpenDocxImport,
 						onResetStarterDeck: handleResetStarterDeck,
 						onImportItems: handleImportItems
 					}),

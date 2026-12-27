@@ -1,8 +1,9 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { STARTER_DECK } from './data/starterDeck';
-import { QACategory, QAItem, SessionStats } from './types/interview';
+import { Project, QACategory, QAItem, SessionStats } from './types/interview';
 import { ActiveView, TopBar } from './components/TopBar';
 import { AppDrawer } from './components/AppDrawer';
+import { ProjectsView } from './components/ProjectsView';
 import { PracticeStage } from './components/PracticeStage';
 import { DeckManager } from './components/DeckManager';
 import { AnalyticsPanel } from './components/AnalyticsPanel';
@@ -31,25 +32,102 @@ const ScrabbleGame = lazy(() =>
 );
 
 const STORAGE_KEY = 'cuetile.qaDeck.v1';
+const PROJECTS_STORAGE_KEY = 'cuetile.projects.v1';
+const ACTIVE_PROJECT_KEY = 'cuetile.activeProjectId.v1';
+const DEFAULT_PROJECT_ID = 'proj-default';
 
-function loadInitialDeck(): QAItem[] {
-  if (typeof window === 'undefined') return STARTER_DECK;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return STARTER_DECK;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-    return STARTER_DECK;
-  } catch {
-    return STARTER_DECK;
+function createDefaultProject(): Project {
+  const now = Date.now();
+  return {
+    id: DEFAULT_PROJECT_ID,
+    name: 'General',
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function loadInitialState(): {
+  projects: Project[];
+  items: QAItem[];
+  activeProjectId: string | null;
+} {
+  if (typeof window === 'undefined') {
+    const def = createDefaultProject();
+    return {
+      projects: [def],
+      items: STARTER_DECK.map((item) => ({ ...item, projectId: def.id })),
+      activeProjectId: def.id,
+    };
   }
+
+  let loadedProjects: Project[] = [];
+  try {
+    const rawProjects = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
+    if (rawProjects) {
+      const parsed = JSON.parse(rawProjects);
+      if (Array.isArray(parsed)) {
+        loadedProjects = parsed.filter(
+          (p) => p && typeof p.id === 'string' && typeof p.name === 'string'
+        );
+      }
+    }
+  } catch {
+    loadedProjects = [];
+  }
+
+  let loadedItems: QAItem[] = STARTER_DECK;
+  try {
+    const rawItems = window.localStorage.getItem(STORAGE_KEY);
+    if (rawItems) {
+      const parsed = JSON.parse(rawItems);
+      if (Array.isArray(parsed)) {
+        loadedItems = parsed;
+      }
+    }
+  } catch {
+    loadedItems = STARTER_DECK;
+  }
+
+  if (loadedProjects.length === 0 && loadedItems.length > 0) {
+    loadedProjects = [createDefaultProject()];
+  }
+
+  const validProjectIds = new Set(loadedProjects.map((p) => p.id));
+  const fallbackProjectId = loadedProjects[0]?.id ?? null;
+
+  const migratedItems: QAItem[] = fallbackProjectId
+    ? loadedItems.map((item) =>
+        item.projectId && validProjectIds.has(item.projectId)
+          ? item
+          : { ...item, projectId: fallbackProjectId }
+      )
+    : loadedItems;
+
+  let savedActiveId: string | null = null;
+  try {
+    const rawActive = window.localStorage.getItem(ACTIVE_PROJECT_KEY);
+    if (rawActive && validProjectIds.has(rawActive)) {
+      savedActiveId = rawActive;
+    }
+  } catch {
+    savedActiveId = null;
+  }
+
+  return {
+    projects: loadedProjects,
+    items: migratedItems,
+    activeProjectId: savedActiveId ?? fallbackProjectId,
+  };
 }
 
 export default function App() {
-  const [items, setItems] = useState<QAItem[]>(loadInitialDeck);
-  const [activeView, setActiveView] = useState<ActiveView>('practice');
+  const initialState = useMemo(() => loadInitialState(), []);
+  const [projects, setProjects] = useState<Project[]>(initialState.projects);
+  const [items, setItems] = useState<QAItem[]>(initialState.items);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(
+    initialState.activeProjectId
+  );
+  const [activeView, setActiveView] = useState<ActiveView>('projects');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -68,6 +146,24 @@ export default function App() {
     bestStreak: 0,
   });
 
+  const activeProject = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null,
+    [projects, activeProjectId]
+  );
+
+  const activeItems = useMemo(() => {
+    if (!activeProject) return [];
+    return items.filter((item) => item.projectId === activeProject.id);
+  }, [items, activeProject]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, [projects]);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -76,14 +172,26 @@ export default function App() {
     }
   }, [items]);
 
-  // Keep currentIndex within bounds when items are deleted
   useEffect(() => {
-    if (items.length === 0) {
-      setCurrentIndex(0);
-    } else if (currentIndex >= items.length) {
-      setCurrentIndex(items.length - 1);
+    try {
+      if (activeProjectId) {
+        window.localStorage.setItem(ACTIVE_PROJECT_KEY, activeProjectId);
+      } else {
+        window.localStorage.removeItem(ACTIVE_PROJECT_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors cleanly
     }
-  }, [items.length, currentIndex]);
+  }, [activeProjectId]);
+
+  // Keep currentIndex within bounds for the active project's cards
+  useEffect(() => {
+    if (activeItems.length === 0) {
+      setCurrentIndex(0);
+    } else if (currentIndex >= activeItems.length) {
+      setCurrentIndex(activeItems.length - 1);
+    }
+  }, [activeItems.length, currentIndex]);
 
   // Quiet background check & auto-apply inside app (zero downloads)
   useEffect(() => {
@@ -173,6 +281,55 @@ export default function App() {
     setModalOpen(true);
   };
 
+  const ensureTargetProjectId = (): string => {
+    if (activeProject) return activeProject.id;
+    const fallback = createDefaultProject();
+    setProjects([fallback]);
+    setActiveProjectId(fallback.id);
+    return fallback.id;
+  };
+
+  const handleCreateProject = (name: string) => {
+    const now = Date.now();
+    const newProject: Project = {
+      id: `proj-${now}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setProjects((prev) => [newProject, ...prev]);
+    setActiveProjectId(newProject.id);
+  };
+
+  const handleRenameProject = (projectId: string, name: string) => {
+    const now = Date.now();
+    setProjects((prev) =>
+      prev.map((p) => (p.id === projectId ? { ...p, name, updatedAt: now } : p))
+    );
+  };
+
+  const handleDeleteProject = (projectId: string) => {
+    const remaining = projects.filter((p) => p.id !== projectId);
+    setProjects(remaining);
+    setItems((prev) => prev.filter((item) => item.projectId !== projectId));
+    if (activeProjectId === projectId) {
+      setActiveProjectId(remaining[0]?.id ?? null);
+      setCurrentIndex(0);
+    }
+  };
+
+  const handleOpenProject = (projectId: string) => {
+    setActiveProjectId(projectId);
+    setCurrentIndex(0);
+    setActiveView('practice');
+  };
+
+  const handleOpenProjectPool = (projectId: string) => {
+    setActiveProjectId(projectId);
+    setCurrentIndex(0);
+    setActiveView('deck');
+  };
+
   const handleSaveSingle = (payload: {
     id?: string;
     question: string;
@@ -197,8 +354,10 @@ export default function App() {
       return;
     }
 
+    const targetProjectId = ensureTargetProjectId();
     const newItem: QAItem = {
       id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      projectId: targetProjectId,
       question: payload.question,
       answer: payload.answer,
       category: payload.category ?? 'Custom',
@@ -214,8 +373,10 @@ export default function App() {
   };
 
   const handleSaveBulk = (newEntries: Array<Pick<QAItem, 'question' | 'answer' | 'notes'>>) => {
+    const targetProjectId = ensureTargetProjectId();
     const created: QAItem[] = newEntries.map((entry, idx) => ({
       id: `qa-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+      projectId: targetProjectId,
       question: entry.question,
       answer: entry.answer,
       category: 'Custom',
@@ -235,11 +396,18 @@ export default function App() {
   };
 
   const handlePracticeItem = (id: string) => {
-    const idx = items.findIndex((item) => item.id === id);
-    if (idx !== -1) {
-      setCurrentIndex(idx);
-      setActiveView('practice');
+    const target = items.find((item) => item.id === id);
+    if (!target) return;
+    const targetProjectId = target.projectId ?? activeProject?.id ?? null;
+    if (targetProjectId && targetProjectId !== activeProjectId) {
+      setActiveProjectId(targetProjectId);
     }
+    const scoped = targetProjectId
+      ? items.filter((item) => item.projectId === targetProjectId)
+      : items;
+    const idx = scoped.findIndex((item) => item.id === id);
+    setCurrentIndex(idx >= 0 ? idx : 0);
+    setActiveView('practice');
   };
 
   const handleRecordResult = useCallback(
@@ -306,17 +474,24 @@ export default function App() {
   };
 
   const handleResetStarterDeck = () => {
+    const targetProjectId = ensureTargetProjectId();
     setItems((prev) => {
       const existingIds = new Set(prev.map((i) => i.id));
-      const missingStarters = STARTER_DECK.filter((s) => !existingIds.has(s.id));
+      const missingStarters = STARTER_DECK.filter((s) => !existingIds.has(s.id)).map((s) => ({
+        ...s,
+        projectId: targetProjectId,
+      }));
       return [...prev, ...missingStarters];
     });
   };
 
   const handleImportItems = (imported: QAItem[]) => {
+    const targetProjectId = ensureTargetProjectId();
     setItems((prev) => {
       const existingIds = new Set(prev.map((i) => i.id));
-      const fresh = imported.filter((i) => !existingIds.has(i.id));
+      const fresh = imported
+        .filter((i) => !existingIds.has(i.id))
+        .map((i) => ({ ...i, projectId: targetProjectId }));
       return [...fresh, ...prev];
     });
   };
@@ -334,7 +509,8 @@ export default function App() {
       <AppDrawer
         isOpen={drawerOpen}
         activeView={activeView}
-        itemCount={items.length}
+        projectCount={projects.length}
+        itemCount={activeItems.length}
         hasUpdateAvailable={hasUpdateAvailable}
         latestVersionTag={latestRelease?.tagName}
         onClose={() => setDrawerOpen(false)}
@@ -345,10 +521,26 @@ export default function App() {
       />
 
       <main className="flex-1">
+        {activeView === 'projects' && (
+          <ProjectsView
+            projects={projects}
+            items={items}
+            activeProjectId={activeProject?.id ?? null}
+            onOpenProject={handleOpenProject}
+            onOpenProjectPool={handleOpenProjectPool}
+            onCreateProject={handleCreateProject}
+            onRenameProject={handleRenameProject}
+            onDeleteProject={handleDeleteProject}
+          />
+        )}
+
         {activeView === 'practice' && (
           <PracticeStage
-            items={items}
+            items={activeItems}
             currentIndex={currentIndex}
+            projectName={activeProject?.name}
+            onBackToProjects={() => setActiveView('projects')}
+            onOpenPool={() => setActiveView('deck')}
             onSelectIndex={setCurrentIndex}
             onRecordResult={handleRecordResult}
             onEditItem={handleOpenEdit}
@@ -359,7 +551,10 @@ export default function App() {
 
         {activeView === 'deck' && (
           <DeckManager
-            items={items}
+            items={activeItems}
+            projectName={activeProject?.name}
+            activeProjectId={activeProject?.id}
+            onBackToProjects={() => setActiveView('projects')}
             onPracticeItem={handlePracticeItem}
             onEditItem={handleOpenEdit}
             onDeleteItem={handleDeleteItem}

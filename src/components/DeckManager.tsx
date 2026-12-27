@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   Check,
   Download,
   Pencil,
@@ -15,6 +16,9 @@ import { tokenizeAnswer } from '../utils/tokenizer';
 
 interface DeckManagerProps {
   items: QAItem[];
+  projectName?: string;
+  activeProjectId?: string;
+  onBackToProjects?: () => void;
   onPracticeItem: (id: string) => void;
   onEditItem: (item: QAItem) => void;
   onDeleteItem: (id: string) => void;
@@ -25,6 +29,9 @@ interface DeckManagerProps {
 
 export const DeckManager: React.FC<DeckManagerProps> = ({
   items,
+  projectName,
+  activeProjectId,
+  onBackToProjects,
   onPracticeItem,
   onEditItem,
   onDeleteItem,
@@ -76,6 +83,7 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
           .filter((entry) => entry && typeof entry.question === 'string' && typeof entry.answer === 'string')
           .map((entry, idx) => ({
             id: typeof entry.id === 'string' ? entry.id : `import-${Date.now()}-${idx}`,
+            projectId: activeProjectId,
             question: entry.question.trim(),
             answer: entry.answer.trim(),
             category: 'Custom',
@@ -112,7 +120,26 @@ export const DeckManager: React.FC<DeckManagerProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-28">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-28">
+      {onBackToProjects && (
+        <div className="flex items-center gap-2 mb-4 min-w-0">
+          <button
+            type="button"
+            onClick={onBackToProjects}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Projects</span>
+          </button>
+          {projectName && (
+            <>
+              <span aria-hidden="true" className="text-slate-300 text-xs">/</span>
+              <span className="text-xs font-semibold text-slate-800 truncate">{projectName}</span>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Header Row */}
       <div className="flex items-end justify-between gap-4 mb-6">
         <div>

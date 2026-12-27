@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.cuetile.interview"
+    namespace "com.cuetile.interview.v2"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.cuetile.interview"
+        applicationId "com.cuetile.interview.v2"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 1

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Menu } from 'lucide-react';
 
-export type ActiveView = 'practice' | 'deck' | 'analytics' | 'scrabble' | 'updates';
+export type ActiveView = 'projects' | 'practice' | 'deck' | 'analytics' | 'scrabble' | 'updates';
 
 interface TopBarProps {
   activeView: ActiveView;
@@ -12,6 +12,7 @@ interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
+  activeView,
   hasUpdateAvailable,
   onOpenDrawer,
   onNavigate,
@@ -39,21 +40,23 @@ export const TopBar: React.FC<TopBarProps> = ({
 
           <button
             type="button"
-            onClick={() => onNavigate('practice')}
+            onClick={() => onNavigate('projects')}
             className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 rounded"
           >
             CueTile
           </button>
         </div>
 
-        {/* Right Zone: Single 3D Primary CTA */}
-        <button
-          type="button"
-          onClick={onOpenAddModal}
-          className="btn-3d-dark px-4 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-        >
-          Add Q&amp;A
-        </button>
+        {/* Right Zone: Single 3D Primary CTA inside project views */}
+        {activeView !== 'projects' && activeView !== 'scrabble' && activeView !== 'updates' && (
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="btn-3d-dark px-4 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Add Q&amp;A
+          </button>
+        )}
       </div>
     </header>
   );

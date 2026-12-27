@@ -1,7 +1,15 @@
 export type QACategory = 'Behavioral' | 'Technical' | 'Leadership' | 'System Design' | 'Custom';
 
+export interface Project {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface QAItem {
   id: string;
+  projectId?: string;
   question: string;
   answer: string;
   category: QACategory;

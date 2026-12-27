@@ -11782,6 +11782,19 @@ var ArrowDownToLine = createLucideIcon("arrow-down-to-line", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowLeft = createLucideIcon("arrow-left", [["path", {
+	d: "m12 19-7-7 7-7",
+	key: "1l729n"
+}], ["path", {
+	d: "M19 12H5",
+	key: "x3x0zl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ArrowRight = createLucideIcon("arrow-right", [["path", {
 	d: "M5 12h14",
 	key: "1ays0h"
@@ -12008,6 +12021,16 @@ var FileUp = createLucideIcon("file-up", [
 		key: "15xj92"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Folder = createLucideIcon("folder", [["path", {
+	d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+	key: "1kt360"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12482,7 +12505,7 @@ var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 }));
 // src/components/TopBar.tsx
 var import_jsx_runtime = require_jsx_runtime();
-var TopBar = ({ hasUpdateAvailable, onOpenDrawer, onNavigate, onOpenAddModal }) => {
+var TopBar = ({ activeView, hasUpdateAvailable, onOpenDrawer, onNavigate, onOpenAddModal }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("header", {
 		className: "sticky top-0 z-30 bg-[#fafafa]/90 backdrop-blur-md border-b border-slate-200/80",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -12500,11 +12523,11 @@ var TopBar = ({ hasUpdateAvailable, onOpenDrawer, onNavigate, onOpenAddModal }) 
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
-					onClick: () => onNavigate("practice"),
+					onClick: () => onNavigate("projects"),
 					className: "text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 rounded",
 					children: "CueTile"
 				})]
-			}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			}), activeView !== "projects" && activeView !== "scrabble" && activeView !== "updates" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 				type: "button",
 				onClick: onOpenAddModal,
 				className: "btn-3d-dark px-4 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900",
@@ -12963,7 +12986,7 @@ var CapacitorHttpPluginWeb = class extends WebPlugin {
 registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/utils/updates.ts
 var APP_VERSION = "1.0.0";
-var APP_BUILD_TIME = 0x1a2a03ac74e;
+var APP_BUILD_TIME = 0x1a2b60c427a;
 var DEFAULT_API_URL = "https://ais-dev-taxmv4wabnd2gmlobdyy7z-251141730473.asia-east1.run.app";
 var REPO_STORAGE_KEY = "cuetile.githubRepo.v1";
 var CACHE_STORAGE_KEY = "cuetile.releasesCache.v1";
@@ -13270,7 +13293,7 @@ async function fetchGitHubReleases(repoSlug) {
 	return releases;
 }
 // src/components/AppDrawer.tsx
-var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVersionTag, onClose, onNavigate, onOpenAddSingle, onOpenBulkPaste, onOpenDocxImport }) => {
+var AppDrawer = ({ isOpen, activeView, projectCount, itemCount, hasUpdateAvailable, latestVersionTag, onClose, onNavigate, onOpenAddSingle, onOpenBulkPaste, onOpenDocxImport }) => {
 	import_react.useEffect(() => {
 		if (!isOpen) return;
 		const onKeyDown = (e) => {
@@ -13313,15 +13336,29 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex-1 overflow-y-auto px-4 py-5 space-y-6",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("div", { children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => goTo("practice"),
-							className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "practice" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "inline-flex items-center gap-2.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice" })]
-							})
-						}) }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => goTo("projects"),
+								className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "projects" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Folder, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Projects" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `text-xs font-mono tabular-nums ${activeView === "projects" ? "text-slate-300" : "text-slate-400"}`,
+									children: projectCount
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => goTo("practice"),
+								className: `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${activeView === "practice" ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/60 font-medium"}`,
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Practice" })]
+								})
+							})]
+						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-2.5 pt-2 border-t border-slate-200/70",
 							children: [
@@ -13419,6 +13456,284 @@ var AppDrawer = ({ isOpen, activeView, itemCount, hasUpdateAvailable, latestVers
 				})
 			]
 		})]
+	});
+};
+// src/components/ProjectsView.tsx
+var ProjectsView = ({ projects, items, activeProjectId, onOpenProject, onOpenProjectPool, onCreateProject, onRenameProject, onDeleteProject }) => {
+	const [newName, setNewName] = import_react.useState("");
+	const [editingId, setEditingId] = import_react.useState(null);
+	const [editingName, setEditingName] = import_react.useState("");
+	const [pendingDeleteId, setPendingDeleteId] = import_react.useState(null);
+	const [error, setError] = import_react.useState(null);
+	const inputRef = import_react.useRef(null);
+	const statsByProject = import_react.useMemo(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const p of projects) map.set(p.id, {
+			count: 0,
+			avgAcc: null,
+			mastered: 0
+		});
+		const sums = /* @__PURE__ */ new Map();
+		for (const item of items) {
+			const pid = item.projectId;
+			if (!pid || !map.has(pid)) continue;
+			const entry = map.get(pid);
+			entry.count += 1;
+			if (item.masteryCount > 0) entry.mastered += 1;
+			const acc = item.attempts > 0 && typeof item.totalAccuracySum === "number" ? item.totalAccuracySum / item.attempts : typeof item.lastAccuracy === "number" ? item.lastAccuracy : null;
+			if (acc !== null) {
+				const s = sums.get(pid) ?? {
+					accSum: 0,
+					accCount: 0
+				};
+				s.accSum += acc;
+				s.accCount += 1;
+				sums.set(pid, s);
+			}
+		}
+		for (const [pid, s] of sums.entries()) {
+			const entry = map.get(pid);
+			if (entry && s.accCount > 0) entry.avgAcc = Math.round(s.accSum / s.accCount);
+		}
+		return map;
+	}, [projects, items]);
+	const handleCreate = (e) => {
+		e.preventDefault();
+		const trimmed = newName.trim();
+		if (!trimmed) {
+			setError("Enter a project name.");
+			inputRef.current?.focus();
+			return;
+		}
+		onCreateProject(trimmed);
+		setNewName("");
+		setError(null);
+	};
+	const handleStartRename = (project) => {
+		setPendingDeleteId(null);
+		setEditingId(project.id);
+		setEditingName(project.name);
+	};
+	const handleSaveRename = (projectId) => {
+		const trimmed = editingName.trim();
+		if (!trimmed) return;
+		onRenameProject(projectId, trimmed);
+		setEditingId(null);
+		setEditingName("");
+	};
+	const handleDeleteClick = (projectId) => {
+		if (pendingDeleteId === projectId) {
+			onDeleteProject(projectId);
+			setPendingDeleteId(null);
+		} else {
+			setEditingId(null);
+			setPendingDeleteId(projectId);
+		}
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-24 space-y-6",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "flex items-end justify-between gap-4",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+					className: "text-2xl font-semibold tracking-tight text-slate-900",
+					children: "Projects"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "text-xs font-mono tabular-nums text-slate-400 mt-1",
+					children: [
+						projects.length,
+						" ",
+						projects.length === 1 ? "project" : "projects",
+						" · ",
+						items.length,
+						" ",
+						items.length === 1 ? "card" : "cards"
+					]
+				})] })
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+				onSubmit: handleCreate,
+				className: "space-y-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "relative flex-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Folder, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							ref: inputRef,
+							type: "text",
+							value: newName,
+							onChange: (e) => {
+								setNewName(e.target.value);
+								if (error) setError(null);
+							},
+							placeholder: "New project or folder name...",
+							"aria-label": "New project name",
+							className: "w-full min-h-[46px] pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-2xl focus:outline-none focus:border-slate-400 transition-colors"
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "submit",
+						className: "btn-3d-primary min-h-[46px] px-5 py-2.5 text-sm font-semibold rounded-2xl inline-flex items-center gap-1.5 whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
+							className: "w-4 h-4",
+							strokeWidth: 2.5
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Add" })]
+					})]
+				}), error && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-xs font-medium text-rose-600 pl-1",
+					children: error
+				})]
+			}),
+			projects.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "py-16 px-6 bg-white border border-dashed border-slate-200 rounded-2xl text-center space-y-2",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx(Folder, { className: "w-7 h-7 text-slate-300 mx-auto" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-sm font-medium text-slate-600",
+						children: "No projects yet"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-slate-400",
+						children: "Add a folder above to start organizing your Q&A cards."
+					})
+				]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "space-y-3",
+				children: projects.map((project) => {
+					const stat = statsByProject.get(project.id) ?? {
+						count: 0,
+						avgAcc: null,
+						mastered: 0
+					};
+					const isEditing = editingId === project.id;
+					const isConfirmingDelete = pendingDeleteId === project.id;
+					const isActive = activeProjectId === project.id;
+					return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: `bg-white border rounded-2xl p-4 sm:p-5 transition-colors ${isActive ? "border-blue-200 shadow-sm" : "border-slate-200/80 hover:border-slate-300"}`,
+						children: isEditing ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: editingName,
+									onChange: (e) => setEditingName(e.target.value),
+									onKeyDown: (e) => {
+										if (e.key === "Enter") handleSaveRename(project.id);
+										if (e.key === "Escape") setEditingId(null);
+									},
+									autoFocus: true,
+									"aria-label": "Rename project",
+									className: "flex-1 min-h-[40px] px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => handleSaveRename(project.id),
+									"aria-label": "Save project name",
+									className: "btn-3d-primary min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4" })
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setEditingId(null),
+									"aria-label": "Cancel rename",
+									className: "btn-3d-secondary min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+								})
+							]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => onOpenProject(project.id),
+								className: "flex items-center gap-3.5 text-left min-w-0 flex-1 group",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isActive ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-600 group-hover:bg-blue-50 group-hover:text-blue-600"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Folder, { className: "w-5 h-5" })
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-[15px] font-semibold text-slate-900 truncate group-hover:text-blue-700 transition-colors",
+										children: project.name
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-0.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "font-mono tabular-nums",
+												children: [
+													stat.count,
+													" ",
+													stat.count === 1 ? "card" : "cards"
+												]
+											}),
+											stat.avgAcc !== null && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: `font-mono tabular-nums font-medium ${stat.avgAcc >= 80 ? "text-emerald-700" : stat.avgAcc >= 50 ? "text-blue-700" : "text-rose-700"}`,
+												children: [stat.avgAcc, "% avg"]
+											})] }),
+											stat.mastered > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "font-mono tabular-nums",
+												children: [stat.mastered, " mastered"]
+											})] })
+										]
+									})]
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2 shrink-0",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onOpenProject(project.id),
+										className: "btn-3d-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onOpenProjectPool(project.id),
+										"aria-label": `Open ${project.name} question pool`,
+										title: "Question Pool",
+										className: "btn-3d-secondary p-2 rounded-xl",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Layers, { className: "w-3.5 h-3.5" })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleStartRename(project),
+										"aria-label": `Rename ${project.name}`,
+										title: "Rename",
+										className: "btn-3d-secondary p-2 rounded-xl",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+									}),
+									isConfirmingDelete ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => handleDeleteClick(project.id),
+											className: "btn-3d-danger px-2.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap",
+											children: "Confirm"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setPendingDeleteId(null),
+											className: "px-2 py-2 text-xs font-medium text-slate-500 hover:text-slate-900",
+											children: "Cancel"
+										})]
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleDeleteClick(project.id),
+										"aria-label": `Delete ${project.name}`,
+										title: "Delete",
+										className: "btn-3d-secondary p-2 rounded-xl text-rose-600 hover:bg-rose-50 hover:border-rose-300",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+									})
+								]
+							})]
+						})
+					}, project.id);
+				})
+			})
+		]
 	});
 };
 // src/utils/tokenizer.ts
@@ -13665,7 +13980,7 @@ function playBingoSound(muted) {
 	playTone(1046.5, .3, "sine", .075, .24);
 }
 // src/components/PracticeStage.tsx
-var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEditItem, onOpenAddModal, sessionStats }) => {
+var PracticeStage = ({ items, currentIndex, projectName, onBackToProjects, onOpenPool, onSelectIndex, onRecordResult, onEditItem, onOpenAddModal, sessionStats }) => {
 	const currentItem = items[currentIndex] ?? null;
 	const [chunkMode, setChunkMode] = import_react.useState("word");
 	const [hardMode, setHardMode] = import_react.useState(false);
@@ -14047,29 +14362,67 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 		status
 	]);
 	if (!currentItem) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-xl mx-auto px-4 py-24 text-center",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-				className: "text-2xl font-semibold text-slate-900 tracking-tight mb-2",
-				children: "Your deck is empty"
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-				className: "text-sm text-slate-500 mb-6",
-				children: "Add your interview questions and target answers to start arranging scrambled words."
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+		className: "max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-20",
+		children: [onBackToProjects && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "flex items-center justify-between gap-3 mb-10",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
-				onClick: onOpenAddModal,
-				className: "btn-3d-primary px-5 py-2.5 text-sm font-semibold rounded-xl",
-				children: "Add First Q&A"
-			})
-		]
+				onClick: onBackToProjects,
+				className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Projects" })]
+			}), projectName && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "text-xs font-semibold text-slate-700 truncate",
+				children: projectName
+			})]
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "max-w-xl mx-auto py-16 text-center",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+					className: "text-2xl font-semibold text-slate-900 tracking-tight mb-2",
+					children: projectName ? `${projectName} is empty` : "Your deck is empty"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm text-slate-500 mb-6",
+					children: "Add your interview questions and target answers to start arranging scrambled words."
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onOpenAddModal,
+					className: "btn-3d-primary px-5 py-2.5 text-sm font-semibold rounded-xl",
+					children: "Add First Q&A"
+				})
+			]
+		})]
 	});
 	const visibleTrayTiles = dragState?.isDragging && dragState.source === "tray" && dragState.dropZone === "tray" ? placedTiles.filter((t) => t.id !== dragState.tile.id) : placedTiles;
 	const progressPercent = items.length > 0 ? Math.round((currentIndex + 1) / items.length * 100) : 0;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-10",
+		className: "max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pt-7",
 		children: [
+			onBackToProjects && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center justify-between gap-3 mb-5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onBackToProjects,
+						className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Projects" })]
+					}), projectName && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						"aria-hidden": "true",
+						className: "text-slate-300 text-xs",
+						children: "/"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs font-semibold text-slate-800 truncate",
+						children: projectName
+					})] })]
+				}), onOpenPool && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: onOpenPool,
+					className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Layers, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Pool" })]
+				})]
+			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center justify-between gap-3 mb-8",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14521,7 +14874,7 @@ var PracticeStage = ({ items, currentIndex, onSelectIndex, onRecordResult, onEdi
 	});
 };
 // src/components/DeckManager.tsx
-var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onResetStarterDeck, onImportItems }) => {
+var DeckManager = ({ items, projectName, activeProjectId, onBackToProjects, onPracticeItem, onEditItem, onDeleteItem, onOpenAddModal, onResetStarterDeck, onImportItems }) => {
 	const [searchQuery, setSearchQuery] = import_react.useState("");
 	const [feedback, setFeedback] = import_react.useState(null);
 	const [pendingDeleteId, setPendingDeleteId] = import_react.useState(null);
@@ -14562,6 +14915,7 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 				}
 				const valid = parsed.filter((entry) => entry && typeof entry.question === "string" && typeof entry.answer === "string").map((entry, idx) => ({
 					id: typeof entry.id === "string" ? entry.id : `import-${Date.now()}-${idx}`,
+					projectId: activeProjectId,
 					question: entry.question.trim(),
 					answer: entry.answer.trim(),
 					category: "Custom",
@@ -14601,8 +14955,24 @@ var DeckManager = ({ items, onPracticeItem, onEditItem, onDeleteItem, onOpenAddM
 		} else setPendingDeleteId(id);
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-28",
+		className: "max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-28",
 		children: [
+			onBackToProjects && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-2 mb-4 min-w-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: onBackToProjects,
+					className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Projects" })]
+				}), projectName && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					"aria-hidden": "true",
+					className: "text-slate-300 text-xs",
+					children: "/"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-xs font-semibold text-slate-800 truncate",
+					children: projectName
+				})] })]
+			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "flex items-end justify-between gap-4 mb-6",
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
@@ -19406,23 +19776,78 @@ var PWAInstallBanner = () => {
 	})] });
 };
 // src/App.tsx
-var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-BKxVAViU.js").then((m) => ({ default: m.ScrabbleGame })), []));
+var ScrabbleGame = import_react.lazy(() => __vitePreload(() => import("./ScrabbleGame-BXsBLK6R.js").then((m) => ({ default: m.ScrabbleGame })), []));
 var STORAGE_KEY = "cuetile.qaDeck.v1";
-function loadInitialDeck() {
-	if (typeof window === "undefined") return STARTER_DECK;
-	try {
-		const raw = window.localStorage.getItem(STORAGE_KEY);
-		if (!raw) return STARTER_DECK;
-		const parsed = JSON.parse(raw);
-		if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-		return STARTER_DECK;
-	} catch {
-		return STARTER_DECK;
+var PROJECTS_STORAGE_KEY = "cuetile.projects.v1";
+var ACTIVE_PROJECT_KEY = "cuetile.activeProjectId.v1";
+var DEFAULT_PROJECT_ID = "proj-default";
+function createDefaultProject() {
+	const now = Date.now();
+	return {
+		id: DEFAULT_PROJECT_ID,
+		name: "General",
+		createdAt: now,
+		updatedAt: now
+	};
+}
+function loadInitialState() {
+	if (typeof window === "undefined") {
+		const def = createDefaultProject();
+		return {
+			projects: [def],
+			items: STARTER_DECK.map((item) => ({
+				...item,
+				projectId: def.id
+			})),
+			activeProjectId: def.id
+		};
 	}
+	let loadedProjects = [];
+	try {
+		const rawProjects = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
+		if (rawProjects) {
+			const parsed = JSON.parse(rawProjects);
+			if (Array.isArray(parsed)) loadedProjects = parsed.filter((p) => p && typeof p.id === "string" && typeof p.name === "string");
+		}
+	} catch {
+		loadedProjects = [];
+	}
+	let loadedItems = STARTER_DECK;
+	try {
+		const rawItems = window.localStorage.getItem(STORAGE_KEY);
+		if (rawItems) {
+			const parsed = JSON.parse(rawItems);
+			if (Array.isArray(parsed)) loadedItems = parsed;
+		}
+	} catch {
+		loadedItems = STARTER_DECK;
+	}
+	if (loadedProjects.length === 0 && loadedItems.length > 0) loadedProjects = [createDefaultProject()];
+	const validProjectIds = new Set(loadedProjects.map((p) => p.id));
+	const fallbackProjectId = loadedProjects[0]?.id ?? null;
+	const migratedItems = fallbackProjectId ? loadedItems.map((item) => item.projectId && validProjectIds.has(item.projectId) ? item : {
+		...item,
+		projectId: fallbackProjectId
+	}) : loadedItems;
+	let savedActiveId = null;
+	try {
+		const rawActive = window.localStorage.getItem(ACTIVE_PROJECT_KEY);
+		if (rawActive && validProjectIds.has(rawActive)) savedActiveId = rawActive;
+	} catch {
+		savedActiveId = null;
+	}
+	return {
+		projects: loadedProjects,
+		items: migratedItems,
+		activeProjectId: savedActiveId ?? fallbackProjectId
+	};
 }
 function App() {
-	const [items, setItems] = import_react.useState(loadInitialDeck);
-	const [activeView, setActiveView] = import_react.useState("practice");
+	const initialState = import_react.useMemo(() => loadInitialState(), []);
+	const [projects, setProjects] = import_react.useState(initialState.projects);
+	const [items, setItems] = import_react.useState(initialState.items);
+	const [activeProjectId, setActiveProjectId] = import_react.useState(initialState.activeProjectId);
+	const [activeView, setActiveView] = import_react.useState("projects");
 	const [currentIndex, setCurrentIndex] = import_react.useState(0);
 	const [drawerOpen, setDrawerOpen] = import_react.useState(false);
 	const [modalOpen, setModalOpen] = import_react.useState(false);
@@ -19435,15 +19860,31 @@ function App() {
 		currentStreak: 0,
 		bestStreak: 0
 	});
+	const activeProject = import_react.useMemo(() => projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null, [projects, activeProjectId]);
+	const activeItems = import_react.useMemo(() => {
+		if (!activeProject) return [];
+		return items.filter((item) => item.projectId === activeProject.id);
+	}, [items, activeProject]);
+	import_react.useEffect(() => {
+		try {
+			window.localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+		} catch {}
+	}, [projects]);
 	import_react.useEffect(() => {
 		try {
 			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 		} catch {}
 	}, [items]);
 	import_react.useEffect(() => {
-		if (items.length === 0) setCurrentIndex(0);
-		else if (currentIndex >= items.length) setCurrentIndex(items.length - 1);
-	}, [items.length, currentIndex]);
+		try {
+			if (activeProjectId) window.localStorage.setItem(ACTIVE_PROJECT_KEY, activeProjectId);
+			else window.localStorage.removeItem(ACTIVE_PROJECT_KEY);
+		} catch {}
+	}, [activeProjectId]);
+	import_react.useEffect(() => {
+		if (activeItems.length === 0) setCurrentIndex(0);
+		else if (currentIndex >= activeItems.length) setCurrentIndex(activeItems.length - 1);
+	}, [activeItems.length, currentIndex]);
 	import_react.useEffect(() => {
 		if (!navigator.onLine) return;
 		const runCheck = async () => {
@@ -19495,6 +19936,51 @@ function App() {
 		setModalInitialTab("single");
 		setModalOpen(true);
 	};
+	const ensureTargetProjectId = () => {
+		if (activeProject) return activeProject.id;
+		const fallback = createDefaultProject();
+		setProjects([fallback]);
+		setActiveProjectId(fallback.id);
+		return fallback.id;
+	};
+	const handleCreateProject = (name) => {
+		const now = Date.now();
+		const newProject = {
+			id: `proj-${now}-${Math.random().toString(36).slice(2, 6)}`,
+			name,
+			createdAt: now,
+			updatedAt: now
+		};
+		setProjects((prev) => [newProject, ...prev]);
+		setActiveProjectId(newProject.id);
+	};
+	const handleRenameProject = (projectId, name) => {
+		const now = Date.now();
+		setProjects((prev) => prev.map((p) => p.id === projectId ? {
+			...p,
+			name,
+			updatedAt: now
+		} : p));
+	};
+	const handleDeleteProject = (projectId) => {
+		const remaining = projects.filter((p) => p.id !== projectId);
+		setProjects(remaining);
+		setItems((prev) => prev.filter((item) => item.projectId !== projectId));
+		if (activeProjectId === projectId) {
+			setActiveProjectId(remaining[0]?.id ?? null);
+			setCurrentIndex(0);
+		}
+	};
+	const handleOpenProject = (projectId) => {
+		setActiveProjectId(projectId);
+		setCurrentIndex(0);
+		setActiveView("practice");
+	};
+	const handleOpenProjectPool = (projectId) => {
+		setActiveProjectId(projectId);
+		setCurrentIndex(0);
+		setActiveView("deck");
+	};
 	const handleSaveSingle = (payload) => {
 		if (payload.id) {
 			setItems((prev) => prev.map((item) => item.id === payload.id ? {
@@ -19506,8 +19992,10 @@ function App() {
 			} : item));
 			return;
 		}
+		const targetProjectId = ensureTargetProjectId();
 		const newItem = {
 			id: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+			projectId: targetProjectId,
 			question: payload.question,
 			answer: payload.answer,
 			category: payload.category ?? "Custom",
@@ -19521,8 +20009,10 @@ function App() {
 		setActiveView("practice");
 	};
 	const handleSaveBulk = (newEntries) => {
+		const targetProjectId = ensureTargetProjectId();
 		const created = newEntries.map((entry, idx) => ({
 			id: `qa-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+			projectId: targetProjectId,
 			question: entry.question,
 			answer: entry.answer,
 			category: "Custom",
@@ -19539,11 +20029,13 @@ function App() {
 		setItems((prev) => prev.filter((item) => item.id !== id));
 	};
 	const handlePracticeItem = (id) => {
-		const idx = items.findIndex((item) => item.id === id);
-		if (idx !== -1) {
-			setCurrentIndex(idx);
-			setActiveView("practice");
-		}
+		const target = items.find((item) => item.id === id);
+		if (!target) return;
+		const targetProjectId = target.projectId ?? activeProject?.id ?? null;
+		if (targetProjectId && targetProjectId !== activeProjectId) setActiveProjectId(targetProjectId);
+		const idx = (targetProjectId ? items.filter((item) => item.projectId === targetProjectId) : items).findIndex((item) => item.id === id);
+		setCurrentIndex(idx >= 0 ? idx : 0);
+		setActiveView("practice");
 	};
 	const handleRecordResult = import_react.useCallback((itemId, wasCorrect, accuracyPercent) => {
 		setItems((prev) => prev.map((item) => item.id === itemId ? {
@@ -19595,16 +20087,24 @@ function App() {
 		});
 	};
 	const handleResetStarterDeck = () => {
+		const targetProjectId = ensureTargetProjectId();
 		setItems((prev) => {
 			const existingIds = new Set(prev.map((i) => i.id));
-			const missingStarters = STARTER_DECK.filter((s) => !existingIds.has(s.id));
+			const missingStarters = STARTER_DECK.filter((s) => !existingIds.has(s.id)).map((s) => ({
+				...s,
+				projectId: targetProjectId
+			}));
 			return [...prev, ...missingStarters];
 		});
 	};
 	const handleImportItems = (imported) => {
+		const targetProjectId = ensureTargetProjectId();
 		setItems((prev) => {
 			const existingIds = new Set(prev.map((i) => i.id));
-			return [...imported.filter((i) => !existingIds.has(i.id)), ...prev];
+			return [...imported.filter((i) => !existingIds.has(i.id)).map((i) => ({
+				...i,
+				projectId: targetProjectId
+			})), ...prev];
 		});
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -19620,7 +20120,8 @@ function App() {
 			/* @__PURE__ */ import_jsx_runtime.jsx(AppDrawer, {
 				isOpen: drawerOpen,
 				activeView,
-				itemCount: items.length,
+				projectCount: projects.length,
+				itemCount: activeItems.length,
 				hasUpdateAvailable,
 				latestVersionTag: latestRelease?.tagName,
 				onClose: () => setDrawerOpen(false),
@@ -19632,9 +20133,22 @@ function App() {
 			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
 				className: "flex-1",
 				children: [
-					activeView === "practice" && /* @__PURE__ */ import_jsx_runtime.jsx(PracticeStage, {
+					activeView === "projects" && /* @__PURE__ */ import_jsx_runtime.jsx(ProjectsView, {
+						projects,
 						items,
+						activeProjectId: activeProject?.id ?? null,
+						onOpenProject: handleOpenProject,
+						onOpenProjectPool: handleOpenProjectPool,
+						onCreateProject: handleCreateProject,
+						onRenameProject: handleRenameProject,
+						onDeleteProject: handleDeleteProject
+					}),
+					activeView === "practice" && /* @__PURE__ */ import_jsx_runtime.jsx(PracticeStage, {
+						items: activeItems,
 						currentIndex,
+						projectName: activeProject?.name,
+						onBackToProjects: () => setActiveView("projects"),
+						onOpenPool: () => setActiveView("deck"),
 						onSelectIndex: setCurrentIndex,
 						onRecordResult: handleRecordResult,
 						onEditItem: handleOpenEdit,
@@ -19642,7 +20156,10 @@ function App() {
 						sessionStats
 					}),
 					activeView === "deck" && /* @__PURE__ */ import_jsx_runtime.jsx(DeckManager, {
-						items,
+						items: activeItems,
+						projectName: activeProject?.name,
+						activeProjectId: activeProject?.id,
+						onBackToProjects: () => setActiveView("projects"),
 						onPracticeItem: handlePracticeItem,
 						onEditItem: handleOpenEdit,
 						onDeleteItem: handleDeleteItem,

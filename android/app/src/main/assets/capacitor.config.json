@@ -1,6 +1,6 @@
 {
-	"appId": "com.cuetile.interview",
-	"appName": "CueTile",
+	"appId": "com.cuetile.interview.v2",
+	"appName": "CueTile V2",
 	"webDir": "dist",
 	"server": {
 		"androidScheme": "https"

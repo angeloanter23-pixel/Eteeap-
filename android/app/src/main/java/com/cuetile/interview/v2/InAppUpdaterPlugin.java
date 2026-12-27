@@ -1,4 +1,4 @@
-package com.cuetile.interview;
+package com.cuetile.interview.v2;
 
 import android.app.Activity;
 import android.content.SharedPreferences;

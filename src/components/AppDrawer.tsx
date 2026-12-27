@@ -4,6 +4,7 @@ import {
   BarChart3,
   FileText,
   FileUp,
+  Folder,
   Gamepad2,
   Layers,
   Play,
@@ -16,6 +17,7 @@ import { APP_VERSION } from '../utils/updates';
 interface AppDrawerProps {
   isOpen: boolean;
   activeView: ActiveView;
+  projectCount: number;
   itemCount: number;
   hasUpdateAvailable: boolean;
   latestVersionTag?: string | null;
@@ -29,6 +31,7 @@ interface AppDrawerProps {
 export const AppDrawer: React.FC<AppDrawerProps> = ({
   isOpen,
   activeView,
+  projectCount,
   itemCount,
   hasUpdateAvailable,
   latestVersionTag,
@@ -86,8 +89,26 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
 
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
-          {/* Primary Practice Link */}
-          <div>
+          {/* Primary Navigation */}
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              onClick={() => goTo('projects')}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                activeView === 'projects'
+                  ? 'bg-slate-900 text-white font-semibold'
+                  : 'text-slate-700 hover:bg-slate-200/60 font-medium'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Folder className="w-4 h-4" />
+                <span>Projects</span>
+              </span>
+              <span className={`text-xs font-mono tabular-nums ${activeView === 'projects' ? 'text-slate-300' : 'text-slate-400'}`}>
+                {projectCount}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => goTo('practice')}

@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Eye,
+  Layers,
   Lightbulb,
   Pencil,
   RotateCcw,
@@ -39,6 +41,9 @@ import {
 interface PracticeStageProps {
   items: QAItem[];
   currentIndex: number;
+  projectName?: string;
+  onBackToProjects?: () => void;
+  onOpenPool?: () => void;
   onSelectIndex: (index: number) => void;
   onRecordResult: (itemId: string, wasCorrect: boolean, accuracyPercent: number) => void;
   onEditItem: (item: QAItem) => void;
@@ -66,6 +71,9 @@ interface DragState {
 export const PracticeStage: React.FC<PracticeStageProps> = ({
   items,
   currentIndex,
+  projectName,
+  onBackToProjects,
+  onOpenPool,
   onSelectIndex,
   onRecordResult,
   onEditItem,
@@ -540,20 +548,37 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
 
   if (!currentItem) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-24 text-center">
-        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight mb-2">
-          Your deck is empty
-        </h2>
-        <p className="text-sm text-slate-500 mb-6">
-          Add your interview questions and target answers to start arranging scrambled words.
-        </p>
-        <button
-          type="button"
-          onClick={onOpenAddModal}
-          className="btn-3d-primary px-5 py-2.5 text-sm font-semibold rounded-xl"
-        >
-          Add First Q&amp;A
-        </button>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-20">
+        {onBackToProjects && (
+          <div className="flex items-center justify-between gap-3 mb-10">
+            <button
+              type="button"
+              onClick={onBackToProjects}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Projects</span>
+            </button>
+            {projectName && (
+              <span className="text-xs font-semibold text-slate-700 truncate">{projectName}</span>
+            )}
+          </div>
+        )}
+        <div className="max-w-xl mx-auto py-16 text-center">
+          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight mb-2">
+            {projectName ? `${projectName} is empty` : 'Your deck is empty'}
+          </h2>
+          <p className="text-sm text-slate-500 mb-6">
+            Add your interview questions and target answers to start arranging scrambled words.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="btn-3d-primary px-5 py-2.5 text-sm font-semibold rounded-xl"
+          >
+            Add First Q&amp;A
+          </button>
+        </div>
       </div>
     );
   }
@@ -566,7 +591,39 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
   const progressPercent = items.length > 0 ? Math.round(((currentIndex + 1) / items.length) * 100) : 0;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-10">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pt-7">
+      {/* Compact Project Context Row */}
+      {onBackToProjects && (
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onBackToProjects}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Projects</span>
+            </button>
+            {projectName && (
+              <>
+                <span aria-hidden="true" className="text-slate-300 text-xs">/</span>
+                <span className="text-xs font-semibold text-slate-800 truncate">{projectName}</span>
+              </>
+            )}
+          </div>
+          {onOpenPool && (
+            <button
+              type="button"
+              onClick={onOpenPool}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Pool</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Progress Strip with 3D Prev & Next Buttons */}
       <div className="flex items-center justify-between gap-3 mb-8">
         <div className="flex items-center gap-2.5 flex-1">
